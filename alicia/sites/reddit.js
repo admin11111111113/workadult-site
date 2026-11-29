@@ -61,7 +61,12 @@
     for (let i = 0; i < 40 && !(ti && fi); i++) {
       const pc = deep("post-composer-title"); ti = pc && (pc.shadowRoot ? pc.shadowRoot.querySelector("textarea") : null) || deep("textarea[name=title]");
       // проверено 27.11: фото принимает поле в самой странице (post-composer-attachment-entry), не то, что в r-post-media-input
-      fi = document.querySelector("post-composer-attachment-entry input[type=file]") || document.querySelector("input[type=file][accept*=image]");
+      // 29.11 Reddit поменял форму: поле фото теперь в shadow DOM панели инструментов (post-composer-standalone-toolbar)
+      const fis = deepAll(e => e.tagName === "INPUT" && e.type === "file" && /image/.test(e.accept || ""));
+      const hostOf = e => ((e.getRootNode().host || {}).tagName || "").toLowerCase();
+      fi = document.querySelector("post-composer-attachment-entry input[type=file]")
+        || fis.find(e => hostOf(e) === "post-composer-standalone-toolbar")
+        || fis.find(e => hostOf(e) !== "edit-gallery-modal") || null;
       await sleep(500);
     }
     if (!ti || !fi) { banner("Не нашла форму Reddit — обнови страницу (F5)", false); return; }
