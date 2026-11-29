@@ -295,6 +295,10 @@ function liveEval(p) {
 }
 // 29.11 она: «на панели всё отключено, а на сайте подглядки стоят» — панель помнила только свой клик. Теперь глаз = статус Стрипа (virtualPrivate = подглядывание)
 let PZWARN = 0;
+// 29.11 она: «на панели всё отключено, а на Бонге подглядки стоят» — средний переключатель консоли = подглядки. Замок = его реальное положение
+setInterval(async () => { if (!(LIVE.bc && LIVE.bc.on) || typeof PZ === "undefined") return;
+  try { const r = await pzSite("bc", null, true); if (!r || !r.ok || typeof r.on !== "boolean") return;
+    if (r.on !== !!PZ.bc) { if (r.on) PZ.bc = Date.now(); else delete PZ.bc; localStorage.sitePause = JSON.stringify(PZ); pzUi(); } } catch (e) {} }, 20000);
 function pzSync() {
   const L = LIVE.sc; if (!L || !L.on || !L.st || typeof PZ === "undefined") return;
   const spy = /virtual|spy/i.test(L.st);
@@ -372,7 +376,7 @@ async function siteOut(p) {
   return { o: null, main };
 }
 PZN.bc = "Bongacams";
-const PZL = { cb: "⏹", sc: "👁", bc: "🔒" }; const PZT = { cb: "Стоп: выключить видео только на Chaturbate", sc: "Режим подглядывания на Stripchat", bc: "Уйти в приват на Bongacams" };
+const PZL = { cb: "⏹", sc: "👁", bc: "🔒" }; const PZT = { cb: "Стоп: выключить видео только на Chaturbate", sc: "Режим подглядывания на Stripchat", bc: "Подглядки на Bongacams (средний переключатель в консоли)" };
 const PZI = {
   stop: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>',
   play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>',
@@ -387,7 +391,7 @@ function pzUi() { for (const p of ["cb", "sc", "bc"]) { const b = $("#pz-" + p);
   b.innerHTML = p === "bc" ? (on ? PZI.lock : PZI.unlock) : PZI.eye;
   b.title = p === "cb" ? (on ? "Chaturbate: камера спрятана — нажми, чтобы показать" : "Спрятать камеру на Chaturbate (приложение hide cam)")
           : p === "sc" ? (on ? "Stripchat: режим подглядывания ВКЛ — нажми, чтобы вернуться в паблик" : "Включить режим подглядывания на Stripchat")
-          : (on ? "Bongacams: в привате — нажми, чтобы вернуться" : "Уйти в приват на Bongacams");
+          : (on ? "Bongacams: подглядки ВКЛЮЧЕНЫ — нажми, чтобы выключить" : "Bongacams: подглядки выключены — нажми, чтобы включить");
   b.closest(".pl").classList.toggle("pz", on); } }
 // 28.11 владелец: «на Бонге можно уйти в приват самой, в Стрипе кнопка (режим подглядывания)» — жмём их кнопку на её странице эфира
 const PZ_JS = `async (a) => {
@@ -400,6 +404,7 @@ const PZ_JS = `async (a) => {
     const sw = [...document.querySelectorAll("button.bm_switch")].find(b => /^Приват/.test(txt(b)) && !/Микрофон/.test(txt(b)));
     if (!sw) return { ok: false, err: "нет переключателя «Приват» в консоли Бонги" };
     const isOn = /__swr_on/.test(sw.className);
+    if (a.read) return { ok: true, on: isOn };
     if (isOn !== a.on) { sw.click(); await new Promise(z => setTimeout(z, 1200)); }
     return { ok: /__swr_on/.test(sw.className) === a.on, was: isOn, dlg: await okDlg() };
   }
@@ -422,11 +427,11 @@ const PZ_JS = `async (a) => {
   }
   return { ok: false, err: "?" };
 }`;
-async function pzSite(p, on) {
+async function pzSite(p, on, read) {
   const tabs = await call("api", { fn: "tabs.query", args: [{}] }); if (!Array.isArray(tabs)) return { ok: false, err: "помощник не ответил" };
   const re = (SAY_RE.find(x => x[0] === p) || [])[1], t = re && tabs.find(t => !t.discarded && re.test(t.url || ""));
   if (!t) return { ok: false, err: "не открыта страница эфира " + PZN[p] };
-  const code = "(async()=>{try{return await (" + PZ_JS + ")(" + JSON.stringify({ p, on }) + ")}catch(e){return {ok:false,err:String(e&&e.message||e)}}})()";
+  const code = "(async()=>{try{return await (" + PZ_JS + ")(" + JSON.stringify({ p, on, read: !!read }) + ")}catch(e){return {ok:false,err:String(e&&e.message||e)}}})()";
   const r = await call("exec", { tab: t.id, world: "MAIN", code }, 20000), x = Array.isArray(r) ? r[0] : null;
   return x && x.res && x.res[0] ? x.res[0] : { ok: false, err: (r && r.error) || "пустой ответ" };
 }
@@ -448,10 +453,10 @@ async function sitePause(p) {
   }
   if (p === "sc" || p === "bc") {
     const on = !PZ[p], r = await pzSite(p, on);
-    admEv((on ? "⏸ " : "▶ ") + PZN[p] + (p === "sc" ? " подглядывание: " : " приват: ") + JSON.stringify(r).slice(0, 300));
+    admEv((on ? "⏸ " : "▶ ") + PZN[p] + (p === "sc" ? " подглядывание: " : " подглядки: ") + JSON.stringify(r).slice(0, 300));
     if (!r.ok) return hint("⚠️ " + PZN[p] + ": " + esc(r.err || "не вышло") + " — нажми сама на странице эфира");
     if (on) PZ[p] = Date.now(); else delete PZ[p];
-    hint(on ? (p === "sc" ? "⏸ Stripchat: режим подглядывания включён" : "⏸ Bongacams: ушла в приват") + " — сама не верну, жми «▶ вернуть»" : "▶ " + PZN[p] + " снова в паблике");
+    hint(on ? (p === "sc" ? "⏸ Stripchat: режим подглядывания включён" : "👁 Bongacams: подглядки включены") + (p === "sc" ? " — сама не верну, жми «▶ вернуть»" : "") : "▶ " + PZN[p] + " снова в паблике");
     localStorage.sitePause = JSON.stringify(PZ); return pzUi();
   }
   if (!ok) return hint("⚠️ OBS не подключён");
@@ -1379,7 +1384,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs"]) { const d = $(
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 160;
+const PANEL_V = 161;
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
     const busy = Object.values(PRIVLIVE).some(Boolean) || TYPES.length || PAIDQ.length || [...document.querySelectorAll("input,textarea")].some(i => i.value && i.type !== "file") || Object.keys(CUP).length;
