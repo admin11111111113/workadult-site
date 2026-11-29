@@ -897,7 +897,8 @@ async function autoSet(p, on) { AUTO_T = Date.now(); admEv((on ? "🤖 вклю�
 // лента уведомлений (как у владельца в консоли): свежие сверху, новые мигают + короткий звук
 const TIPW = { offlineTip: "чаевые вне эфира", videoUnlock: "купил видео", photoUnlock: "купил фото", privateTip: "чаевые в привате", private: "приват", spy: "подглядывал в привате", groupShow: "групповое шоу", ticketShow: "билет на шоу", subscription: "подписка", fanClub: "фан-клуб", tip: "" };
 function tipWhat(w) { w = (w || "").trim(); if (!w) return "просто так"; if (w.includes("👉")) return w; if (w in TIPW) return TIPW[w] || "просто так"; const a = act(w); return a ? w + " → " + a : w; }
-let FEEDSEEN = null, LASTFEED = [], LOCALTIPS = [];
+let FEEDSEEN = null, LASTFEED = [], LOCALTIPS = [], FEEDTYPED = 0;
+document.addEventListener("input", e => { if (e.target && e.target.closest && e.target.closest("#feed")) FEEDTYPED = Date.now(); }, true);
 const nowT = () => new Date().toLocaleString("sv").slice(0, 16);
 // 24.11 владелец: сообщения админа после «ОК» не теряются — остаются в ленте (храним на её ПК, переживают F5)
 let HMLOG = []; try { HMLOG = JSON.parse(localStorage.hmlog || "[]"); } catch (e) {}
@@ -908,7 +909,9 @@ function hmLog(id, text, kind) {
 }
 function feedShow(l, force) {
   const el = $("#feed");
-  if (!force && [...el.querySelectorAll("input")].some(i => i === document.activeElement || i.value)) { if (l) LASTFEED = l; return; }   // она пишет ответ — не перерисовываем
+  // она пишет ответ — не перерисовываем. 29.11: раньше хватало забытой буквы в поле — лента вставала навсегда (не видно «ЗАКАЗ ОТПРАВЛЕН»);
+  // теперь держим, только пока поле в фокусе или печатала меньше 2 мин назад
+  if (!force && [...el.querySelectorAll("input")].some(i => i === document.activeElement || (i.value && Date.now() - (FEEDTYPED || 0) < 120000))) { if (l) LASTFEED = l; return; }
   if (l) LASTFEED = l; else if (!LOCALTIPS.length && !WALLMSG.length && !HMLOG.length) { el.innerHTML = '<div class="chat" style="color:#889">нет связи с компьютером бота</div>'; return; }
   // донаты с её страниц приходят сразу (LOCALTIPS); когда тот же донат придёт от бота — локальный убираем
   LOCALTIPS = LOCALTIPS.filter(x => Date.now() - x.at < 600000 && !LASTFEED.some(y => y.kind === "tip" && y.p === x.p && y.who === x.who && +y.tk === +x.tk));
@@ -1362,7 +1365,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs"]) { const d = $(
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 156;
+const PANEL_V = 157;
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
     const busy = Object.values(PRIVLIVE).some(Boolean) || TYPES.length || PAIDQ.length || [...document.querySelectorAll("input,textarea")].some(i => i.value && i.type !== "file") || Object.keys(CUP).length;
