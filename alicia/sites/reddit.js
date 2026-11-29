@@ -146,11 +146,24 @@
       banner("Reddit не даёт опубликовать — проверь форму и нажми «Опубликовать» сама", false); return;
     }
     let last = location.href;
+    // 29.11: после публикации Reddit может остаться на странице раздела (не /comments/) — проверяем её последний пост через API
+    const t0 = Date.now() / 1000 - 30;
+    let me = ""; try { me = (await (await fetch("/api/me.json", { credentials: "include" })).json()).data.name; } catch (e) {}
+    const chk = setInterval(async () => {
+      if (chained || !me) return;
+      try {
+        const j = await (await fetch("/user/" + me + "/submitted.json?limit=1&raw_json=1", { credentials: "include", cache: "no-store" })).json();
+        const p = j.data.children[0] && j.data.children[0].data;
+        if (p && p.created_utc > t0 && p.subreddit.toLowerCase() === post.sub.toLowerCase()) {
+          clearInterval(chk); clearInterval(watch); banner("✅ Пост опубликован 💋", true); done("https://www.reddit.com" + p.permalink);
+        }
+      } catch (e) {}
+    }, 4000);
     const watch = setInterval(() => { if (location.href !== last) { last = location.href; if (/\/comments\//.test(location.pathname)) { clearInterval(watch); banner("✅ Пост опубликован 💋", true); done(location.href); } } }, 1000);
     b.click(); banner("Публикую… ⏳", true);
     await sleep(45000);
     if (!chained) {                                                  // не ушло — Reddit что-то не принял (правила раздела / флэр / лимит)
-      clearInterval(watch);
+      clearInterval(watch); clearInterval(chk);
       const err = deepAll(e => e.childElementCount === 0 && e.getClientRects().length && /(error|ошибк|flair|флэр|required|обязател|limit|лимит|not allowed|не разреш|try again|повтор)/i.test(e.textContent || "") && (e.textContent || "").length < 200)
         .map(e => e.textContent.trim()).slice(0, 3).join(" · ");
       banner("Reddit не принял пост в r/" + post.sub + (err ? ": " + err : "") + " — пропускаю, дальше следующий раздел", false);
