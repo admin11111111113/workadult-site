@@ -39,6 +39,30 @@
 "note": "Ставить ПОСЛЕ OBS. Закрой OBS → установи → открой OBS: справа появится панель «Множественный вывод». Настройки площадок сохраняются."
 },
 {
+"id": "chrome",
+"name": "Google Chrome (браузер)",
+"ver": "свежий",
+"url": "https://dl.google.com/chrome/install/ChromeStandaloneSetup64.exe",
+"help": "https://www.google.com/chrome/",
+"note": "Полный установщик Chrome (64-бит). Если Chrome уже стоит — он обновится, закладки и вход на сайты сохранятся."
+},
+{
+"id": "splitcam",
+"name": "SplitCam (камера для нескольких программ сразу)",
+"ver": "02.11.2026",
+"url": "https://splitcam.com/win-download/SplitCamSetup_x64.msi",
+"help": "https://splitcam.com/download",
+"note": "Скачай (файл большой, ~500 МБ) → открой → «Установить»."
+},
+{
+"id": "lov_splitcam",
+"name": "Lovense SplitCam Toolset (игрушки и меню в SplitCam)",
+"ver": "1.0.30",
+"url": "https://www.lovense.com/files/apps/cam/obs/lovense_splitcam_toolset.exe?v=1.0.30",
+"help": "https://www.lovense.com/cam-model/extension",
+"note": "Нужен, только если стримишь через SplitCam. Закрой SplitCam → установи → открой снова."
+},
+{
 "id": "klite",
 "name": "K-Lite Codec Pack Basic (кодеки — чтобы любые видео открывались)",
 "ver": "20.2.0",
