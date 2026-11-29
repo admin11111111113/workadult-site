@@ -78,6 +78,7 @@ input{font:inherit;padding:8px;border-radius:8px;border:1px solid #444;backgroun
    <button onclick="libClose()">✖ Закрыть</button></div>
   <div style="color:#99a;font-size:14px;margin-bottom:8px">Загружай свои фото и видео (можно сразу много). Видео бот подпишет и будет продавать, фото — показывать и дарить тем, кто просит.</div>
   <div id="libst" style="color:#7fc4ff;font-size:16px;margin-bottom:8px"></div>
+  <div id="libtabs" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px"></div>
   <div id="libl" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:4px"></div></div></div>
 <div id="verv" onclick="if(event.target===this)verClose()" style="position:fixed;inset:0;background:#000c;display:none;align-items:flex-start;justify-content:center;z-index:40;overflow:auto;padding:20px 10px">
  <div style="background:#313131;border-radius:16px;padding:16px;width:100%;max-width:860px">
@@ -1044,14 +1045,36 @@ async function custUp(id, inp) {
 const LLS = "https://kate-hub.workadult.pro/lk/lls?w=alicia-panel";
 function libOpen() { document.documentElement.classList.remove("light"); $("#libv").style.display = "flex"; libLoad(); }   // в светлой теме фото блёклые (двойная инверсия) — галерея всегда в тёмной
 function libClose() { $("#libv").style.display = "none"; thSet(localStorage.theme !== "dark"); }
+// 29.11 владелец: фото в двух разделах — «Обычные» и «🔞 Ню». ИИ раскладывает сам; «☑ Выбрать» → отметить → «Перенести»
+let LIBL = [], LIBT = "photo", LIBSEL = null;
+const LMV = "https://kate-hub.workadult.pro/lk/lmv";
+function libTab(t) { LIBT = t; LIBSEL = null; libDraw(); }
+function libSel() { LIBSEL = LIBSEL ? null : new Set(); libDraw(); }
+function libPick(id) { if (!LIBSEL) return; LIBSEL.has(id) ? LIBSEL.delete(id) : LIBSEL.add(id); libDraw(); }
+async function libMove(nude) {
+  if (!LIBSEL || !LIBSEL.size) return; const ids = [...LIBSEL];
+  $("#libst").textContent = "Переношу…";
+  try { const j = await (await fetch(LMV, { method: "POST", headers: { "x-w": "alicia-panel", "content-type": "application/json" }, body: JSON.stringify({ ids, nude }) })).json();
+    $("#libst").textContent = j.ok ? "✅ Перенесла " + j.n + " фото в «" + (nude ? "🔞 Ню" : "Обычные") + "»" : "⚠ " + (j.err || "не вышло"); } catch (e) { $("#libst").textContent = "нет связи с ботом"; }
+  LIBSEL = null; libLoad();
+}
 async function libLoad() {
   let l = []; try { l = await (await fetch(LLS, { cache: "no-store" })).json(); } catch (e) { $("#libst").textContent = "нет связи с ботом"; return; }
   if (!Array.isArray(l)) { $("#libst").textContent = l.err || "нет связи с ботом"; return; }
-  const mm = d => d ? Math.floor(d / 60) + ":" + String(d % 60).padStart(2, "0") : "";
-  $("#libl").innerHTML = l.map(x => `<div style="position:relative;background:#3a3a3a;border-radius:6px;overflow:hidden;aspect-ratio:1/1">${x.th ? `<img src="${x.th}" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">` : '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#889">⏳</div>'}
-    ${x.kind === "video" ? `<span style="position:absolute;left:3px;bottom:3px;background:#000a;color:#fff;border-radius:5px;padding:0 4px;font-size:11px">🎬 ${mm(x.dur)}</span>` : ""}</div>`).join("")
-    || '<div style="color:#889;font-size:16px;padding:20px 0">Пока пусто — нажми «⬆ Загрузить».</div>';
+  LIBL = l; libDraw();
   if (l.some(x => x.st === "new") && $("#libv").style.display === "flex") setTimeout(libLoad, 10000);
+}
+function libDraw() {
+  const l0 = LIBL, cnt = t => l0.filter(x => t === "video" ? x.kind === "video" : x.kind === "photo" && !!x.nude === (t === "nude")).length;
+  const tb = (t, n) => `<button onclick="libTab('${t}')" style="font-size:16px;padding:8px 14px;border-radius:10px;${LIBT === t ? "background:#7c5cff;color:#fff" : "background:#444;color:#ddd"}">${n} ${cnt(t)}</button>`;
+  $("#libtabs").innerHTML = tb("photo", "🖼 Обычные") + tb("nude", "🔞 Ню") + tb("video", "🎬 Видео") +
+    (LIBT !== "video" ? `<button onclick="libSel()" style="font-size:16px;padding:8px 14px;border-radius:10px;background:${LIBSEL ? "#7a2b36" : "#2f3445"};color:#fff;margin-left:auto">${LIBSEL ? "✖ Отмена" : "☑ Выбрать"}</button>` : "") +
+    (LIBSEL ? `<button onclick="libMove(${LIBT !== "nude"})" style="font-size:16px;padding:8px 14px;border-radius:10px;background:#2ecc71;color:#06210f;font-weight:700">Перенести ${LIBSEL.size} → ${LIBT === "nude" ? "в Обычные" : "в 🔞 Ню"}</button>` : "");
+  const l = l0.filter(x => LIBT === "video" ? x.kind === "video" : x.kind === "photo" && !!x.nude === (LIBT === "nude"));
+  const mm = d => d ? Math.floor(d / 60) + ":" + String(d % 60).padStart(2, "0") : "";
+  $("#libl").innerHTML = l.map(x => `<div onclick="libPick('${x.id}')" style="position:relative;background:#3a3a3a;border-radius:6px;overflow:hidden;aspect-ratio:1/1;${LIBSEL ? "cursor:pointer;" : ""}${LIBSEL && LIBSEL.has(x.id) ? "outline:3px solid #2ecc71;" : ""}">${LIBSEL ? `<span style="position:absolute;left:3px;top:3px;z-index:1;font-size:20px">${LIBSEL.has(x.id) ? "✅" : "⬜"}</span>` : ""}${x.th ? `<img src="${x.th}" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">` : '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#889">⏳</div>'}
+    ${x.kind === "video" ? `<span style="position:absolute;left:3px;bottom:3px;background:#000a;color:#fff;border-radius:5px;padding:0 4px;font-size:11px">🎬 ${mm(x.dur)}</span>` : ""}</div>`).join("")
+    || '<div style="color:#889;font-size:16px;padding:20px 0">Тут пока пусто.</div>';
 }
 // 28.11 владелец: «где у неё для верификации» — отдельная папка, ничего оттуда никуда не идёт
 const VLS = "https://kate-hub.workadult.pro/lk/vls?w=alicia-panel", VDEL = "https://kate-hub.workadult.pro/lk/vdel";
@@ -1327,7 +1350,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs"]) { const d = $(
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 150;
+const PANEL_V = 151;
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
     const busy = Object.values(PRIVLIVE).some(Boolean) || TYPES.length || PAIDQ.length || [...document.querySelectorAll("input,textarea")].some(i => i.value && i.type !== "file") || Object.keys(CUP).length;
