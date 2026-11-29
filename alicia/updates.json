@@ -38,6 +38,14 @@
 "url": "https://www.lovense.com/files/apps/cam/obs/Lovense_OBS_Toolset_x64.exe?v=2.5.2",
 "help": "https://www.lovense.com/cam-model/extension",
 "note": "Показывает на экране эфира меню чаевых и уровни вибрации. Закрой OBS → установи → открой OBS снова."
+},
+{
+"id": "lov_sm",
+"name": "Lovense Stream Master (Windows)",
+"ver": "10.03.2026",
+"url": "https://cdn.lovense.com/files/apps/streamMaster/Stream_Master.exe",
+"help": "https://www.lovense.com/cam-model/download",
+"note": "Главная программа Lovense для моделей: эфир сразу на несколько сайтов + игрушки и меню чаевых на экране. Ставить, только если решишь стримить через неё вместо OBS — с OBS она не нужна."
 }
 ]
 }
