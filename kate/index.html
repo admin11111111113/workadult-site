@@ -1117,7 +1117,7 @@ async function verUp(inp) {
   $("#verst").textContent = "✅ Загружено: " + fs.length + ". Это только для верификации — никуда не уходит 🔒"; verLoad();
 }
 async function libUp(inp) {
-  const fs = [...inp.files]; inp.value = "";
+  const fs = [...inp.files]; inp.value = ""; let dups = 0;   // 29.11: одинаковые бот не добавляет второй раз
   for (let k = 0; k < fs.length; k++) {
     const f = fs[k], CH = 20 * 1048576, n = Math.max(1, Math.ceil(f.size / CH)), id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     admEv("📸 загружает в «Фото и видео»: " + f.name + " (" + Math.round(f.size / 1048576) + " МБ)");
@@ -1130,10 +1130,11 @@ async function libUp(inp) {
         if (!(j && j.ok)) await new Promise(r => setTimeout(r, 3000));
       }
       if (!(j && j.ok)) { $("#libst").textContent = "⚠ " + f.name + ": " + ((j && j.err) || "не загрузилось, попробуй ещё раз"); return; }
+      if (j.dup) dups++;
     }
   }
   const np = fs.filter(f => !/\.(mp4|mov|m4v|webm)$/i.test(f.name)).length, nv = fs.length - np;
-  $("#libst").textContent = "✅ Всё отлично! Загружено" + (np ? " фото: " + np : "") + (nv ? (np ? ", видео: " : " видео: ") + nv : "") + ". Можно закрывать и выходить 💋"; libLoad();
+  $("#libst").textContent = "✅ Всё отлично! Загружено" + (np ? " фото: " + np : "") + (nv ? (np ? ", видео: " : " видео: ") + nv : "") + (dups ? " (" + dups + " уже были раньше — второй раз не добавляла)" : "") + ". Можно закрывать и выходить 💋"; libLoad();
 }
 // ── «руки на клавиатуру»: бот хочет написать мемберу в эфире → она кладёт руки на клаву и жмёт OK → бот печатает и шлёт (как будто она)
 let TYPESEEN = new Set(), TYPES = [], TYPEDONE = new Set();
@@ -1357,7 +1358,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs"]) { const d = $(
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 152;
+const PANEL_V = 153;
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
     const busy = Object.values(PRIVLIVE).some(Boolean) || TYPES.length || PAIDQ.length || [...document.querySelectorAll("input,textarea")].some(i => i.value && i.type !== "file") || Object.keys(CUP).length;
