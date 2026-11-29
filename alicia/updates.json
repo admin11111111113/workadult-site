@@ -1,1 +1,6 @@
-{"items":[{"id":"helper","name":"Помощник (расширение Chrome)","ver":"2.0","url":"helper.zip","help":"helper.html","note":"Ставится один раз. Дальше всё обновляется само."}]}
+{"items":[
+{"id":"helper","name":"Помощник (расширение Chrome)","ver":"2.0","url":"helper.zip","help":"helper.html","note":"Ставится один раз. Дальше всё обновляется само."},
+{"id":"lov_connect","name":"Lovense Connect (программа на ПК)","ver":"2.5.2.1","url":"https://www.lovense.com/files/apps/connect/Lovense_Connect.exe?v=2.5.2.1","help":"https://www.lovense.com/cam-model/download","note":"Через неё подключаются игрушки к компьютеру (USB-адаптер Lovense в ноутбуке). Должна быть запущена во время эфира. Скачай → открой файл → «Установить»."},
+{"id":"lov_ext","name":"Lovense Cam Extension (расширение Chrome)","ver":"31.6.9","url":"https://www.lovense.com/files/apps/cam/lovense_cam.zip?v=v3","help":"https://www.lovense.com/cam-model/extension","note":"Связывает игрушку с Чатуром/Стрипом/Бонгой (чаевые → вибрация). Архив распакуй в C:\\LovenseCam → в Chrome открой chrome://extensions → справа вверху «Режим разработчика» → «Загрузить распакованное» → выбери папку C:\\LovenseCam. Если уже стоит старое — сначала удали его там же."},
+{"id":"lov_obs","name":"Lovense OBS Toolset (для OBS, Windows 64-бит)","ver":"2.5.2","url":"https://www.lovense.com/files/apps/cam/obs/Lovense_OBS_Toolset_x64.exe?v=2.5.2","help":"https://www.lovense.com/cam-model/extension","note":"Показывает на экране эфира меню чаевых и уровни вибрации. Закрой OBS → установи → открой OBS снова."}
+]}
