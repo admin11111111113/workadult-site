@@ -1070,6 +1070,7 @@ function libDraw() {
   $("#libtabs").innerHTML = tb("photo", "🖼 Обычные") + tb("nude", "🔞 Ню") + tb("video", "🎬 Видео") +
     (LIBT !== "video" ? `<button onclick="libSel()" style="font-size:16px;padding:8px 14px;border-radius:10px;background:${LIBSEL ? "#7a2b36" : "#2f3445"};color:#fff;margin-left:auto">${LIBSEL ? "✖ Отмена" : "☑ Выбрать"}</button>` : "") +
     (LIBSEL ? `<button onclick="libMove(${LIBT !== "nude"})" style="font-size:16px;padding:8px 14px;border-radius:10px;background:#2ecc71;color:#06210f;font-weight:700">Перенести ${LIBSEL.size} → ${LIBT === "nude" ? "в Обычные" : "в 🔞 Ню"}</button>` : "");
+  $("#libtabs").insertAdjacentHTML("beforeend", `<div style="flex-basis:100%;color:#ffd76a;font-size:15px">${LIBT === "nude" ? "⬆ Загрузить сейчас — фото лягут в «🔞 Ню» (голые, топлес, откровенные)" : LIBT === "photo" ? "⬆ Загрузить сейчас — фото лягут в «Обычные» (одетая, бельё, купальник). Голые — сначала открой «🔞 Ню»" : "⬆ Видео бот разберёт сам"}</div>`);
   const l = l0.filter(x => LIBT === "video" ? x.kind === "video" : x.kind === "photo" && !!x.nude === (LIBT === "nude"));
   const mm = d => d ? Math.floor(d / 60) + ":" + String(d % 60).padStart(2, "0") : "";
   $("#libl").innerHTML = l.map(x => `<div onclick="libPick('${x.id}')" style="position:relative;background:#3a3a3a;border-radius:6px;overflow:hidden;aspect-ratio:1/1;${LIBSEL ? "cursor:pointer;" : ""}${LIBSEL && LIBSEL.has(x.id) ? "outline:3px solid #2ecc71;" : ""}">${LIBSEL ? `<span style="position:absolute;left:3px;top:3px;z-index:1;font-size:20px">${LIBSEL.has(x.id) ? "✅" : "⬜"}</span>` : ""}${x.th ? `<img src="${x.th}" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">` : '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#889">⏳</div>'}
@@ -1118,7 +1119,7 @@ async function libUp(inp) {
       let j = null;
       for (let t = 0; t < 4 && !(j && j.ok); t++) {
         $("#libst").textContent = `⬆ ${k + 1} из ${fs.length}: ${Math.round(i / n * 100)}%`;
-        try { j = await (await fetch(`${UP_URL}?lib=1&id=${id}&i=${i}&n=${n}&name=${encodeURIComponent(f.name)}`, { method: "POST", headers: { "x-w": "alicia-panel" }, body: f.slice(i * CH, (i + 1) * CH) })).json(); }
+        try { j = await (await fetch(`${UP_URL}?lib=1&id=${id}&i=${i}&n=${n}&name=${encodeURIComponent(f.name)}${LIBT === "nude" ? "&nude=1" : LIBT === "photo" ? "&nude=0" : ""}`, { method: "POST", headers: { "x-w": "alicia-panel" }, body: f.slice(i * CH, (i + 1) * CH) })).json(); }
         catch (e) { j = { ok: false, err: "нет связи — пробую ещё" }; }
         if (!(j && j.ok)) await new Promise(r => setTimeout(r, 3000));
       }
@@ -1350,7 +1351,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs"]) { const d = $(
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 151;
+const PANEL_V = 152;
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
     const busy = Object.values(PRIVLIVE).some(Boolean) || TYPES.length || PAIDQ.length || [...document.querySelectorAll("input,textarea")].some(i => i.value && i.type !== "file") || Object.keys(CUP).length;
