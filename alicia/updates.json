@@ -16,6 +16,38 @@
 "note": "Чистит временные файлы, закрывает Steam и Epic Games, выключает SysMain (чтобы диск не фризил), открывает Монитор ресурсов и запускает OBS с высоким приоритетом. Распакуй на рабочий стол → двойной клик по «Подготовка к эфиру.bat» → на вопрос Windows нажми «Да». Если Windows покажет синее окно «Защитник» — «Подробнее» → «Выполнить в любом случае». Работает, если OBS стоит по обычному пути."
 },
 {
+"id": "obs",
+"name": "OBS Studio (программа для эфира)",
+"ver": "33.0.3",
+"url": "https://github.com/obsproject/obs-studio/releases/download/33.0.3/OBS-Studio-33.0.3-Windows-x64-Installer.exe",
+"help": "https://obsproject.com/download",
+"note": "Если OBS уже стоит — просто установи поверх, все сцены и настройки сохранятся. Перед установкой закрой OBS."
+},
+{
+"id": "obs_multi",
+"name": "Множественный вывод (плагин OBS — эфир сразу на несколько сайтов)",
+"ver": "0.7.4.5",
+"url": "https://github.com/sorayuki/obs-multi-rtmp/releases/download/0.7.4.5/obs-multi-rtmp-0.7.4.5-windows-x64-Installer.exe",
+"help": "https://github.com/sorayuki/obs-multi-rtmp/releases",
+"note": "Ставить ПОСЛЕ OBS. Закрой OBS → установи → открой OBS: справа появится панель «Множественный вывод». Настройки площадок сохраняются."
+},
+{
+"id": "klite",
+"name": "K-Lite Codec Pack Basic (кодеки — чтобы любые видео открывались)",
+"ver": "20.2.0",
+"url": "https://files2.codecguide.com/K-Lite_Codec_Pack_2020_Basic.exe",
+"help": "https://codecguide.com/download_k-lite_codec_pack_basic.htm",
+"note": "Скачай → открой → везде «Next» (ничего не меняй) → «Install»."
+},
+{
+"id": "7zip",
+"name": "7-Zip (открывать архивы ZIP/RAR/7z)",
+"ver": "26.06",
+"url": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.exe",
+"help": "https://www.7-zip.org/",
+"note": "Скачай → открой → «Install». Потом архив: правой кнопкой → 7-Zip → «Распаковать здесь»."
+},
+{
 "id": "lov_connect",
 "name": "Lovense Connect (программа на ПК)",
 "ver": "2.5.2.1",
