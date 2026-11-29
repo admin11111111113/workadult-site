@@ -26,7 +26,7 @@
     try { const d = await (await fetch(`/api/front/v2/models/${UID}/cam`, { credentials: "include" })).json(), u = d.user || d.cam || d;
       const st = (JSON.stringify(d).match(/"status":"([^"]+)"/) || [])[1] || "", on = /"isLive":true/.test(JSON.stringify(d)) || (st && st !== "off");
       send({ type: "live", p: "sc", on, st });
-      const pv = /priv|p2p|group|exclusive|spy/i.test(st) && !/virtual/i.test(st);   // 29.11: virtualPrivate = она в привате на другом сайте if (pv !== PV) { PV = pv; send({ type: "private", p: "sc", on: pv }); } } catch (e) {}
+      const pv = /priv|p2p|group|exclusive|spy/i.test(st) && !/virtual/i.test(st); /* 29.11: virtualPrivate = она в привате на другом сайте */ if (pv !== PV) { PV = pv; send({ type: "private", p: "sc", on: pv }); } } catch (e) {}
   }
   live(); setInterval(live, 5000);
 })();
