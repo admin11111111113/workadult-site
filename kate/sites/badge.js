@@ -20,7 +20,7 @@
   .open .b{opacity:1;pointer-events:auto}
   .b span{position:absolute;white-space:nowrap;background:#111d;color:#fff;font-size:12px;padding:2px 6px;border-radius:6px;bottom:-20px;display:none}.b:hover span{display:block}
   .t{position:absolute;right:72px;top:16px;white-space:nowrap;background:#111e;color:#fff;padding:6px 10px;border-radius:8px;display:none}
-  </style><div class="w"><div class="t"></div>${BTN.map((b, i) => `<div class="b" data-a="${b.act}" style="background:${b.c}">${b.ico}<span>${b.tip}</span></div>`).join("")}<div class="m">💋<small>Алисия</small></div></div>`;
+  </style><div class="w"><div class="t"></div>${BTN.map((b, i) => `<div class="b" data-a="${b.act}" style="background:${b.c}">${b.ico}<span>${b.tip}</span></div>`).join("")}<div class="m">💋<small>Кейт</small></div></div>`;
   const w = sh.querySelector(".w"), m = sh.querySelector(".m"), toast = sh.querySelector(".t");
   const place = () => { pos.x = Math.min(Math.max(pos.x, 70), innerWidth - 70); pos.y = Math.min(Math.max(pos.y, 70), innerHeight - 70); w.style.left = pos.x + "px"; w.style.top = pos.y + "px"; };
   place(); addEventListener("resize", place);

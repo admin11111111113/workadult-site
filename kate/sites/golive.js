@@ -1,3 +1,4 @@
+// 25.11: пере-регистрация скриптов (вкладки потеряли скрипты)
 // Автозапуск эфира на сайтах. Панель по «Начать эфир» шлёт команду в канал go-<сайт> и перезагружает вкладку;
 // здесь в течение ~90 сек жмём то, что сайт просит: CB/SC — «ОК/Подтвердить» в окошках, Bonga — «Стримить»
 // (откроется новая страница — там ждём, пока кнопка снова станет активной, и жмём ещё раз), ManyVids — «Go Live».
@@ -55,7 +56,7 @@
   setInterval(async () => {
     let found = null;
     for (const b of document.querySelectorAll("button,a,[role=button],[class*=btn i],[class*=button i]")) {
-      if (!vis(b) || !ACC.test(txt(b))) continue;
+      const tc = (b.textContent || b.value || ""); if (tc.length > 40 || !ACC.test(tc.replace(/[^\p{L}\p{N} ]+/gu, " ").replace(/\s+/g, " ").trim()) || !vis(b)) continue;   // 26.11 «лагает Чатур»: vis()/innerText у всех кнопок раз в 2 с — дорого
       if (b.closest("[class*=msg-list], [class*=message-list], .js-chat_msg, [class*=chat-message i], [class*=messages-list i]")) continue;   // 25.11: строка чата «X хочет приват (start private show)» висит и после отказа — это не запрос
       let c = b; for (let i = 0; i < 7 && c.parentElement; i++) { c = c.parentElement; const t = (c.innerText || ""); if (t.length > 700) break;
         if (/друз|friend|bạn bè|подписк|follow/i.test(t)) break;    // заявка в друзья / уведомления — не приват (SC 22.11)
@@ -89,10 +90,11 @@
   const LCT = /ссылка управления|control link/i, LSES = /сеанс управления|control session|закончить управление|end control|stop control|ожидани|waiting/i;
   const deep = (root, out) => { for (const e of root.querySelectorAll("*")) { out.push(e); if (e.shadowRoot) deep(e.shadowRoot, out); } return out; };
   const roots = (r, out) => { out.push(r); for (const e of r.querySelectorAll("*")) if (e.shadowRoot) roots(e.shadowRoot, out); return out; };
-  let LC = null, lcLast = "", lcProbe = 0;
+  let LC = null, lcLast = "", lcProbe = 0, RTS = null, RTT = 0;
   setInterval(async () => {
     let box = null;                                                  // дёшево: сначала textContent (без перерасчёта страницы)
-    for (const r of roots(document, [])) {
+    if (!RTS || Date.now() - RTT > 30000) { RTS = roots(document, []); RTT = Date.now(); }   // 26.11: shadow-root ищем раз в 30 с, не каждые 3 с
+    for (const r of RTS) {
       const all = r === document ? document.body : r; if (!all || !LCT.test(all.textContent || "")) continue;
       for (const e of r.querySelectorAll("*")) { const t = e.textContent || ""; if (t.length < 800 && LCT.test(t) && LSES.test(t) && vis(e)) box = e; }
     }
@@ -152,19 +154,28 @@
       const cls = {}; for (const x of d) for (const e of x.querySelectorAll("[class]")) { const c = typeof e.className === "string" ? e.className : ""; for (const k of c.split(/\s+/)) if (/msg|chat|message/i.test(k) && !/input|send|smile|emoji/i.test(k)) cls[k] = (cls[k] || 0) + 1; }
       const top = Object.entries(cls).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, v]) => k + "×" + v).join(" ");
       send({ type: "probe", p: P, text: "консоль (" + why + "): строк " + d.reduce((s, x) => s + x.querySelectorAll(R2).length, 0) + " · фреймов " + fr.length + (fr.length ? " [" + fr.join(", ") + "]" : "") + " · классы: " + (top || "нет") }); };
+    // 27.11 владелец «4 раза + 1 — чтоб считалось правильно»: Бонга перерисовывает чат (новые узлы) → раньше все строки уходили заново (донаты ×15).
+    // Теперь считаем, сколько раз каждая строка «ник|текст» видна в чате, и шлём только прибавку: было 4 одинаковых доната, стало 5 → ушёл 1.
+    let prevCnt = new Map();
     setInterval(() => {
+      const cnt = new Map(), rows = new Map();
       for (const x of docs()) for (const r of x.querySelectorAll(R2)) {
-        if (seen.has(r)) continue; seen.add(r); if (/input|send|smile|emoji/i.test(r.className || "")) continue;
+        if (/input|send|smile|emoji/i.test(r.className || "")) continue;
         if (r.parentElement && r.parentElement.closest(R2)) continue;               // вложенный кусок той же строки
-        if (first) continue;
         const raw = (r.innerText || "").replace(/\s+/g, " ").trim(); if (!raw || raw.length > 400) continue;
         let who = who2(r), text = raw;
         if (who && text.toLowerCase().startsWith(who.toLowerCase())) text = text.slice(who.length).replace(/^[:：\s]+/, "");
         else if (!who) { const m = raw.match(/^([\w.\-]{2,30})\s*[:：]\s*(.+)$/); if (m) { who = m[1]; text = m[2]; } }
         if (!who || !text) continue;
-        const me = /msg_model|mb_model|model/i.test(r.className || ""), lvl = /unlim|ultim|vip|premium/i.test(r.className) ? 3 : /gold/i.test(r.className) ? 2 : 0;
-        send({ type: "chat", p: P, who, text, lvl, me }); sent++;
+        const k = who + "|" + text; cnt.set(k, (cnt.get(k) || 0) + 1);
+        if (!rows.has(k)) rows.set(k, { who, text, me: /msg_model|mb_model|model/i.test(r.className || ""), lvl: /unlim|ultim|vip|premium/i.test(r.className) ? 3 : /gold/i.test(r.className) ? 2 : 0 });
       }
+      if (!cnt.size) return;                                                          // чат на миг пустой (перерисовка) — не сбрасываем счёт
+      const now = Date.now();                                                         // счёт держим по максимуму: недорисованный чат (часть строк) не обнуляет его
+      for (const [k, n] of cnt) { const h = prevCnt.get(k) || { n: 0 };
+        if (!first) for (let i = h.n; i < n; i++) { send({ type: "chat", p: P, ...rows.get(k), cv: 1 }); sent++; }
+        prevCnt.set(k, { n: Math.max(h.n, n), t: now }); }
+      for (const [k, h] of prevCnt) if (now - h.t > 600000) prevCnt.delete(k);        // строка 10 мин не видна — ушла из чата, забываем
       first = false;
     }, 1500);
     // личка в консоли (окошко с ником, .bm_im_float_dialog → .bm_im_history_item, своё = __own, текст .imhi_text) → панель как "pm"
@@ -181,6 +192,17 @@
       pmFirst = false;
     }, 1500);
     setTimeout(() => diag("через 20 с"), 20000);
+    // 26.11 владелец «Бонга горит зелёным, а донатов в уведомлениях нет»: счётчик «Всего чаевых» в консоли эфира — вырос → донат в панель сразу
+    { let tot = null, cnt = null, miss = 0;
+      setInterval(() => {
+        const it = [...document.querySelectorAll(".lo-panel-data__data--item")].map(e => (e.innerText || "").replace(/\s+/g, " ").trim());
+        const g = re => { const x = it.find(t => re.test(t)); return x ? parseInt(x.replace(/[^\d]/g, "")) : null; };
+        const t = g(/всего\s*\S*аев|total\s*tips/i), n = g(/подсч\S*\s*чаев|tips?\s*count/i);
+        if (t == null || isNaN(t)) { if (++miss === 6) send({ type: "probe", p: P, text: "счётчик чаевых Бонги не нашла: " + (it.slice(0, 6).join(" | ") || "нет .lo-panel-data__data--item") }); return; }
+        if (tot != null && t > tot) { const k = (n != null && cnt != null && n > cnt) ? n - cnt : 1;
+          send({ type: "tip", p: "bc", who: k > 1 ? k + " донатов" : "кто-то", tk: t - tot, what: "" }); }
+        tot = t; cnt = n;
+      }, 5000); }
     let wasOn = false; setInterval(() => { const on = PRIVON.test((document.body && document.body.innerText || "").slice(0, 200000)); if (on && !wasOn) setTimeout(() => diag("приват, отправлено строк " + sent), 15000); wasOn = on; }, 3000);
   }
   // ── 24.11 владелец: зрители с токенами — прямо из её открытых вкладок (хабу не надо открывать комнату зрителем).
