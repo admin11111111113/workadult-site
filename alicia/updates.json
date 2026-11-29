@@ -70,28 +70,20 @@
 "note": "Скачай (файл большой, ~500 МБ) → открой → «Установить»."
 },
 {
-"id": "lov_splitcam",
-"name": "Lovense SplitCam Toolset (игрушки и меню в SplitCam)",
-"ver": "1.0.30",
-"url": "https://www.lovense.com/files/apps/cam/obs/lovense_splitcam_toolset.exe?v=1.0.30",
-"help": "https://www.lovense.com/cam-model/extension",
-"note": "Нужен, только если стримишь через SplitCam. Закрой SplitCam → установи → открой снова."
-},
-{
 "id": "klite",
-"name": "K-Lite Codec Pack Basic (кодеки — чтобы любые видео открывались)",
+"name": "K-Lite Codec Pack Mega (кодеки — чтобы любые видео открывались)",
 "ver": "20.2.0",
-"url": "https://files2.codecguide.com/K-Lite_Codec_Pack_2020_Basic.exe",
-"help": "https://codecguide.com/download_k-lite_codec_pack_basic.htm",
+"url": "https://files2.codecguide.com/K-Lite_Codec_Pack_2020_Mega.exe",
+"help": "https://codecguide.com/download_k-lite_codec_pack_mega.htm",
 "note": "Скачай → открой → везде «Next» (ничего не меняй) → «Install»."
 },
 {
-"id": "7zip",
-"name": "7-Zip (открывать архивы ZIP/RAR/7z)",
-"ver": "26.06",
-"url": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.exe",
-"help": "https://www.7-zip.org/",
-"note": "Скачай → открой → «Install». Потом архив: правой кнопкой → 7-Zip → «Распаковать здесь»."
+"id": "winrar",
+"name": "WinRAR (открывать архивы ZIP/RAR)",
+"ver": "7.23",
+"url": "https://www.rarlab.com/rar/winrar-x64-723.exe",
+"help": "https://www.rarlab.com/download.htm",
+"note": "Скачай → открой → «Install» → «OK» → «Done». Потом архив: правой кнопкой → «Извлечь в текущую папку»."
 },
 {
 "id": "lov_connect",
