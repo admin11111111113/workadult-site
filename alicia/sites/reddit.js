@@ -99,6 +99,9 @@
     banner("Заполняю пост…", true);
     const post = await getPost();
     if (!post || post.id !== ID) { banner("Этот пост уже не актуален — открой заново из панели", false); sessionStorage.removeItem("aliciaRd"); return; }
+    // 29.11: хаб мог сменить раздел (Fansly_Girls → FanslyNewbies) — не постить в чужой раздел, идти в нужный
+    const want = (/^u_/.test(post.sub) ? "/user/" + post.sub.slice(2) : "/r/" + post.sub).toLowerCase() + "/";
+    if (!location.pathname.toLowerCase().startsWith(want)) { filling = false; banner("Перехожу в нужный раздел…", true); await sleep(rnd(2000, 4000)); location.href = "https://www.reddit.com/#alicia-rd=" + ID; return; }
     let ti = null, fi = null;
     for (let i = 0; i < 40 && !(ti && fi); i++) {
       const pc = deep("post-composer-title"); ti = pc && (pc.shadowRoot ? pc.shadowRoot.querySelector("textarea") : null) || deep("textarea[name=title]");
