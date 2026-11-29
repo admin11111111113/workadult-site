@@ -96,7 +96,8 @@ function mdlSet(k) { if (k !== MDL() && MPATH[k]) { location.href = MPATH[k]; re
 addEventListener("message", e => { if (e.data && e.data.hub_model && MDLRU[e.data.hub_model]) mdlSet(e.data.hub_model); });
 // цифра новых кастомов на кнопке вкладки — присылает консоль хаба из iframe
 addEventListener("message", e => { if (e.data && typeof e.data.alicia_customs === "number") { const n = e.data.alicia_customs, b = $("#tb-ct");
-  b.innerHTML = "🎬 Консоль ManyVids" + (n ? ` <span style="background:#e74c3c;border-radius:10px;padding:0 7px;margin-left:4px">${n}</span>` : ""); } });
+  const pd = e.data.cust_paid || 0, up = e.data.cust_unpaid || 0, bd = (k, c, t) => k ? ` <span title="${t}" style="background:${c};border-radius:10px;padding:0 7px;margin-left:4px;color:#fff">${k}</span>` : "";
+  b.innerHTML = "🎬 Консоль ManyVids" + bd(pd, "#1f9d55", "оплачен кастом — надо снять") + bd(up, "#e74c3c", "кастом не оплачен — ждём оплату") + (typeof e.data.cust_paid === "number" ? "" : bd(n, "#e74c3c", "новый кастом")); } });   // 29.11 владелец: зелёная — оплачен, красная — не оплачен
 // консоль хаба: узнаём его текущий адрес и входим тем же паролем прямо в окне
 let HUBSRC = "";
 async function hubOpen() {
