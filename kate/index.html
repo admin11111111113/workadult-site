@@ -953,10 +953,12 @@ async function hubSync() {
   if (h.fsv) FSV = h.fsv;
   RQ_H = alive && h.rq && h.rq.url ? h.rq : null;
   feedShow(alive ? h.feed || [] : null);
-  if (alive) { if (h.tipmenu) { TIPMENU = h.tipmenu; try { localStorage.tipmenu = JSON.stringify(TIPMENU); } catch (e) {} } CUSTS = h.customs || []; custRender(); typeShow((h.typing || []).filter(t => !TYPEDONE.has(t.id))); hmShow(h.msgs || []); for (const x of h.psay || []) if (!PSAYDONE.has(x.id)) { PSAYDONE.add(x.id); privSay(x.text, x.p); } } else typeShow([]);
+  if (alive) { if (h.tipmenu) { TIPMENU = h.tipmenu; try { localStorage.tipmenu = JSON.stringify(TIPMENU); } catch (e) {} } CUSTS = h.customs || []; custRender(); typeShow((h.typing || []).filter(t => !TYPEDONE.has(t.id))); hmShow(h.msgs || []); } else typeShow([]);
   if (alive) faqBadge(h.faq_n || 0, Object.values(h.live_on || {}).some(Boolean));
   if (alive) rdShow(h.rd || null);
   if (alive) hubPriv(h.hubpriv || {}, h.hubprivmsg || []);
+  // 29.11 владелец «в привате не отправляет то, что решили писать»: psay шёл ДО hubPriv → приват ещё не отмечен → «писать некуда», сообщение терялось
+  if (alive) for (const x of h.psay || []) if (!PSAYDONE.has(x.id)) { PSAYDONE.add(x.id); privSay(x.text, x.p, 1); }
   if (alive && h.rec2 && h.rec2.ok !== false) { const was = HREC.on; HREC = { on: !!h.rec2.on, sec: h.rec2.sec || 0, at: Date.now() }; if (was !== HREC.on) HRECW = 0; recBtn(); }
   if (alive && h.today) { ETK.bc = h.today.bc || 0; ETK.bcl = h.ltk ? h.ltk.bc || 0 : null; showTot(); }
   // её вкладка сайта молчит (закрыта / скрипт не подцепился) → статус эфира от хаба (он сам спрашивает сайты)
@@ -1304,9 +1306,9 @@ function privShowChat() {
   const pin = $("#privin"); if (pin) pin.placeholder = any.length ? "ответ в " + (two ? "Приват " + (any.indexOf(PSEL) + 1) + " · " : "") + (PN4[PSEL] || PN4[any[0]] || "") + "…" : "привата нет";
 }
 // её сообщение в приват: перевод (если он пишет не по-русски) → помощник → поле чата на странице эфира сайта
-async function privSay(ownerText, op) {
+async function privSay(ownerText, op, fromHub) {
   const inp = $("#privin"), text = (ownerText || inp.value).trim(); if (!text) return;
-  const p = (op && PRIVLIVE[op] ? op : "") || (PRIVLIVE[PSEL] ? PSEL : "") || Object.keys(PRIVLIVE).find(k => PRIVLIVE[k]) || (PRIVMSG.length ? PRIVMSG[PRIVMSG.length - 1].p : "");
+  const p = (op && (PRIVLIVE[op] || fromHub) ? op : "") || (PRIVLIVE[PSEL] ? PSEL : "") || Object.keys(PRIVLIVE).find(k => PRIVLIVE[k]) || (PRIVMSG.length ? PRIVMSG[PRIVMSG.length - 1].p : "");
   if (!p) { inp.placeholder = "привата сейчас нет — писать некуда"; return; }
   
   if (!ownerText) inp.value = ""; const his = PRIVMSG.filter(m => !m.me && m.p === p).map(m => String(m.text || "").replace(JUNK, "").replace(/%%%\[[^\]]*\]%%%/g, "").replace(/^✉\s*/u, "").replace(/^💰.*$/u, "").trim()).filter(Boolean).slice(-3).join(" ");   // 26.11: «При поддержке Chatbox» (кириллица) считало его русским → ей ушло по-русски
@@ -1365,7 +1367,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs"]) { const d = $(
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 157;
+const PANEL_V = 158;
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
     const busy = Object.values(PRIVLIVE).some(Boolean) || TYPES.length || PAIDQ.length || [...document.querySelectorAll("input,textarea")].some(i => i.value && i.type !== "file") || Object.keys(CUP).length;
