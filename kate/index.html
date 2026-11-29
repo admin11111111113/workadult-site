@@ -74,7 +74,7 @@ input{font:inherit;padding:8px;border-radius:8px;border:1px solid #444;backgroun
 <div id="libv" onclick="if(event.target===this)libClose()" style="position:fixed;inset:0;background:#000c;display:none;align-items:flex-start;justify-content:center;z-index:40;overflow:auto;padding:20px 10px">
  <div style="background:#313131;border-radius:16px;padding:16px;width:100%;max-width:860px">
   <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><b style="font-size:22px;flex:1">📸 Фото и видео</b>
-   <label style="font-weight:700;border-radius:10px;padding:10px 18px;cursor:pointer;background:#2ecc71;color:#06210f;font-size:17px">⬆ Загрузить<input type="file" multiple accept="image/*,video/*" style="display:none" onchange="libUp(this)"></label>
+   <label style="font-weight:700;border-radius:10px;padding:10px 18px;cursor:pointer;background:#2ecc71;color:#06210f;font-size:17px"><span id="libupt">⬆ Загрузить</span><input type="file" multiple accept="image/*,video/*" style="display:none" onchange="libUp(this)"></label>
    <button onclick="libClose()">✖ Закрыть</button></div>
   <div style="color:#99a;font-size:14px;margin-bottom:8px">Загружай свои фото и видео (можно сразу много). Видео бот подпишет и будет продавать, фото — показывать и дарить тем, кто просит.</div>
   <div id="libst" style="color:#7fc4ff;font-size:16px;margin-bottom:8px"></div>
@@ -1046,13 +1046,17 @@ const LLS = "https://kate-hub.workadult.pro/lk/lls?w=alicia-panel";
 function libOpen() { document.documentElement.classList.remove("light"); $("#libv").style.display = "flex"; libLoad(); }   // в светлой теме фото блёклые (двойная инверсия) — галерея всегда в тёмной
 function libClose() { $("#libv").style.display = "none"; thSet(localStorage.theme !== "dark"); }
 // 29.11 владелец: фото в двух разделах — «Обычные» и «🔞 Ню». ИИ раскладывает сам; «☑ Выбрать» → отметить → «Перенести»
-let LIBL = [], LIBT = "photo", LIBSEL = null;
+let LIBL = [], LIBT = "photo", LIBSEL = null, LIBM = null;   // LIBM — фото, на которое нажала (меню «перенести»)
 const LMV = "https://kate-hub.workadult.pro/lk/lmv";
-function libTab(t) { LIBT = t; LIBSEL = null; libDraw(); }
-function libSel() { LIBSEL = LIBSEL ? null : new Set(); libDraw(); }
-function libPick(id) { if (!LIBSEL) return; LIBSEL.has(id) ? LIBSEL.delete(id) : LIBSEL.add(id); libDraw(); }
-async function libMove(nude) {
-  if (!LIBSEL || !LIBSEL.size) return; const ids = [...LIBSEL];
+function libTab(t) { LIBT = t; LIBSEL = null; LIBM = null; libDraw(); }
+function libSel() { LIBSEL = LIBSEL ? null : new Set(); LIBM = null; libDraw(); }
+// 29.11 владелец: нажала на фото → сразу кнопка «перенести в другой раздел»
+function libPick(id) {
+  if (!LIBSEL) { if (LIBT === "video") return; LIBM = LIBM === id ? null : id; return libDraw(); }
+  LIBSEL.has(id) ? LIBSEL.delete(id) : LIBSEL.add(id); libDraw();
+}
+async function libMove(nude, one) {
+  const ids = one ? [one] : LIBSEL ? [...LIBSEL] : []; if (!ids.length) return; LIBM = null;
   $("#libst").textContent = "Переношу…";
   try { const j = await (await fetch(LMV, { method: "POST", headers: { "x-w": "alicia-panel", "content-type": "application/json" }, body: JSON.stringify({ ids, nude }) })).json();
     $("#libst").textContent = j.ok ? "✅ Перенесла " + j.n + " фото в «" + (nude ? "🔞 Ню" : "Обычные") + "»" : "⚠ " + (j.err || "не вышло"); } catch (e) { $("#libst").textContent = "нет связи с ботом"; }
@@ -1072,9 +1076,11 @@ function libDraw() {
     (LIBSEL ? `<button onclick="libMove(${LIBT !== "nude"})" style="font-size:16px;padding:8px 14px;border-radius:10px;background:#2ecc71;color:#06210f;font-weight:700">Перенести ${LIBSEL.size} → ${LIBT === "nude" ? "в Обычные" : "в 🔞 Ню"}</button>` : "");
   $("#libtabs").insertAdjacentHTML("beforeend", `<div style="flex-basis:100%;color:#ffd76a;font-size:15px">${LIBT === "nude" ? "⬆ Загрузить сейчас — фото лягут в «🔞 Ню» (голые, топлес, откровенные)" : LIBT === "photo" ? "⬆ Загрузить сейчас — фото лягут в «Обычные» (одетая, бельё, купальник). Голые — сначала открой «🔞 Ню»" : "⬆ Видео бот разберёт сам"}</div>`);
   const l = l0.filter(x => LIBT === "video" ? x.kind === "video" : x.kind === "photo" && !!x.nude === (LIBT === "nude"));
+  $("#libupt").textContent = LIBT === "nude" ? "⬆ Загрузить в 🔞 Ню" : LIBT === "photo" ? "⬆ Загрузить в Обычные" : "⬆ Загрузить видео";
   const mm = d => d ? Math.floor(d / 60) + ":" + String(d % 60).padStart(2, "0") : "";
   $("#libl").innerHTML = l.map(x => `<div onclick="libPick('${x.id}')" style="position:relative;background:#3a3a3a;border-radius:6px;overflow:hidden;aspect-ratio:1/1;${LIBSEL ? "cursor:pointer;" : ""}${LIBSEL && LIBSEL.has(x.id) ? "outline:3px solid #2ecc71;" : ""}">${LIBSEL ? `<span style="position:absolute;left:3px;top:3px;z-index:1;font-size:20px">${LIBSEL.has(x.id) ? "✅" : "⬜"}</span>` : ""}${x.th ? `<img src="${x.th}" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">` : '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#889">⏳</div>'}
-    ${x.kind === "video" ? `<span style="position:absolute;left:3px;bottom:3px;background:#000a;color:#fff;border-radius:5px;padding:0 4px;font-size:11px">🎬 ${mm(x.dur)}</span>` : ""}</div>`).join("")
+    ${x.kind === "video" ? `<span style="position:absolute;left:3px;bottom:3px;background:#000a;color:#fff;border-radius:5px;padding:0 4px;font-size:11px">🎬 ${mm(x.dur)}</span>` : ""}
+    ${LIBM === x.id ? `<div style="position:absolute;inset:0;z-index:2;background:#000b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:4px"><button onclick="event.stopPropagation();libMove(${LIBT !== "nude"},'${x.id}')" style="font-size:14px;padding:8px 6px;border-radius:8px;background:#2ecc71;color:#06210f;font-weight:700;width:100%">${LIBT === "nude" ? "→ в Обычные" : "→ в 🔞 Ню"}</button><button onclick="event.stopPropagation();LIBM=null;libDraw()" style="font-size:13px;padding:4px 6px;border-radius:8px;background:#555;color:#fff;width:100%">отмена</button></div>` : ""}</div>`).join("")
     || '<div style="color:#889;font-size:16px;padding:20px 0">Тут пока пусто.</div>';
 }
 // 28.11 владелец: «где у неё для верификации» — отдельная папка, ничего оттуда никуда не идёт
@@ -1119,7 +1125,7 @@ async function libUp(inp) {
       let j = null;
       for (let t = 0; t < 4 && !(j && j.ok); t++) {
         $("#libst").textContent = `⬆ ${k + 1} из ${fs.length}: ${Math.round(i / n * 100)}%`;
-        try { j = await (await fetch(`${UP_URL}?lib=1&id=${id}&i=${i}&n=${n}&name=${encodeURIComponent(f.name)}${LIBT === "nude" ? "&nude=1" : LIBT === "photo" ? "&nude=0" : ""}`, { method: "POST", headers: { "x-w": "alicia-panel" }, body: f.slice(i * CH, (i + 1) * CH) })).json(); }
+        try { j = await (await fetch(`${UP_URL}?lib=1${/^image/.test(f.type) && LIBT !== "video" ? "&nude=" + (LIBT === "nude" ? 1 : 0) : ""}&id=${id}&i=${i}&n=${n}&name=${encodeURIComponent(f.name)}${LIBT === "nude" ? "&nude=1" : LIBT === "photo" ? "&nude=0" : ""}`, { method: "POST", headers: { "x-w": "alicia-panel" }, body: f.slice(i * CH, (i + 1) * CH) })).json(); }
         catch (e) { j = { ok: false, err: "нет связи — пробую ещё" }; }
         if (!(j && j.ok)) await new Promise(r => setTimeout(r, 3000));
       }
