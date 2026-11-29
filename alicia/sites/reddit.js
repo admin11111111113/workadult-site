@@ -40,7 +40,8 @@
       if (p && p.id !== ID) {
         let w = p.wait || 0;
         while (w > 0) { banner("✅ Готово 💋 Следующий пост — r/" + p.sub + " через " + mmss(w) + ". Вкладку не закрывай", true); await sleep(1000); w--; }
-        sessionStorage.aliciaRd = p.id; location.href = p.url; return;
+        sessionStorage.aliciaRd = p.id; sessionStorage.removeItem("aliciaRdWalk");
+        location.href = "https://www.reddit.com/#alicia-rd=" + p.id; return;     // 29.11: и следующий раздел — через главную, как человек
       }
       if (i > 40 && p === null) break;                               // ~80 с нет следующего — круг на сегодня закончен
       await sleep(2000);
@@ -51,9 +52,50 @@
 
   // уже опубликовано — Reddit переходит на страницу поста
   if (/\/comments\//.test(location.pathname)) { banner("✅ Пост опубликован 💋", true); done(location.href); return; }
-  if (!/\/submit/.test(location.pathname)) return;
 
-  (async () => {
+  // 29.11 владелец: «по ссылкам с начала и до группы» — главная → раздел → кнопка «Create Post», с паузами и прокруткой.
+  // Reddit — одностраничный: после клика страница не перезагружается, поэтому следим за адресом сами.
+  const humanScroll = async () => {
+    for (let i = rnd(2, 5); i > 0; i--) { window.scrollBy({ top: rnd(250, 700), behavior: "smooth" }); await sleep(rnd(1200, 3500)); }
+    window.scrollTo({ top: 0, behavior: "smooth" }); await sleep(rnd(1000, 2500));
+  };
+  const clickLink = href => {                                       // как клик по ссылке (с реферером reddit), а не ввод адреса
+    const a = document.createElement("a"); a.href = href; a.style.display = "none"; document.body.appendChild(a); a.click();
+  };
+  const onSubmitPage = () => /\/submit/.test(location.pathname);
+  let filling = false;
+  const waitSubmit = async ms => { for (let t = 0; t < ms && !onSubmitPage(); t += 500) await sleep(500); return onSubmitPage(); };
+  const walk = async () => {
+    const post = await getPost();
+    if (!post || post.id !== ID) { banner("Этот пост уже не актуален — открой заново из панели", false); sessionStorage.removeItem("aliciaRd"); return; }
+    const user = /^u_/.test(post.sub), subPath = user ? "/user/" + post.sub.slice(2) + "/" : "/r/" + post.sub + "/";
+    const here = location.pathname.replace(/\/+$/, "/").toLowerCase();
+    if (here !== subPath.toLowerCase()) {                            // шаг 1: главная — полистать и перейти в раздел
+      if (sessionStorage.aliciaRdWalk === post.id + ":sub") {        // уже переходили, а оказались не там — прямой путь
+        location.href = "https://www.reddit.com" + subPath + "submit?type=IMAGE"; return;
+      }
+      banner("Захожу на Reddit… вкладку не закрывай 💋", true);
+      await sleep(rnd(3000, 7000)); await humanScroll();
+      sessionStorage.aliciaRdWalk = post.id + ":sub";
+      banner("Перехожу в " + (user ? "свой профиль" : "r/" + post.sub) + "…", true);
+      clickLink(subPath);
+      for (let t = 0; t < 15000 && location.pathname.replace(/\/+$/, "/").toLowerCase() !== subPath.toLowerCase(); t += 500) await sleep(500);
+      if (location.pathname.replace(/\/+$/, "/").toLowerCase() !== subPath.toLowerCase()) return;   // ушла полная перезагрузка — скрипт запустится заново
+    }
+    // шаг 2: раздел — посмотреть ленту и нажать «Create Post»
+    banner("Смотрю раздел… сейчас создам пост 💋", true);
+    await sleep(rnd(3000, 6000)); await humanScroll();
+    sessionStorage.aliciaRdWalk = post.id + ":submit";
+    const btn = deepAll(e => (e.tagName === "A" && /\/submit/.test(e.getAttribute("href") || "")) && e.getClientRects().length)[0]
+      || deepAll(e => (e.tagName === "A" || e.tagName === "BUTTON") && /^\+?\s*(Create Post|Создать (пост|публикацию)|Create)$/i.test((e.innerText || e.textContent || "").trim()) && e.getClientRects().length)[0];
+    if (btn) { btn.click(); if (await waitSubmit(15000)) return fill(); }
+    clickLink(subPath + "submit?type=IMAGE");                       // кнопки не нашли — по ссылке
+    if (await waitSubmit(15000)) return fill();
+  };
+  if (!onSubmitPage()) { walk(); return; }
+  fill();
+
+  async function fill() { if (filling) return; filling = true;
     banner("Заполняю пост…", true);
     const post = await getPost();
     if (!post || post.id !== ID) { banner("Этот пост уже не актуален — открой заново из панели", false); sessionStorage.removeItem("aliciaRd"); return; }
@@ -114,5 +156,5 @@
       banner("Reddit не принял пост в r/" + post.sub + (err ? ": " + err : "") + " — пропускаю, дальше следующий раздел", false);
       post_("/rd_skip", { id: ID, why: err || "не опубликовалось за 45 с" }); await sleep(4000); chain();
     }
-  })();
+  }
 })();
