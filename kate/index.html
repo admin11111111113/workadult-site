@@ -986,18 +986,19 @@ async function hubSync() {
 const UP_URL = "https://kate-hub.workadult.pro/lk/up", CUP = {};      // id → % загрузки / "err:…"
 let CUSTS = [], CUSTPAID = null;
 const CST = { new: ["💬 обсуждают", "#aab"], ok: ["🤝 договорились — ждём оплату", "#9fe0b0"], paid: ["💰 ОПЛАЧЕНО — сними и загрузи", "#ffb347"],
-  uploaded: ["📤 загружено — бот отправляет", "#7fc4ff"], sent: ["✅ отправлено ему", "#7ee08a"], closed: ["✅ готово", "#7ee08a"] };
+  uploaded: ["📤 загружено — бот отправляет", "#7fc4ff"], sent: ["✅ ВИДЕО ОТПРАВЛЕНО", "#7ee08a"], closed: ["✅ готово", "#7ee08a"] };
 const dd = s => s ? new Date(s.replace(" ", "T")).toLocaleDateString("ru", { day: "numeric", month: "long" }) : "";
 function custOpen() { $("#custv").style.display = "flex"; custRender(); }
 function custClose() { $("#custv").style.display = "none"; }
 function custCard(c) {
-  const [st, col] = CST[c.st] || [c.st, "#aab"], up = CUP[c.id];
+  // 29.11 владелец: чтобы было понятно — отправлено / не ушло, а не вечное «бот отправляет»
+  const [st, col] = c.st === "uploaded" && c.manual ? ["⚠ НЕ ОТПРАВЛЕНО", "#ff7b7b"] : CST[c.st] || [c.st, "#aab"], up = CUP[c.id];
   let s = `<div class="cu ${c.st}"><div class="h"><span class="pf">${esc(PNAME[c.p] || ({ fs: "Fansly", mc: "My.Club", x: "X" })[c.p] || c.p)}</span><span class="w">${esc(c.who)}</span><span class="s" style="color:${col}">${st}</span></div>` +
     `<div class="q">${esc(c.ru || c.what)}</div>` + (c.terms || c.price ? `<div class="tr">💵 ${esc(c.terms || c.price)}</div>` : "");
   if (c.st === "paid") { const due = c.paid_at ? new Date(new Date(c.paid_at.replace(" ", "T")).getTime() + 7 * 864e5).toISOString() : "";
     s += due ? `<div class="dl">⏰ отдать до ${dd(due.slice(0, 10))}</div>` : ""; }
-  if (c.st === "uploaded" && c.manual) s += `<div class="dl">видео у админа — он отправит сам</div>`;
-  if (c.st === "sent") s += `<div class="dl" style="color:#7ee08a">бот отправил ${esc((c.sent_at || "").slice(11, 16))} ${dd(c.sent_at)}</div>`;
+  if (c.st === "uploaded" && c.manual) s += c.p === "mv" ? `<div class="dl" style="color:#ffb347">Это заказ из магазина ManyVids — сдай видео в сам заказ: ManyVids → Earnings → «Pending Custom Vids» → у ${esc(c.who)} кнопка «Upload». Сдашь — тут станет «✅ ВИДЕО ОТПРАВЛЕНО»</div>` : `<div class="dl">видео у админа — он отправит сам</div>`;
+  if (c.st === "sent") s += `<div class="dl" style="color:#7ee08a;font-weight:700">✅ Видео отправлено ${esc((c.sent_at || "").slice(11, 16))} ${dd(c.sent_at)}</div>`;
   if (c.st === "paid" || (c.st === "uploaded" && c.manual)) {
     if (typeof up === "number") s += `<div class="bar"><i style="width:${up}%"></i></div><div class="dl">загружаю… ${up}% — не закрывай панель</div>`;
     else s += (typeof up === "string" ? `<div class="dl" style="color:#ff7b7b">⚠ ${esc(up)}</div>` : "") +
@@ -1006,11 +1007,11 @@ function custCard(c) {
   return s + "</div>";
 }
 function custRender() {
-  const paid = CUSTS.filter(c => c.st === "paid"), busy = CUSTS.filter(c => c.st === "uploaded"), talk = [], done = CUSTS.filter(c => c.st === "sent" || c.st === "closed");
+  const paid = CUSTS.filter(c => c.st === "paid"), busy = CUSTS.filter(c => c.st === "uploaded" && !c.manual), stuck = CUSTS.filter(c => c.st === "uploaded" && c.manual), talk = [], done = CUSTS.filter(c => c.st === "sent" || c.st === "closed");
   const unpaid = CUSTS.filter(c => c.st === "new");   // 29.11 владелец: красная — новый, не подтвердили; ждущие оплату не считаем   // 29.11 владелец: зелёная — оплачен, красная — не оплачен
   $("#custn").innerHTML = (paid.length ? `<span title="оплачено — надо снять" style="background:#1f9d55;color:#fff;border-radius:10px;padding:0 8px">${paid.length}</span>` : "") +
     (unpaid.length ? ` <span title="новый заказ — ещё не подтвердили" style="background:#e74c3c;color:#fff;border-radius:10px;padding:0 8px">${unpaid.length}</span>` : "");
-  $("#custs").textContent = paid.length ? "надо снять: " + paid.length : talk.length ? "обсуждают: " + talk.length : busy.length ? "бот отправляет" : "нет заказов";
+  $("#custs").textContent = paid.length ? "надо снять: " + paid.length : talk.length ? "обсуждают: " + talk.length : stuck.length ? "⚠ не отправлено: " + stuck.length : busy.length ? "бот отправляет" : "нет заказов";
   $("#custpl").style.background = paid.length ? "#5a3a0c" : "";
   $("#custbar").style.display = paid.length ? "block" : "none";
   $("#custbar").textContent = paid.length ? `🎬 Оплачен кастом — ${paid.map(c => c.who).join(", ")}: надо снять и загрузить → нажми сюда` : "";
@@ -1019,7 +1020,7 @@ function custRender() {
   CUSTPAID = ids;
   if ($("#custv").style.display !== "flex") return;
   const sec = (t, l) => l.length ? `<div class="csec">${t}</div>` + l.map(custCard).join("") : "";
-  $("#custl").innerHTML = (sec("🔥 Снять сейчас", paid) + sec("📤 Отправляется", busy) + sec("💬 Просят — пока обсуждают (решать не нужно)", talk) + sec("✅ Сделано", done))
+  $("#custl").innerHTML = (sec("🔥 Снять сейчас", paid) + sec("⚠ Не отправлено — сдай сама", stuck) + sec("📤 Бот отправляет", busy) + sec("💬 Просят — пока обсуждают (решать не нужно)", talk) + sec("✅ Сделано", done))
     || '<div style="color:#889;font-size:16px;padding:20px 0">Заказов пока нет. Когда кто-то оплатит видео на заказ — тут появится оранжевая карточка.</div>';
 }
 async function custUp(id, inp) {
@@ -1359,7 +1360,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs"]) { const d = $(
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 154;
+const PANEL_V = 155;
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
     const busy = Object.values(PRIVLIVE).some(Boolean) || TYPES.length || PAIDQ.length || [...document.querySelectorAll("input,textarea")].some(i => i.value && i.type !== "file") || Object.keys(CUP).length;
