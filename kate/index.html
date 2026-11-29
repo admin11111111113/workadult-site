@@ -1060,6 +1060,7 @@ async function libMove(nude, one) {
   $("#libst").textContent = "Переношу…";
   try { const j = await (await fetch(LMV, { method: "POST", headers: { "x-w": "alicia-panel", "content-type": "application/json" }, body: JSON.stringify({ ids, nude }) })).json();
     $("#libst").textContent = j.ok ? "✅ Перенесла " + j.n + " фото в «" + (nude ? "🔞 Ню" : "Обычные") + "»" : "⚠ " + (j.err || "не вышло"); } catch (e) { $("#libst").textContent = "нет связи с ботом"; }
+  clearTimeout(window.LIBST_T); window.LIBST_T = setTimeout(() => { if (/^✅ Перенесла/.test($("#libst").textContent)) $("#libst").textContent = ""; }, 2500);   // 29.11 владелец: «хватит её держать»
   LIBSEL = null; libLoad();
 }
 async function libLoad() {
@@ -1358,7 +1359,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs"]) { const d = $(
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 153;
+const PANEL_V = 154;
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
     const busy = Object.values(PRIVLIVE).some(Boolean) || TYPES.length || PAIDQ.length || [...document.querySelectorAll("input,textarea")].some(i => i.value && i.type !== "file") || Object.keys(CUP).length;
