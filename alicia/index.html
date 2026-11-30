@@ -54,8 +54,9 @@ input{font:inherit;padding:8px;border-radius:8px;border:1px solid #444;backgroun
  <div class="pl site"><span class="dot" id="d-cb"></span>Chaturbate<small id="t-cb">0 tk</small><label class="au"><input type="checkbox" id="a-cb" onchange="autoSet('cb',this.checked)"> авто</label><button class="pzb" id="pz-cb" onclick="sitePause('cb')" title="Стоп: выключить видео только на Chaturbate">⏹</button></div>
  <div class="pl site"><span class="dot" id="d-sc"></span>Stripchat<small id="t-sc">0 tk</small><label class="au"><input type="checkbox" id="a-sc" onchange="autoSet('sc',this.checked)"> авто</label><button class="pzb" id="pz-sc" onclick="sitePause('sc')" title="Режим подглядывания на Stripchat">👁</button></div>
  <div class="pl site"><span class="dot" id="d-bc"></span>Bongacams<small id="s-bc">через OBS</small><small id="t-bc"></small><label class="au"><input type="checkbox" id="a-bc" onchange="autoSet('bc',this.checked)"> авто</label><button class="pzb" id="pz-bc" onclick="sitePause('bc')" title="Уйти в приват на Bongacams">🔒</button></div>
- <div class="pl site"><span class="dot" id="d-mv"></span>ManyVids<small id="s-mv">эфир с сайта</small><small id="t-mv"></small><label class="au"><input type="checkbox" id="a-mv" onchange="autoSet('mv',this.checked)"> авто</label></div>
+ <div class="pl site"><span class="dot" id="d-mv"></span>ManyVids<small id="s-mv">эфир с сайта</small><small id="t-mv"></small><label class="au"><input type="checkbox" id="a-mv" onchange="autoSet('mv',this.checked)"> авто</label><button class="pzb tg off" id="go-mv" onclick="siteGoLive('mv')" title="ManyVids: включить / выключить эфир (MV Live)"></button></div>
  <div class="pl site"><span class="dot" id="d-fs"></span>Fansly<small id="s-fs">через OBS</small><small id="t-fs"></small><label class="au"><input type="checkbox" id="a-fs" onchange="autoSet('fs',this.checked)"> авто</label></div>
+ <div class="pl site"><span class="dot" id="d-lf"></span>LoyalFans<small id="s-lf">эфир с сайта</small><small id="t-lf"></small><label class="au"><input type="checkbox" id="a-lf" onchange="autoSet('lf',this.checked)"> авто</label><button class="pzb tg off" id="go-lf" onclick="siteGoLive('lf')" title="LoyalFans: включить / выключить эфир"></button></div>
  <span style="margin-left:auto"></span>
  <div id="topr"> <div class="pl mini"><span class="dot" id="d-obs"></span>OBS<small id="s-obs">…</small></div> <div class="pl mini"><span class="dot" id="d-ext"></span>Помощник<small id="s-ext">…</small></div> <div class="pl mini" id="custpl" style="cursor:pointer" onclick="custOpen()" title="Видео на заказ">🎬 Кастом <span id="custn"></span><small id="custs">нет заказов</small></div> <div class="pl mini" style="cursor:pointer" onclick="updOpen()" title="Скачать обновления">⬇️ Обновления<small id="s-upd">скачать</small></div> <div class="pl mini" style="cursor:pointer" onclick="libOpen()" title="Её фото и видео — бот продаёт и дарит">📸 Фото и видео<small>загрузить</small></div> <div class="pl mini" style="cursor:pointer;background:#2b3f6e" onclick="verOpen()" title="Только для верификации — никуда не уходит">🔒 Верификация<small>фото и видео</small></div></div> <button id="thb" onclick="thSet(localStorage.theme==='dark')"></button>
 </div>
@@ -289,9 +290,10 @@ function liveEval(p) {
   const onS = srcs.find(k => L[k].on), on = !!onS, was = LIVE[p] && LIVE[p].on;
   LIVE[p] = { on, st: (onS && L[onS].st) || (srcs[0] && L[srcs[0]].st) || "", src: onS || srcs[0] || "", t: srcs.length ? Date.now() : (LIVE[p] || {}).t || 0 };
   if (!on && PRIVLIVE[p]) { admEv("🔓 приват " + (PN4[p] || p) + " закрыт: панель не видит эфир (вкладка/хаб/OBS молчат 45 с)"); setTimeout(() => privOn(p, false), 0); }       // эфир кончился — и приват тоже
-  dot(p, on); if (p === "mv" || p === "bc" || p === "fs") $("#s-" + p).textContent = on ? "🟢 в эфире" : srcs.length ? "🔴 не в эфире" : "не видно";
+  dot(p, on); if (p === "mv" || p === "bc" || p === "fs" || p === "lf") $("#s-" + p).textContent = on ? "🟢 в эфире" : srcs.length ? "🔴 не в эфире" : "не видно";
   if (was !== on) showTot();
   if (p === "sc") pzSync();
+  if (p === "mv" || p === "lf") goUi(p);
 }
 // 29.11 она: «на панели всё отключено, а на сайте подглядки стоят» — панель помнила только свой клик. Теперь глаз = статус Стрипа (virtualPrivate = подглядывание)
 let PZWARN = 0;
@@ -306,7 +308,7 @@ function pzSync() {
     if (Date.now() - PZWARN > 600000) { PZWARN = Date.now(); hint("👁 Stripchat: включён режим подглядывания — в паблике тебя не видно. Нажми красный глаз у Стрипа, чтобы вернуться"); admEv("👁 Stripchat сам в подглядывании (статус " + L.st + ")"); } }
   else if (!spy && PZ.sc) { delete PZ.sc; localStorage.sitePause = JSON.stringify(PZ); pzUi(); }
 }
-setInterval(() => ["cb", "sc", "bc", "mv", "fs"].forEach(liveEval), 5000);
+setInterval(() => ["cb", "sc", "bc", "mv", "fs", "lf"].forEach(liveEval), 5000);
 // 25.11 владелец: «на Бонге эфир сам вырубается (OBS не вывозит) — бот должен подключать сам».
 // Основной поток OBS идёт, а Бонга упала (её выход в OBS встал или консоль Бонги пишет «не в эфире») 30+ сек →
 // сами: перезагрузить консоль Бонги с автозапуском («Начать трансляцию»), перезапустить выход bonga в OBS, второе «Начать трансляцию» жмёт golive.js.
@@ -471,6 +473,69 @@ async function sitePause(p) {
 // OBS включили заново (цели с синхронным запуском стартуют сами) — площадку на паузе сразу гасим обратно
 setInterval(async () => { if (!ok) return; for (const p of Object.keys(PZ).filter(k => k === "__obs__")) { try { const r = await siteOut(p); if (r.o && r.o.outputActive) { await reqS("StopOutput", { outputName: r.o.outputName }); admEv("⏸ " + PZN[p] + " на паузе — OBS включил, выключила обратно"); } } catch (e) {} } }, 10000);
 setTimeout(pzUi, 0);
+// 30.11 владелец: «кнопку эфира включить/отключить на LoyalFans и такую же на ManyVids — как у Стрипа/Бонги/Чатура, но просто вкл/выкл».
+// Жмём кнопку эфира на ЕЁ странице сайта: LoyalFans — зеркало lf-mirror…/broadcast («Начать эфир»/«Остановить»), ManyVids — /live/cam/bad_secret («Go Live»/конец эфира).
+// Эфир включается только её нажатием тут — хаб сам эфир не запускает.
+const GOL = { lf: { n: "LoyalFans", re: /^https:\/\/lf-mirror\.videorils\.workers\.dev\/broadcast/, url: "https://lf-mirror.videorils.workers.dev/broadcast", pre: "https://lf-mirror.videorils.workers.dev/" },
+  mv: { n: "ManyVids", re: /^https:\/\/www\.manyvids\.com\/live\/cam\//i, url: "https://www.manyvids.com/live/cam/bad_secret", pre: "https://www.manyvids.com/live" } };
+const GOBUSY = {};
+const GO_JS = `async (a) => {
+  const vis = e => e && e.getClientRects().length > 0 && !e.disabled;
+  const txt = e => (e.innerText || e.value || "").replace(/\\s+/g, " ").trim();
+  const sleep = ms => new Promise(z => setTimeout(z, ms));
+  const all = () => [...document.querySelectorAll("button,a,[role=button]")].filter(vis);
+  const START = a.p === "lf" ? /^(начать эфир|start broadcast|go live|start stream|start|начать)$/i : /^(go live|start live|start streaming|go live now)$/i;
+  const STOP = a.p === "lf" ? /^(остановить|stop|stop broadcast|stop stream|end stream|закончить эфир|завершить эфир)$/i
+                            : /^(end live|end show|end live show|stop live|end stream|stop streaming|end broadcast|go offline|stop|завершить|закончить)$/i;
+  const okDlg = async () => { for (let i = 0; i < 8; i++) { await sleep(500);
+    for (const b of all()) if (/^(ok|ок|да|yes|confirm|подтвердить|end|end live|stop|остановить|завершить|закончить)$/i.test(txt(b)) && b.closest("[role=dialog],mat-dialog-container,.cdk-overlay-pane,[class*=modal i],[class*=dialog i],[class*=popup i]")) { b.click(); return txt(b); } } return ""; };
+  const lfBtn = () => [...document.querySelectorAll("button.start-stop-stream")].find(x => x.getClientRects().length > 0);
+  const lfOn = t => /stop|останов/i.test(t) && !/stopping|останавлива/i.test(t);
+  let b = a.p === "lf" ? lfBtn() : null; const bt = b ? txt(b) : "";
+  if (a.read) return a.p === "lf" ? { ok: !!b, on: lfOn(bt), st: bt } : { ok: true };
+  if (a.p === "lf" && b) { if (lfOn(bt) === a.on) return { ok: true, already: true, st: bt };
+    if (b.disabled) return { ok: false, err: "кнопка эфира серая («" + bt + "») — подожди, пока загрузится камера, и нажми ещё раз", st: bt }; }
+  if (!b) b = all().find(x => (a.on ? START : STOP).test(txt(x)));
+  if (!b) return { ok: false, err: a.on ? "нет кнопки запуска эфира" : "нет кнопки остановки эфира", btns: all().map(txt).filter(t => t && t.length < 40).slice(0, 30) };
+  const t = txt(b); b.click(); const dlg = await okDlg(); await sleep(2500);
+  const b2 = a.p === "lf" ? lfBtn() : null;
+  return { ok: true, clicked: t, dlg, st: b2 ? txt(b2) : "" };
+}`;
+async function goExec(p, arg, ms) {
+  const g = GOL[p], tabs = await call("api", { fn: "tabs.query", args: [{}] });
+  if (!Array.isArray(tabs)) return { ok: false, err: "помощник не ответил" };
+  const t = tabs.find(t => !t.discarded && g.re.test(t.url || ""));
+  if (!t) return { ok: false, notab: true, err: "страница эфира " + g.n + " не открыта" };
+  const code = "(async()=>{try{return await (" + GO_JS + ")(" + JSON.stringify({ p, ...arg }) + ")}catch(e){return {ok:false,err:String(e&&e.message||e)}}})()";
+  const r = await call("exec", { tab: t.id, world: "MAIN", code }, ms || 30000), x = Array.isArray(r) ? r[0] : null;
+  return x && x.res && x.res[0] ? x.res[0] : { ok: false, err: (r && r.error) || "пустой ответ" };
+}
+function goUi(p) { const b = $("#go-" + p); if (!b) return; const on = !!(LIVE[p] && LIVE[p].on);
+  b.className = "pzb tg " + (on ? "on" : "off"); b.style.opacity = GOBUSY[p] ? .5 : 1;
+  b.title = GOL[p].n + (on ? ": в эфире — нажми, чтобы закончить" : ": не в эфире — нажми, чтобы начать эфир"); }
+async function siteGoLive(p) {
+  const g = GOL[p]; if (!g || GOBUSY[p]) return;
+  const on = !(LIVE[p] && LIVE[p].on);
+  if (!on && !confirm("Закончить эфир на " + g.n + "?")) return;
+  GOBUSY[p] = Date.now(); goUi(p);
+  try {
+    const r = await goExec(p, { on });
+    admEv((on ? "▶ " : "⏹ ") + g.n + " эфир (кнопка в панели): " + JSON.stringify(r).slice(0, 300));
+    if (r.notab) {
+      if (on) { call("openTab", { url: p === "mv" && /\/live\/cam\//.test(localStorage.go_mv || "") ? localStorage.go_mv : g.url, prefix: g.pre, pinned: true });
+        return hint("📺 Открыла страницу эфира " + g.n + " — разреши камеру, подожди 10–20 сек и нажми переключатель ещё раз"); }
+      return hint("⚠️ " + g.n + ": страница эфира не открыта — эфира там нет");
+    }
+    if (!r.ok) return hint("⚠️ " + g.n + ": " + esc(r.err || "не вышло") + " — нажми на странице эфира сама");
+    liveSet(p, "tab", on, on ? "запуск" : "стоп");
+    hint(r.already ? (on ? "🟢 " + g.n + " уже в эфире" : g.n + " уже не в эфире")
+      : on ? "▶ " + g.n + ": нажала «" + esc(r.clicked) + "» — эфир запускается" : "⏹ " + g.n + ": эфир остановлен");
+  } catch (e) { hint("⚠️ " + g.n + ": " + esc(String(e && e.message || e))); }
+  finally { GOBUSY[p] = 0; goUi(p); }
+}
+// статус LoyalFans — с её страницы эфира (кнопка «Начать эфир»/«Остановить»), раз в 8 сек; MV шлёт свой статус golive.js
+setInterval(async () => { if (GOBUSY.lf) return; try { const r = await goExec("lf", { read: true }, 15000); if (r && r.ok) liveSet("lf", "tab", !!r.on, r.st || ""); } catch (e) {} }, 8000);
+setTimeout(() => { goUi("mv"); goUi("lf"); }, 0);
 setInterval(() => { if (ok) siteOut("__none__").catch(() => {}); }, 60000); setTimeout(() => { if (ok) siteOut("__none__").catch(() => {}); }, 8000);
 async function goLive() {
   GOING = Date.now();
@@ -797,7 +862,7 @@ if (window.chrome && chrome.runtime && chrome.runtime.connect) ext(); else dot("
 // 24.11: личка через её браузер (помощник 2.0). Хаб даёт задание «сходи в API сайта» → выполняем в её уже открытой вкладке
 // (Стрип/MV/Fansly/My.Club) тихо, без новых вкладок и кликов → итог обратно хабу. Нет 2.0 / нет вкладки — хаб всё делает по-старому.
 let RQ_H = null;
-const RQ_RE = [["sc", /^https:\/\/([^/]*\.)?(stripchat\.com|mywebcamroom\.com)\//], ["mv", /^https:\/\/www\.manyvids\.com\//], ["fs", /^https:\/\/fansly\.com\//], ["mc", /^https:\/\/my\.club\//], ["cb", /^https:\/\/([^/]*\.)?chaturbate\.com\//], ["bc", /^https:\/\/([^/]*\.)?bongamodels\.com\//], ["mhb", /^https:\/\/d\.modelshelperbot\.com\//], ["lov", /^https:\/\/rugextension\.lovense\.com\//], ["rd", /^https:\/\/(www|old|new)\.reddit\.com\//]];   /* 28.11: верификация в разделах Reddit — её вкладка reddit (вход только у неё) */   /* 26.11: настройки Lovense (Chatbox-переводчик) */   /* 24.11: mhb — проверка трат зрителя по нику (её вход в MHB) */   // cb/bc — только оплаты (отчёты API)
+const RQ_RE = [["sc", /^https:\/\/([^/]*\.)?(stripchat\.com|mywebcamroom\.com)\//], ["mv", /^https:\/\/www\.manyvids\.com\//], ["fs", /^https:\/\/fansly\.com\//], ["mc", /^https:\/\/my\.club\//], ["cb", /^https:\/\/([^/]*\.)?chaturbate\.com\//], ["bc", /^https:\/\/([^/]*\.)?bongamodels\.com\//], ["mhb", /^https:\/\/d\.modelshelperbot\.com\//], ["lov", /^https:\/\/rugextension\.lovense\.com\//], ["rd", /^https:\/\/(www|old|new)\.reddit\.com\//], ["lf", /^https:\/\/lf-mirror\.videorils\.workers\.dev\//]];   /* 28.11: верификация в разделах Reddit — её вкладка reddit (вход только у неё) */   /* 26.11: настройки Lovense (Chatbox-переводчик) */   /* 24.11: mhb — проверка трат зрителя по нику (её вход в MHB) */   // cb/bc — только оплаты (отчёты API)
 const rqSleep = ms => new Promise(r => setTimeout(r, ms));
 function rqPost(rq, d) { return fetch(rq.url + "/rq/res?k=" + rq.k, { method: "POST", body: JSON.stringify(d) }).catch(() => {}); }
 async function rqRun(job, have, rq) {
@@ -837,7 +902,7 @@ async function admSend() {
   const card = k => ({ on: ($("#d-" + k) || {}).className || "", t: (($("#t-" + k) || $("#s-" + k)) || {}).textContent || "" });
   const ev = ADM_EV.splice(0);
   const st = { w: "alicia-panel", obs: ok, obsTxt: $("#s-obs").textContent, stream: $("#st").textContent, ext: $("#s-ext").textContent, lov: $("#s-lov").textContent,
-    sites: { cb: card("cb"), sc: card("sc"), bc: card("bc"), mv: card("mv") }, room: Object.values(ROOM).filter(x => Date.now() - x.t < 3600000), bctips: BCT, roomu: Object.fromEntries(Object.entries(ROOMU2).filter(([k, v]) => Date.now() - v.t < 180000)), tot: { ...TOT, ...ETK }, live: LIVE, priv: PRIVLIVE, privmsg: PRIVMSG.slice(-60).map(m => ({ me: !!m.me, by: m.by || "", p: m.p, who: m.who || "", text: m.text, out: m.out || "", t: m.t, st: m.st || "" })), hint: $("#hint").innerText, golog: GOLOG.slice(),
+    sites: { cb: card("cb"), sc: card("sc"), bc: card("bc"), mv: card("mv"), lf: card("lf") }, room: Object.values(ROOM).filter(x => Date.now() - x.t < 3600000), bctips: BCT, roomu: Object.fromEntries(Object.entries(ROOMU2).filter(([k, v]) => Date.now() - v.t < 180000)), tot: { ...TOT, ...ETK }, live: LIVE, priv: PRIVLIVE, privmsg: PRIVMSG.slice(-60).map(m => ({ me: !!m.me, by: m.by || "", p: m.p, who: m.who || "", text: m.text, out: m.out || "", t: m.t, st: m.st || "" })), hint: $("#hint").innerText, golog: GOLOG.slice(),
     wall: [...document.querySelectorAll("#wall .tip")].slice(0, 15).map(e => e.innerText), chat: [...document.querySelectorAll("#rooms .chat")].slice(0, 25).map(e => e.innerText),
     shot: admShot(), events: ev, pv: PANEL_V, pz: PZ, outs: OUTS, mainsv: MAINSV, hv: HV, pc: PCINFO, rsaid: RSAID, lovctl: LOVCTL, ua: navigator.userAgent.slice(0, 80) };
   try { const r = await fetch(ADM_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(st) }); if (!r.ok) throw 0; }
@@ -857,7 +922,7 @@ async function lovStop() { if (!LOVCTL || !confirm("Закончить упра�
   try { await fetch("https://alicia-hub.workadult.pro/lk/pcmd?p=" + LOVCTL.p, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ w: "alicia-panel", act: "lovstop" }) }); hint("⏳ Заканчиваю управление…"); } catch (e) {} }
 // ── ПРИВАТ: запрос с сайта → большое окно тут; «Принять/Отклонить» уходит на сайт (golive.js нажмёт кнопку сам)
 let PRIVREQ = null, PRIVLIVE = {}, PORDER = [], PSEL = "", PUNREAD = {};
-const PN4 = { cb: "Chaturbate", sc: "Stripchat", bc: "Bongacams", mv: "ManyVids" };
+const PN4 = { cb: "Chaturbate", sc: "Stripchat", bc: "Bongacams", mv: "ManyVids", lf: "LoyalFans" };
 // 24.11 владелец: разные звуки — приват = «звонок телефона», сообщение от админа = противная сирена (слышно и с другой вкладки)
 let ACX = null;
 function acx() { try { if (!ACX) ACX = new AudioContext(); if (ACX.state === "suspended") ACX.resume(); } catch (e) {} return ACX; }
@@ -907,7 +972,7 @@ function privOn(p, on) {
   if (on) { ding(); admEv("🔒 приват идёт на " + (PN4[p] || p)); hint("🔒 Приват на " + (PN4[p] || p) + " — смотри его сообщения в комнате " + (PN4[p] || p)); }
 }
 // ── бот (работает на ПК владельца): галочки «авто» по площадкам + что он написал людям
-const HUB_URL = "https://alicia-hub.workadult.pro/lk/hub", PNAME = { cb: "Chaturbate", sc: "Stripchat", bc: "Bongacams", mv: "ManyVids", fs: "Fansly" };
+const HUB_URL = "https://alicia-hub.workadult.pro/lk/hub", PNAME = { cb: "Chaturbate", sc: "Stripchat", bc: "Bongacams", mv: "ManyVids", fs: "Fansly", lf: "LoyalFans" };
 let AUTO_T = 0;
 async function autoSet(p, on) { AUTO_T = Date.now(); admEv((on ? "🤖 включила" : "🤖 выключила") + " авто на " + PNAME[p]);
   try { await fetch(HUB_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ w: "alicia-panel", p, on }) }); } catch (e) {} }
@@ -934,7 +999,7 @@ function feedShow(l, force) {
   LOCALTIPS = LOCALTIPS.filter(x => Date.now() - x.at < 600000 && !LASTFEED.some(y => y.kind === "tip" && y.p === x.p && y.who === x.who && +y.tk === +x.tk));
   l = [...LASTFEED, ...LOCALTIPS].sort((a, b) => (a.t || "").localeCompare(b.t || "")).slice(-150);
   // 24.11 владелец: видно всё — что бот делает, кому пишет, кто оплатил, кто что хочет (раньше переписку бота прятали)
-  l = l.filter(x => ["cb", "sc", "bc", "mv"].includes(x.p) && !/^(⚠|💰 дал|🧐)/.test(x.text || "") && !/одобри/.test(x.text || ""));
+  l = l.filter(x => ["cb", "sc", "bc", "mv", "lf"].includes(x.p) && !/^(⚠|💰 дал|🧐)/.test(x.text || "") && !/одобри/.test(x.text || ""));
   { const q = s => ((s || "").match(/«([^»]+)»/) || [])[1] || "", hi = new Set(l.filter(x => /^👋/.test(x.text || "")).map(x => q(x.text)).filter(Boolean));   // 24.11: «✉️ написала ему» с тем же текстом, что «👋 познакомилась», — дубль
     l = l.filter(x => !(/^(✉️|📨) написала ему/.test(x.text || "") && hi.has(q(x.text)))); }
   const seen = new Set(FEEDSEEN || []), fresh = FEEDSEEN && l.some(x => !seen.has(x.id));
@@ -979,7 +1044,7 @@ async function hubSync() {
   if (alive && h.rec2 && h.rec2.ok !== false) { const was = HREC.on; HREC = { on: !!h.rec2.on, sec: h.rec2.sec || 0, at: Date.now() }; if (was !== HREC.on) HRECW = 0; recBtn(); }
   if (alive && h.today) { ETK.bc = h.today.bc || 0; ETK.bcl = h.ltk ? h.ltk.bc || 0 : null; showTot(); }
   // её вкладка сайта молчит (закрыта / скрипт не подцепился) → статус эфира от хаба (он сам спрашивает сайты)
-  if (alive) for (const k of ["mv", "sc", "cb", "bc", "fs"]) liveSet(k, "hub", !!(h.live_on || {})[k], "hub");
+  if (alive) for (const k of ["mv", "sc", "cb", "bc", "fs", "lf"]) liveSet(k, "hub", !!(h.live_on || {})[k], "hub");
   if (alive && h.ltk) { ETK.fs = h.ltk.fs || 0; window.HUBBY = h.ltk; showTot(); }
   // 26.11 владелец «рамка не загорается зелёным, когда донаты»: её вкладки донаты почти не шлют — светим, как в его консоли, по счётчикам хаба (за эфир + за сегодня), все площадки
   if (alive) { const cur = {}; for (const src of [h.ltk || {}, h.today || {}]) for (const k in src) cur[k] = (cur[k] || 0) + (+src[k] || 0);
@@ -1358,7 +1423,7 @@ setInterval(() => { if (PAIDQ.length && Date.now() - PAIDBEEP > 12000) { ding();
 // ── «В комнате — с токенами»: кто писал в чате эфира (её страницы) + что знает бот (траты, писал ли он уже) — с кнопкой «написать»
 // текст в чат сайта: на сервер (/say) — страница эфира забирает сама (помощник 1.0 не передаёт команды вкладкам)
 // 25.11: общий чат — сразу в её вкладку эфира (помощник exec), без постоянного скрипта на странице; не вышло — старый путь через сервер
-const SAY_RE = [["cb", /^https:\/\/([^/]*\.)?chaturbate\.com\/b\//], ["sc", /^https:\/\/([^/]*\.)?(stripchat|mywebcamroom)\.com\/(.*broadcast|_?skitlstrynka)/i], ["bc", /^https:\/\/([^/]*\.)?bongamodels\.com\/console/], ["mv", /^https:\/\/www\.manyvids\.com\/live\/cam\/bad_secret/i]];
+const SAY_RE = [["lf", /^https:\/\/lf-mirror\.videorils\.workers\.dev\/broadcast/], ["cb", /^https:\/\/([^/]*\.)?chaturbate\.com\/b\//], ["sc", /^https:\/\/([^/]*\.)?(stripchat|mywebcamroom)\.com\/(.*broadcast|_?skitlstrynka)/i], ["bc", /^https:\/\/([^/]*\.)?bongamodels\.com\/console/], ["mv", /^https:\/\/www\.manyvids\.com\/live\/cam\/bad_secret/i]];
 let SAYJS = "";
 async function sayDirect(p, text) {
   if (HV < 2 || !port) return null;
@@ -1384,7 +1449,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs"]) { const d = $(
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 162;
+const PANEL_V = 163;
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
     const busy = Object.values(PRIVLIVE).some(Boolean) || TYPES.length || PAIDQ.length || [...document.querySelectorAll("input,textarea")].some(i => i.value && i.type !== "file") || Object.keys(CUP).length;
