@@ -1254,7 +1254,7 @@ function hmShow(l) {
   if (neu) { HMSEEN.add(m.id); admEv("✉️ пришло сообщение от админа"); hmLog("hm" + m.id, m.text, "msg"); wallShow(); }
 }
 async function hmAns(rep) {
-  const m = HMQ[0]; if (!m) return; const reply = rep ? $("#hmrep").value.trim() : "";
+  const m = HMQ[0]; if (!m) return; const reply = $("#hmrep").value.trim();   // 02.12: написала ответ, а нажала «Прочитала» — текст терялся; теперь уходит при любой кнопке
   if (rep && !reply) { $("#hmrep").focus(); $("#hmrep").placeholder = "напиши ответ тут ↑"; return; }
   HMDONE.add(m.id); hmLog("hm" + m.id, m.text, "msg"); if (reply) hmLog("hr" + m.id, reply, "rep"); hmShow(HMQ); wallShow(true); admEv(reply ? "💬 ответила админу: " + reply : "✅ прочитала сообщение админа");
   try { await fetch(HUB_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ w: "alicia-panel", msg: { id: m.id, reply } }) }); } catch (e) {}
@@ -1449,7 +1449,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs"]) { const d = $(
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 163;
+const PANEL_V = 164;
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
     const busy = Object.values(PRIVLIVE).some(Boolean) || TYPES.length || PAIDQ.length || [...document.querySelectorAll("input,textarea")].some(i => i.value && i.type !== "file") || Object.keys(CUP).length;
