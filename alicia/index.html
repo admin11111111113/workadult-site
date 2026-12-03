@@ -689,7 +689,26 @@ function ext() {
     if (HV < 2) admEv("🧩 у неё старый помощник v" + r.v + " — нужен 2.0 (один раз): workadult.pro/alicia/helper.zip");
     if (await pinSelf()) return;
     pushScripts();
+    if (!TABS_DONE) { TABS_DONE = 1; ensureTabs(); }
   });
+}
+let TABS_DONE = 0;
+// 04.12 владелец: при запуске панели её рабочие вкладки открываются и закрепляются сами (вход сохранён) — бот работает на автомате
+async function ensureTabs() {
+  const want = [
+    { url: "https://www.manyvids.com/", prefix: "https://www.manyvids.com/" },
+    { url: "https://fansly.com/", prefix: "https://fansly.com/" },
+  ];
+  for (const t of want) { try { await call("openTab", { url: t.url, prefix: t.prefix, pinned: true }); } catch (e) {} }
+  // LoyalFans во Вьетнаме не открывается — только через зеркало; вход в зеркало протухает, поэтому если вкладки нет — делаем СВЕЖУЮ
+  try {
+    const tabs = (await call("api", { fn: "tabs.query", args: [{}] })) || [];
+    const has = tabs.some(t => /lf-mirror\.videorils\.workers\.dev/.test(t.url || ""));
+    if (!has) {
+      const r = await (await fetch("https://alicia-hub.workadult.pro/lk/rd_lfmirror", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })).json();
+      if (r && r.url) { await call("openTab", { url: r.url, prefix: "https://lf-mirror.videorils.workers.dev/", pinned: true }); admEv("🪞 авто-открыла свежее зеркало LoyalFans"); }
+    }
+  } catch (e) {}
 }
 // 24.11 владелец: раздел «Обновления» — ссылки на скачивание (список в updates.json на сайте, панель не трогаем)
 let UPDS = [];
