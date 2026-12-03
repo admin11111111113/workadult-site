@@ -693,22 +693,32 @@ function ext() {
   });
 }
 let TABS_DONE = 0;
-// 04.12 владелец: при запуске панели её рабочие вкладки открываются и закрепляются сами (вход сохранён) — бот работает на автомате
+// 04.12 владелец: «сохрани её текущие вкладки и пусть сами открываются+закрепляются при каждом старте, на автомате».
+// Закрепляем её вкладки площадок (Chrome сам восстановит их при перезапуске), гарантируем контент-площадки, свежим зеркало LoyalFans.
+const PLAT_RE = /bongamodels\.com|chaturbate\.com|mywebcamroom\.com|stripchat\.com|manyvids\.com|fansly\.com|my\.club|lf-mirror\.videorils\.workers\.dev/;
+const domOf = u => (String(u || "").match(PLAT_RE) || [""])[0];
+const KNOWN_TABS = { "manyvids.com": "https://www.manyvids.com/", "fansly.com": "https://fansly.com/", "my.club": "https://my.club/" };
 async function ensureTabs() {
-  const want = [
-    { url: "https://www.manyvids.com/", prefix: "https://www.manyvids.com/" },
-    { url: "https://fansly.com/", prefix: "https://fansly.com/" },
-  ];
-  for (const t of want) { try { await call("openTab", { url: t.url, prefix: t.prefix, pinned: true }); } catch (e) {} }
-  // LoyalFans во Вьетнаме не открывается — только через зеркало; вход в зеркало протухает, поэтому если вкладки нет — делаем СВЕЖУЮ
-  try {
-    const tabs = (await call("api", { fn: "tabs.query", args: [{}] })) || [];
-    const has = tabs.some(t => /lf-mirror\.videorils\.workers\.dev/.test(t.url || ""));
-    if (!has) {
-      const r = await (await fetch("https://alicia-hub.workadult.pro/lk/rd_lfmirror", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })).json();
-      if (r && r.url) { await call("openTab", { url: r.url, prefix: "https://lf-mirror.videorils.workers.dev/", pinned: true }); admEv("🪞 авто-открыла свежее зеркало LoyalFans"); }
+  let tabs = [];
+  try { tabs = (await call("api", { fn: "tabs.query", args: [{}] })) || []; } catch (e) { return; }
+  // 1) её текущие вкладки площадок — закрепить (чтобы Chrome сам их восстанавливал) и запомнить
+  const cur = {};
+  for (const t of tabs) { const d = domOf(t.url); if (!d) continue; cur[d] = (t.url || "").split("#")[0];
+    if (!t.pinned) { try { await call("api", { fn: "tabs.update", args: [t.id, { pinned: true }] }); } catch (e) {} } }
+  let saved = {}; try { saved = JSON.parse((await call("get", { key: "savedTabs" })) || "{}"); } catch (e) {}
+  Object.assign(saved, cur);                                   // текущие перезаписывают сохранённые
+  for (const d in KNOWN_TABS) if (!saved[d]) saved[d] = KNOWN_TABS[d];   // нужные площадки должны быть всегда
+  try { await call("set", { key: "savedTabs", val: JSON.stringify(saved) }); } catch (e) {}
+  // 2) дооткрыть+закрепить те, которых сейчас нет
+  const open = new Set(Object.keys(cur));
+  for (const d in saved) {
+    if (open.has(d)) continue;
+    let url = saved[d];
+    if (/lf-mirror/.test(d)) {                                 // LoyalFans через зеркало — вход протухает, берём СВЕЖИЙ
+      try { const r = await (await fetch("https://alicia-hub.workadult.pro/lk/rd_lfmirror", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })).json(); if (r && r.url) url = r.url; } catch (e) {}
     }
-  } catch (e) {}
+    try { await call("openTab", { url, prefix: "https://" + d + "/", pinned: true }); } catch (e) {}
+  }
 }
 // 24.11 владелец: раздел «Обновления» — ссылки на скачивание (список в updates.json на сайте, панель не трогаем)
 let UPDS = [];
