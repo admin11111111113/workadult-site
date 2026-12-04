@@ -980,7 +980,27 @@ let RQ_H = null;
 const RQ_RE = [["sc", /^https:\/\/([^/]*\.)?(stripchat\.com|mywebcamroom\.com)\//], ["mv", /^https:\/\/www\.manyvids\.com\//], ["fs", /^https:\/\/fansly\.com\//], ["mc", /^https:\/\/my\.club\//], ["cb", /^https:\/\/([^/]*\.)?chaturbate\.com\//], ["bc", /^https:\/\/([^/]*\.)?bongamodels\.com\//], ["mhb", /^https:\/\/d\.modelshelperbot\.com\//], ["lov", /^https:\/\/rugextension\.lovense\.com\//], ["rd", /^https:\/\/(www|old|new)\.reddit\.com\//], ["lf", /^https:\/\/lf-mirror\.videorils\.workers\.dev\//], ["c4", /^https:\/\/[^/]*cam4\.com\//]];   /* 28.11: верификация в разделах Reddit — её вкладка reddit (вход только у неё) */   /* 26.11: настройки Lovense (Chatbox-переводчик) */   /* 24.11: mhb — проверка трат зрителя по нику (её вход в MHB) */   // cb/bc — только оплаты (отчёты API)
 const rqSleep = ms => new Promise(r => setTimeout(r, ms));
 function rqPost(rq, d) { return fetch(rq.url + "/rq/res?k=" + rq.k, { method: "POST", body: JSON.stringify(d) }).catch(() => {}); }
+const CBBOT_U = "https://chaturbate.com/v2apps/apps/f5d265d2-Dream-Bot---";   /* 05.12 владелец: Dream Bot Чатура включает ЕЁ браузер (не ПК владельца) */
+const CBBOT_JS = "(async(on)=>{if(location.host!=='directory-v3-live.cb.dev')return null;const S=ms=>new Promise(r=>setTimeout(r,ms));const f=t=>[...document.querySelectorAll('button')].find(b=>b.innerText.trim()===t);" +
+  "for(let i=0;i<25&&!f('Start Bot')&&!f('Stop Bot');i++)await S(1000);if(!f('Start Bot')&&!f('Stop Bot'))return {err:'нет кнопки бота'};const run=!!f('Stop Bot');if(run===on)return {running:run,was:1};" +
+  "f(on?'Start Bot':'Stop Bot').click();await S(3000);if(!on)for(const t of ['Stop','Yes','Confirm','OK']){const x=f(t);if(x&&x.offsetParent){x.click();break}}" +
+  "for(let i=0;i<12;i++){if(!!f('Stop Bot')===on)break;await S(1000)}return {running:!!f('Stop Bot')}})";
+async function rqCbBot(job, rq) {
+  let id = null, made = false;
+  try {
+    const q = await call("api", { fn: "tabs.query", args: [{ url: CBBOT_U + "*" }] });
+    if (Array.isArray(q) && q.length) id = q[0].id;
+    else { const n = await call("api", { fn: "tabs.create", args: [{ url: CBBOT_U, active: false }] }); id = n && n.id; made = true; await rqSleep(10000); }
+    if (!id) return rqPost(rq, { id: job.id, ok: 0, err: "не открылась страница бота" });
+    const r = await call("exec", { tab: id, world: "MAIN", allFrames: true, code: CBBOT_JS + "(" + (job.fx.on ? "true" : "false") + ")" }, 70000);
+    const x = Array.isArray(r) ? r[0] : null, v = x && x.res ? x.res.find(y => y) : null;
+    if (!v) return rqPost(rq, { id: job.id, ok: 0, err: (r && r.error) || (x && x.err) || "окно бота не ответило" });
+    return rqPost(rq, { id: job.id, ok: 1, res: v });
+  } catch (e) { return rqPost(rq, { id: job.id, ok: 0, err: String(e) }); }
+  finally { if (made && id) call("api", { fn: "tabs.remove", args: [id] }); }
+}
 async function rqRun(job, have, rq) {
+  if (job.fx && job.fx.op === "cbbot") return rqCbBot(job, rq);
   const tab = have[job.p];
   if (!tab) return rqPost(rq, { id: job.id, ok: 0, err: "нет открытой вкладки " + job.p });
   const FX = "async([u,h])=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),25000);try{const r=await fetch(u,{credentials:'include',headers:h||{},signal:c.signal});return [r.status,await r.text()]}finally{clearTimeout(t)}}";
@@ -1574,7 +1594,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 185;
+const PANEL_V = 186;
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
     const busy = Object.values(PRIVLIVE).some(Boolean) || TYPES.length || PAIDQ.length || [...document.querySelectorAll("input,textarea")].some(i => i.value && i.type !== "file") || Object.keys(CUP).length;
