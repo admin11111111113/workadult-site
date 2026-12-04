@@ -41,6 +41,7 @@ html.light{background:#fff}html.light body{background:#ecedf3}html.light body>*:
  <div class="pl"><span class="dot" id="d-sc"></span>Stripchat<small id="s-sc">…</small></div>
  <div class="pl"><span class="dot" id="d-bc"></span>Bongacams<small id="s-bc">…</small></div>
  <div class="pl"><span class="dot" id="d-mv"></span>ManyVids<small id="s-mv">…</small></div>
+ <div class="pl"><span class="dot" id="d-c4"></span>Cam4<small id="s-c4">…</small></div>
  <div class="pl"><span class="dot" id="d-fs"></span>Fansly<small id="s-fs">…</small></div>
  <div class="pl">Сегодня<small id="s-tot">…</small></div>
 </div>
@@ -73,6 +74,8 @@ async function load(clear) {
   dot("lov", on && st.lov && st.lov !== "…" ? !/нет|запусти|не подкл|не добавл|из 4/i.test(st.lov) : null, st.lov || "");
   for (const k of ["cb", "sc", "bc", "mv"]) { const s = (st.sites || {})[k] || {}; dot(k, on && /ok/.test(s.on) ? true : on && /no/.test(s.on) ? false : null, s.t || ""); }
   { const f = (st.live || {}).fs || {}; dot("fs", on ? !!f.on : null, on ? (f.on ? "в эфире" : "не в эфире") : ""); }   // 26.11 владелец: «и у меня добавь Fansly»
+  { const c = (st.live || {}).c4 || {}, v = st.c4v || {}, tk = (st.etk || {}).c4 || 0;   // 04.12 владелец: «сделай мне кам4 в мою панель»
+    dot("c4", on ? !!c.on : null, on ? (c.on ? "в эфире" + (v.n != null ? " · 👀 " + v.n : "") + (v.priv ? " · 🔒 приват" : "") : "не в эфире") + " · 💰 " + tk + " tk" + (v.who ? " от " + v.who : "") : ""); }
   $("#s-tot").textContent = ((st.tot || {}).cb || 0) + ((st.tot || {}).sc || 0) + " tk";
   if (!localStorage.noImg) $("#shot").src = st.shot || "";
   $("#stream").textContent = st.stream || ""; $("#hint").textContent = st.hint || "";
