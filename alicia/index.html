@@ -242,7 +242,9 @@ setInterval(async () => { if (!ok) return; const st = await req("GetStreamStatus
   // статус Bonga — с её консоли (golive.js шлёт live bc); если консоль молчит — что видно по OBS
   // консоль Bonga молчит → судим по OBS: все потоки (включая вывод bonga) идут = Bonga в эфире
   { const bo = ol.find(o => /bonga/i.test(o.outputName || ""));
-    liveSet("bc", "obs", bo ? !!bo.outputActive : !!st.outputActive && nOut >= 2 && nOut === ol.length, "obs");
+    // 04.12: Bonga идёт через сервер-рестрим — выхода в OBS нет; эфир = OBS шлёт и сервер держит соединение с Bonga
+    const rl = typeof RLIVE !== "undefined" && RLIVE && Date.now() - RLIVE.t < 90000 && "bc" in RLIVE.live ? RLIVE.live : null;
+    liveSet("bc", "obs", bo ? !!bo.outputActive : rl ? !!st.outputActive && !!rl.bc : !!st.outputActive && nOut >= 2 && nOut === ol.length, "obs");
     bcWatch(st, bo);
     // 26.11: выход Fansly — по имени, а если цель названа иначе — по адресу сервера в её настройках (раз в минуту)
     let fo = ol.find(o => /fansly/i.test(o.outputName || "") || o.outputName === FSOUT);
@@ -490,10 +492,11 @@ async function sitePause(p) {
 setInterval(async () => { if (!ok) return; for (const p of Object.keys(PZ).filter(k => k === "__obs__")) { try { const r = await siteOut(p); if (r.o && r.o.outputActive) { await reqS("StopOutput", { outputName: r.o.outputName }); admEv("⏸ " + PZN[p] + " на паузе — OBS включил, выключила обратно"); } } catch (e) {} } }, 10000);
 setTimeout(pzUi, 0);
 // 04.12: кнопка Чатура показывает то, что реально на сервере (стоп мог остаться с прошлого эфира / нажат с другого компа)
+let RLIVE = null;   // 04.12: до каких площадок сервер сейчас держит поток {t, live:{cb,sc,bc,fs}} — Bonga теперь без выхода в OBS
 async function relayPzSync() { try { const j = await (await fetch("https://alicia-hub.workadult.pro/lk/relay_pause?w=alicia-panel", { cache: "no-store" })).json();
-  if (!j || !j.ok) return; const on = (j.paused || []).includes("cb");
+  if (!j || !j.ok) return; RLIVE = { t: Date.now(), live: j.live || {} }; const on = (j.paused || []).includes("cb");
   if (on !== !!PZ.cb) { if (on) PZ.cb = PZ.cb || Date.now(); else delete PZ.cb; localStorage.sitePause = JSON.stringify(PZ); pzUi(); } } catch (e) {} }
-setTimeout(relayPzSync, 4000); setInterval(relayPzSync, 60000);
+setTimeout(relayPzSync, 4000); setInterval(relayPzSync, 30000);
 // 30.11 владелец: «кнопку эфира включить/отключить на LoyalFans и такую же на ManyVids — как у Стрипа/Бонги/Чатура, но просто вкл/выкл».
 // Жмём кнопку эфира на ЕЁ странице сайта: LoyalFans — зеркало lf-mirror…/broadcast («Начать эфир»/«Остановить»), ManyVids — /live/cam/bad_secret («Go Live»/конец эфира).
 // Эфир включается только её нажатием тут — хаб сам эфир не запускает.
@@ -1507,7 +1510,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs"]) { const d = $(
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 165;
+const PANEL_V = 166;
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
     const busy = Object.values(PRIVLIVE).some(Boolean) || TYPES.length || PAIDQ.length || [...document.querySelectorAll("input,textarea")].some(i => i.value && i.type !== "file") || Object.keys(CUP).length;
