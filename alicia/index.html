@@ -642,6 +642,8 @@ async function c4Go() {
 async function c4Show(focus) {
   const t = await call("api", { fn: "tabs.query", args: [{ url: C4U + "*" }] });
   if (!Array.isArray(t)) return;
+  // эфир Cam4 держится потоком с сервера и без вкладки — но ей нужна вкладка, чтобы видеть эфир и чат. Нет вкладки → открываем (без нажатий)
+  if (!t.length && focus) return call("openTab", { url: C4U, prefix: C4U, pinned: false, focus: true });
   for (const x of t) if (x.pinned || focus) {
     call("api", { fn: "tabs.update", args: [x.id, focus ? { pinned: false, active: true } : { pinned: false }] });
     if (focus) call("api", { fn: "windows.update", args: [x.windowId, { focused: true, state: "normal" }] });   // вкладка могла быть в другом/свёрнутом окне
@@ -649,6 +651,7 @@ async function c4Show(focus) {
 }
 setInterval(async () => {
   if (!(HV >= 2.1) || PZ.c4) return;
+  if (!isLive("c4")) C4SEEN = false;                                // новый эфир Cam4 → снова покажем вкладку
   if (["cb", "sc", "bc"].some(isLive)) { C4OFF = 0; if (!isLive("c4") && Date.now() - C4GO > 300000) c4Go(); else if (!C4BUSY) { c4Show(!C4SEEN); C4SEEN = true; } return; }
   if (++C4OFF === 8) {                                           // ~2 мин без эфира на CB/SC/Bonga → закрываем окно эфира Cam4 (Cam4 просит закрывать)
     const t = await call("api", { fn: "tabs.query", args: [{ url: C4U + "*" }] });
@@ -1558,7 +1561,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 172;
+const PANEL_V = 173;
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
     const busy = Object.values(PRIVLIVE).some(Boolean) || TYPES.length || PAIDQ.length || [...document.querySelectorAll("input,textarea")].some(i => i.value && i.type !== "file") || Object.keys(CUP).length;
