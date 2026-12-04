@@ -18,11 +18,19 @@ body{height:100vh;display:flex;flex-direction:column}#tabs{display:flex;gap:6px;
 #tabs button{border-radius:8px 8px 0 0;background:#2b2b2b;color:#fff;padding:8px 18px}#tabs button.sel{background:#e0363c}
 #hubv{flex:1;min-height:0;display:flex}#hubf{flex:1;border:0;background:#262626}#herv{flex:1;overflow:auto;display:none}
 html.light{background:#fff}html.light body{background:#ecedf3}html.light body>*:not(#lbv):not(#hubv):not(#ctv):not(#tabs){filter:invert(1) hue-rotate(180deg)}html.light body>*:not(#lbv):not(#hubv):not(#ctv):not(#tabs) img,html.light body>*:not(#lbv):not(#hubv):not(#ctv):not(#tabs) video{filter:invert(1) hue-rotate(180deg)}html.light #lbf{background:#f4f5f8!important}#thb{font:inherit;font-size:13px;font-weight:600;border:1px solid #555;border-radius:10px;padding:6px 12px;cursor:pointer;background:#3d3d3d;color:#fff;white-space:nowrap}#thb{display:none!important}</style></head><body>
-<div id="tabs"><select id="mdl" onchange="mdlSet(this.value)" style="border-radius:8px;padding:6px 8px;background:#2b2b2b;color:#fff;border:0;align-self:center;margin-right:4px"><option value="alicia">👩 Алисия</option><option value="cherry">👩 Кейт</option></select><button id="tb-hub" class="sel" onclick="tab('hub')">🖥 Консоль Алисии</button><button id="tb-ct" onclick="tab('ct')">🎬 Консоль ManyVids</button><button id="tb-lb" onclick="tab('lb')">📸 Фото и видео</button><button id="tb-her" style="display:none" onclick="tab('her')"></button>
+<div id="tabs"><select id="mdl" onchange="mdlSet(this.value)" style="border-radius:8px;padding:6px 8px;background:#2b2b2b;color:#fff;border:0;align-self:center;margin-right:4px"><option value="alicia">👩 Алисия</option><option value="cherry">👩 Кейт</option></select><button id="tb-hub" class="sel" onclick="tab('hub')">🖥 Консоль Алисии</button><button id="tb-ct" onclick="tab('ct')">🎬 Консоль ManyVids</button><button id="tb-lb" onclick="tab('lb')">📸 Фото и видео</button><button id="tb-srv" onclick="tab('srv')">📡 Сервер</button><button id="tb-her" style="display:none" onclick="tab('her')"></button>
  <span id="hubmsg" style="color:#889;font-size:13px;align-self:center;margin-left:8px"></span><span style="margin-left:auto;align-self:center;display:flex;gap:6px;align-items:center"><button onclick="document.getElementById('hubf').contentWindow.postMessage({open_keys:1},'*')" style="align-self:center;font-size:12px;padding:3px 8px;border-radius:7px;background:#3a3a3a;color:#ffd76a;border:0;min-height:0;line-height:1.2" title="ключи ИИ (Gemini / Groq)">🔑 ИИ</button><button id="thb" onclick="thSet(localStorage.theme==='dark')"></button></span></div>
 <div id="hubv"><iframe id="hubf" name="hubf"></iframe></div>
 <div id="ctv" style="flex:1;min-height:0;display:none"><iframe id="ctf" style="flex:1;border:0;background:#262626;width:100%;height:100%"></iframe></div>
 <div id="lbv" style="flex:1;min-height:0;display:none"><iframe id="lbf" style="flex:1;border:0;background:#262626;width:100%;height:100%"></iframe></div>
+<div id="srvv" style="flex:1;min-height:0;overflow:auto;display:none;padding:14px 18px;color:#ddd;font-size:14px">
+ <h3 style="margin:0 0 6px">📡 Сервер эфира (рестрим)</h3>
+ <div id="srvst" style="color:#aab;margin-bottom:10px">…</div>
+ <div style="background:#1d1d1d;border-radius:10px;padding:10px 12px;margin-bottom:12px">В её OBS (Настройки → Трансляция → Настраиваемый): <b>Сервер</b> <code id="srving" style="user-select:all;background:#000;padding:2px 6px;border-radius:5px">…</code> &nbsp;<b>Ключ</b> <code style="background:#000;padding:2px 6px;border-radius:5px">alicia</code></div>
+ <table style="border-collapse:collapse;width:100%;max-width:1100px"><thead><tr style="color:#99a;text-align:left"><th style="padding:4px">Вкл</th><th style="padding:4px">Площадка</th><th style="padding:4px">Адрес сервера (rtmp:// или rtmps://)</th><th style="padding:4px">Ключ потока</th><th></th></tr></thead><tbody id="srvt"></tbody></table>
+ <div style="margin-top:10px;display:flex;gap:8px;align-items:center"><button onclick="srvAdd()" style="background:#3d3d3d;color:#fff;border:0;border-radius:8px;padding:7px 14px">＋ площадка</button><button onclick="srvSave()" style="background:#1f9d55;color:#fff;border:0;border-radius:8px;padding:7px 18px;font-weight:600">💾 Сохранить и отправить на сервер</button><span id="srvmsg" style="color:#aab"></span></div>
+ <div style="color:#889;font-size:12px;margin-top:10px;max-width:1100px">Ключ показывается скрытым. Чтобы поменять — сотри и вставь новый целиком; если поле не трогать, останется старый. Новые настройки применяются со следующего запуска эфира в OBS. Сервер считает трафик (вход+выход), лимит 3000 ГБ в месяц — при 100% хостер выключает сервер до 1-го числа.</div>
+</div>
 <div id="herv">
 <div id="top">
  <div class="pl"><span class="dot" id="d-on"></span>Её панель<small id="s-on">…</small></div>
@@ -77,9 +85,43 @@ load();
 // вкладки: консоль хаба (та же, что на ПК по адресу 127.0.0.1:8097) и её панель
 function tab(t) { $("#hubv").style.display = t === "hub" ? "flex" : "none"; $("#herv").style.display = t === "her" ? "block" : "none";
   $("#ctv").style.display = t === "ct" ? "flex" : "none"; $("#lbv").style.display = t === "lb" ? "flex" : "none"; $("#tb-lb").classList.toggle("sel", t === "lb");
+  $("#srvv").style.display = t === "srv" ? "block" : "none"; $("#tb-srv").classList.toggle("sel", t === "srv"); if (t === "srv") srvLoad();
   if (t === "lb" && HUBURL && !$("#lbf").src) $("#lbf").src = HUBURL + "/library";
   $("#tb-hub").classList.toggle("sel", t === "hub"); $("#tb-her").classList.toggle("sel", t === "her"); $("#tb-ct").classList.toggle("sel", t === "ct"); localStorage.admTab = t;
   if (t === "ct" && HUBURL && !$("#ctf").src) $("#ctf").src = HUBURL + "/full?set=content"; }
+// 04.12 владелец: вкладка «Сервер» — адреса и ключи площадок рестрим-сервера правит сам
+const SRV = () => "https://alicia-hub.workadult.pro/lk/relay";
+let SRVT = [];
+async function srvReq(q, body) {
+  const r = await fetch(SRV() + (q || ""), body ? { method: "POST", headers: { "x-k": localStorage.admk, "content-type": "application/json" }, body: JSON.stringify(body) } : { headers: { "x-k": localStorage.admk }, cache: "no-store" });
+  if (r.status === 403) throw new Error("пароль");
+  return r.json();
+}
+function srvDraw() {
+  $("#srvt").innerHTML = SRVT.map((t, i) => `<tr><td style="padding:4px"><input type="checkbox" ${t.on ? "checked" : ""} onchange="SRVT[${i}].on=this.checked"></td>
+   <td style="padding:4px"><input value="${esc(t.name)}" oninput="SRVT[${i}].name=this.value" style="width:120px"></td>
+   <td style="padding:4px"><input value="${esc(t.url)}" oninput="SRVT[${i}].url=this.value" placeholder="rtmp://…" style="width:100%;min-width:280px"></td>
+   <td style="padding:4px"><input value="${esc(t.key)}" oninput="SRVT[${i}].key=this.value" placeholder="${t.has_key ? "" : "вставь ключ"}" style="width:100%;min-width:180px"></td>
+   <td style="padding:4px"><button title="убрать" onclick="SRVT.splice(${i},1);srvDraw()" style="background:#3d3d3d;color:#fff;border:0;border-radius:6px;padding:3px 8px">✕</button></td></tr>`).join("");
+}
+async function srvLoad() {
+  if (MDL() !== "alicia") { $("#srvst").textContent = "сервер есть только у Алисии"; return; }
+  try { const j = await srvReq(); SRVT = j.targets || []; $("#srving").textContent = j.ingest || "—"; srvDraw(); } catch (e) { $("#srvst").textContent = "⚠ хаб не отвечает: " + e.message; return; }
+  srvStat();
+}
+async function srvStat() {
+  try { const s = await srvReq("?st=1");
+    $("#srvst").textContent = s.ok ? `${s.in ? "🟢 её эфир идёт на сервер" : "⚪ сейчас эфир на сервер не идёт"} · выходов на площадки: ${s.out} · трафик за месяц ${s.used_gb} из ${s.limit_gb} ГБ (${Math.round(s.used_gb / s.limit_gb * 100)}%)` : "⚠ сервер не ответил: " + (s.err || "");
+  } catch (e) { $("#srvst").textContent = "⚠ " + e.message; }
+}
+function srvAdd() { SRVT.push({ id: "", name: "", url: "", key: "", on: true }); srvDraw(); }
+async function srvSave() {
+  $("#srvmsg").textContent = "⏳ отправляю на сервер…";
+  try { const j = await srvReq("", { targets: SRVT });
+    if (j.targets) { SRVT = j.targets; srvDraw(); }
+    $("#srvmsg").textContent = j.ok ? `✅ сохранено, на сервере площадок: ${j.n}` : "⚠ " + (j.err || "ошибка");
+  } catch (e) { $("#srvmsg").textContent = "⚠ " + e.message; }
+}
 let HUBURL = "";
 // 25.11 владелец: вторая модель — выбор модели; у каждой свой хаб (свой адрес в alicia-link /url?m=)
 // 25.11 владелец: у каждой модели своя ссылка — workadult.pro/alicia/admin/ и workadult.pro/kate/admin/ (один и тот же файл, модель — по адресу)
