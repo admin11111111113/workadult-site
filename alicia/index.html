@@ -643,13 +643,12 @@ async function c4Go() {
     hint("✅ Cam4 в эфире — чат во вкладке Cam4, отвечай людям оттуда");
   } finally { C4BUSY = false; }
 }
-async function c4OwnWindow() {                                 // вкладку Cam4 — в своё окно (если она в общем окне с другими вкладками) и на передний план
+async function c4OwnWindow() {                                 // 04.12 владелец: «вкладку Кам4 закрепи и не передвигай» — оставляем в её окне закреплённой, только делаем активной
   try {
     const t = await call("api", { fn: "tabs.query", args: [{ url: C4U + "*" }] }); if (!Array.isArray(t) || !t.length) return;
-    const x = t[0], same = await call("api", { fn: "tabs.query", args: [{ windowId: x.windowId }] });
-    if (Array.isArray(same) && same.length > 1) { if (x.pinned) await call("api", { fn: "tabs.update", args: [x.id, { pinned: false }] });
-      await call("api", { fn: "windows.create", args: [{ tabId: x.id, focused: true, state: "normal", width: 1100, height: 760 }] }); }
-    else call("api", { fn: "windows.update", args: [x.windowId, { focused: true, state: "normal" }] });
+    const x = t[0];
+    await call("api", { fn: "tabs.update", args: [x.id, { pinned: true, active: true }] });
+    call("api", { fn: "windows.update", args: [x.windowId, { focused: true }] });
   } catch (e) {}
 }
 // владелец: её вкладка Cam4 закреплённая — её не трогаем (не открепляем, не закрываем), только выводим на передний план
@@ -1575,7 +1574,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 184;
+const PANEL_V = 185;
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
     const busy = Object.values(PRIVLIVE).some(Boolean) || TYPES.length || PAIDQ.length || [...document.querySelectorAll("input,textarea")].some(i => i.value && i.type !== "file") || Object.keys(CUP).length;
