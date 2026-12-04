@@ -121,12 +121,21 @@
   // Разметка (22.11, видно зрителем): Bonga — div.js-chat_msg[data-author] (.author_area[data-name] = ник; класс mb_gold/mb_unlimited/… = платящий,
   // msg_model = она); ManyVids — ul[class*=public-chat] > li[class*=received-message] (ник = alt аватарки «ник avatar», класс __creator = она).
   if (P === "mv" && /\/live/i.test(location.pathname)) {                 // Bonga — свой блок ниже (24.11)
-    const ROW = P === "bc" ? ".js-chat_msg" : "li[class*=received-message]", done = new WeakSet(), t1 = Date.now();
+    // 04.12 владелец «на MV бот не заметил про кастом»: MV сменил разметку — теперь [hash]_item > [hash]_message > p[hash]_name + p[hash]_text
+    // (у её строк у _item есть _creator; «X entered the room» — _enter, без _name). Старый li[received-message] — тоже ловим.
+    const ROW = P === "bc" ? ".js-chat_msg" : "li[class*=received-message],[class*=_message]", done = new WeakSet(), t1 = Date.now();
     const parse = n => {
+      if (P === "mv" && !/received-message/.test(n.className)) {
+        const nm = n.querySelector("p[class*=_name]"), tx = n.querySelector("p[class*=_text]");
+        if (!nm || !tx) return null;
+        const who = (nm.innerText || "").trim(), text = (tx.innerText || "").replace(/\s+/g, " ").trim();
+        const me = /_creator/.test((n.parentElement || {}).className || "") || /^secret_bad$/i.test(who);
+        return who && text && text.length < 400 ? { who, text, lvl: 1, me } : null;      // lvl 1: на MV в чат пишут только вошедшие (могут платить)
+      }
       let who = "", me = false, lvl = 0;
       if (P === "bc") { const a = n.querySelector(".author_area[data-name]"); who = a ? a.dataset.name : n.dataset.author || ""; me = /msg_model|mb_model/.test(n.className);
         lvl = /unlim|ultim|vip|premium/i.test(n.className) ? 3 : /gold/i.test(n.className) ? 2 : /mb_(member|basic)/.test(n.className) ? 0 : 0; }
-      else { const im = n.querySelector("img[alt$=' avatar']"); who = im ? im.alt.replace(/ avatar$/, "") : ""; me = /creator/i.test(n.className); }
+      else { const im = n.querySelector("img[alt$=' avatar']"); who = im ? im.alt.replace(/ avatar$/, "") : ""; me = /creator/i.test(n.className); lvl = 1; }
       let text = (n.innerText || "").replace(/\s+/g, " ").trim();
       if (who && text.toLowerCase().startsWith(who.toLowerCase())) text = text.slice(who.length).replace(/^[:：\s]+/, "");
       return who && text && text.length < 400 ? { who, text, lvl, me } : null;
