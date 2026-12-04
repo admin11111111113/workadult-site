@@ -51,7 +51,7 @@ input{font:inherit;padding:8px;border-radius:8px;border:1px solid #444;backgroun
 .pm{font-size:15px;line-height:1.35}
 </style></head><body>
 <div id="top">
- <div class="pl site"><span class="dot" id="d-cb"></span>Chaturbate<small id="t-cb">0 tk</small><label class="au"><input type="checkbox" id="a-cb" onchange="autoSet('cb',this.checked)"> авто</label><button class="pzb" id="pz-cb" onclick="sitePause('cb')" title="Стоп: выключить видео только на Chaturbate">⏹</button></div>
+ <div class="pl site"><span class="dot" id="d-cb"></span>Chaturbate<small id="t-cb">0 tk</small><label class="au"><input type="checkbox" id="a-cb" onchange="autoSet('cb',this.checked)"> авто</label><button class="pzb" id="pz-cb" onclick="sitePause('cb')" title="Стоп эфира только на Chaturbate (остальные площадки идут)">⏹</button></div>
  <div class="pl site"><span class="dot" id="d-sc"></span>Stripchat<small id="t-sc">0 tk</small><label class="au"><input type="checkbox" id="a-sc" onchange="autoSet('sc',this.checked)"> авто</label><button class="pzb" id="pz-sc" onclick="sitePause('sc')" title="Режим подглядывания на Stripchat">👁</button></div>
  <div class="pl site"><span class="dot" id="d-bc"></span>Bongacams<small id="s-bc">через OBS</small><small id="t-bc"></small><label class="au"><input type="checkbox" id="a-bc" onchange="autoSet('bc',this.checked)"> авто</label><button class="pzb" id="pz-bc" onclick="sitePause('bc')" title="Уйти в приват на Bongacams">🔒</button></div>
  <div class="pl site"><span class="dot" id="d-mv"></span>ManyVids<small id="s-mv">эфир с сайта</small><small id="t-mv"></small><label class="au"><input type="checkbox" id="a-mv" onchange="autoSet('mv',this.checked)"> авто</label><button class="pzb tg off" id="go-mv" onclick="siteGoLive('mv')" title="ManyVids: включить / выключить эфир (MV Live)"></button></div>
@@ -444,9 +444,25 @@ async function cbHide(on) {
   const r = await sayDirect("cb", cmd);
   return r && r.ok !== false ? { ok: true, cmd } : { ok: false, err: (r && r.err) || "не отправилось в чат Chaturbate (открыта ли страница эфира?)", cmd };
 }
+// 04.12 владелец: Чатур теперь идёт через сервер-рестрим, в OBS его выхода нет. «⏹» = сервер обрывает и не пускает поток
+// только на Чатур (остальные идут), сам не включает — пока не нажмёт «▶ вернуть». Не вышло через сервер — старый путь «hide cam».
+async function relayPause(p, on) {
+  try { return await (await fetch("https://alicia-hub.workadult.pro/lk/relay_pause", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ w: "alicia-panel", p, on }) })).json(); }
+  catch (e) { return { ok: false, err: "нет связи с ботом" }; }
+}
 async function sitePause(p) {
   if (p === "cb") {
-    const on = !PZ[p], r = await cbHide(on);
+    const on = !PZ[p];
+    hint(on ? "⏳ Останавливаю эфир на Chaturbate…" : "⏳ Возвращаю эфир на Chaturbate…");
+    const s = await relayPause("cb", on);
+    if (s && s.ok) {
+      if (on) PZ[p] = Date.now(); else delete PZ[p];
+      admEv(on ? "⏹ Chaturbate: эфир остановлен (сервер)" : "▶ Chaturbate: эфир возвращён (сервер)");
+      hint(on ? "⏹ Chaturbate: эфир ОСТАНОВЛЕН — там тебя не видно, остальные площадки идут. Сама не включу, жми «▶ вернуть»" : "▶ Chaturbate: эфир вернулся — через несколько секунд ты снова там в эфире");
+      localStorage.sitePause = JSON.stringify(PZ); return pzUi();
+    }
+    admEv("⚠ Chaturbate стоп через сервер не вышел: " + ((s && s.err) || "") + " — прячу камеру через чат");
+    const r = await cbHide(on);
     admEv((on ? "⏹ Chaturbate спрятала камеру: " : "▶ Chaturbate показала камеру: ") + r.cmd + (r.ok ? "" : " — " + r.err));
     if (!r.ok) return hint("⚠️ Chaturbate: " + esc(r.err));
     if (on) PZ[p] = Date.now(); else delete PZ[p];
@@ -473,6 +489,11 @@ async function sitePause(p) {
 // OBS включили заново (цели с синхронным запуском стартуют сами) — площадку на паузе сразу гасим обратно
 setInterval(async () => { if (!ok) return; for (const p of Object.keys(PZ).filter(k => k === "__obs__")) { try { const r = await siteOut(p); if (r.o && r.o.outputActive) { await reqS("StopOutput", { outputName: r.o.outputName }); admEv("⏸ " + PZN[p] + " на паузе — OBS включил, выключила обратно"); } } catch (e) {} } }, 10000);
 setTimeout(pzUi, 0);
+// 04.12: кнопка Чатура показывает то, что реально на сервере (стоп мог остаться с прошлого эфира / нажат с другого компа)
+async function relayPzSync() { try { const j = await (await fetch("https://alicia-hub.workadult.pro/lk/relay_pause?w=alicia-panel", { cache: "no-store" })).json();
+  if (!j || !j.ok) return; const on = (j.paused || []).includes("cb");
+  if (on !== !!PZ.cb) { if (on) PZ.cb = PZ.cb || Date.now(); else delete PZ.cb; localStorage.sitePause = JSON.stringify(PZ); pzUi(); } } catch (e) {} }
+setTimeout(relayPzSync, 4000); setInterval(relayPzSync, 60000);
 // 30.11 владелец: «кнопку эфира включить/отключить на LoyalFans и такую же на ManyVids — как у Стрипа/Бонги/Чатура, но просто вкл/выкл».
 // Жмём кнопку эфира на ЕЁ странице сайта: LoyalFans — зеркало lf-mirror…/broadcast («Начать эфир»/«Остановить»), ManyVids — /live/cam/bad_secret («Go Live»/конец эфира).
 // Эфир включается только её нажатием тут — хаб сам эфир не запускает.
@@ -1486,7 +1507,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs"]) { const d = $(
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 164;
+const PANEL_V = 165;
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
     const busy = Object.values(PRIVLIVE).some(Boolean) || TYPES.length || PAIDQ.length || [...document.querySelectorAll("input,textarea")].some(i => i.value && i.type !== "file") || Object.keys(CUP).length;
