@@ -1,7 +1,7 @@
 {
     "manifest_version":  3,
     "name":  "Alicia Helper",
-    "version":  "2.0.0",
+    "version":  "2.1.0",
     "key":  "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuYlNYHcwk787S9QMh0YqlvT64AXvov9iYyQc6BsDeOhQzwN/LCuZFrWTQU01vapylR8PCiLK6w+ld9LhLTYEPdsG+g7Y5ZBRP7khfgS9jatvdJfRQn0Uen+hpk9FlLg8dFdUyh4CI8nCN0f001KuPNxFFWyskmRx8oOBide9R42MBo6Ffnz6elqaOeR2tjnVCebQ4RkOtbl4SxJJ0U4n4+kTl0XhwUiTV6uhBSzpHabpMIIWHyHj5SVWux6uBabr5yIT4H9joCRFl7BoQM1GPtc8wPpe4MvBQhz90/oN+Y0JRjXitowcITLZUdP6J2PrBaBW1mjcR8XKvOQlRqTKiQIDAQAB",
     "description":  "Помощник панели workadult.pro/alicia. Ставится один раз: вся логика приходит с сайта, обновлять расширение не нужно.",
     "permissions":  [
@@ -14,7 +14,8 @@
                         "notifications",
                         "power",
                         "system.cpu",
-                        "system.memory"
+                        "system.memory",
+                        "debugger"
                     ],
     "host_permissions":  [
                              "\u003call_urls\u003e"

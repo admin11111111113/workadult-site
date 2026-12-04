@@ -25,7 +25,7 @@ async function cpuLoad() {                              // загрузка пр
 
 async function run(m) {
   switch (m.op) {
-    case "ping": return { v: chrome.runtime.getManifest().version, us: await usOk(), caps: ["api", "exec", "sys", "awake", "note", "watchdog"] };
+    case "ping": return { v: chrome.runtime.getManifest().version, us: await usOk(), caps: ["api", "exec", "sys", "awake", "note", "watchdog", "tclick"] };
     case "scripts": {                                   // [{id, matches, code, allFrames?, world?, runAt?}] — ставим/обновляем скрипты площадок
       try { await chrome.userScripts.configureWorld({ messaging: true }); } catch (e) {}
       const old = (await chrome.userScripts.getScripts()).map(s => s.id);
@@ -77,6 +77,27 @@ async function run(m) {
       return { id };
     }
     case "selfReload": setTimeout(() => chrome.runtime.reload(), 300); return { ok: true };
+    // ── 2.1 ── настоящий клик (как мышкой): нужен площадкам, которые не принимают программное нажатие (Кам4 «Go Live»)
+    case "tclick": {                                    // {prefix|re|tab, sel?|text?|code? (JS → {x,y})} → находит кнопку, кликает через chrome.debugger
+      const re = m.re ? new RegExp(m.re) : null;
+      const tabs = m.tab ? [{ id: m.tab }] : (await chrome.tabs.query({})).filter(t => re ? re.test(t.url || "") : (t.url || "").startsWith(m.prefix || "\u0000"));
+      if (!tabs.length) return { error: "нет вкладки" };
+      const id = tabs[0].id;
+      const find = m.code ? m.code : `(()=>{const S=${JSON.stringify(m.sel || "")},X=${JSON.stringify(m.text || "")};
+        const els=S?[...document.querySelectorAll(S)]:[...document.querySelectorAll('button,a,[role=button]')].filter(e=>(e.innerText||'').trim().toLowerCase().includes(X.toLowerCase()));
+        const e=els.find(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0});if(!e)return null;
+        e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();
+        return {x:r.left+r.width/2,y:r.top+r.height/2,dis:!!(e.disabled||e.getAttribute('aria-disabled')==='true'),t:(e.innerText||'').trim().slice(0,40)}})()`;
+      const [r] = await chrome.userScripts.execute({ target: { tabId: id }, world: "MAIN", js: [{ code: find }] });
+      const p = r && r.result; if (!p) return { error: "кнопка не найдена" }; if (p.dis) return { error: "кнопка неактивна", t: p.t };
+      const tg = { tabId: id }; let att = false;
+      try {
+        await chrome.debugger.attach(tg, "1.3"); att = true;
+        const ev = type => chrome.debugger.sendCommand(tg, "Input.dispatchMouseEvent", { type, x: p.x, y: p.y, button: "left", clickCount: 1 });
+        await ev("mouseMoved"); await ev("mousePressed"); await ev("mouseReleased");
+      } finally { if (att) try { await chrome.debugger.detach(tg); } catch (e) {} }
+      return { ok: true, t: p.t };
+    }
   }
   return { error: "unknown op " + m.op };
 }

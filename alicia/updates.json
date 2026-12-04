@@ -3,10 +3,10 @@
 {
 "id": "helper",
 "name": "Помощник (расширение Chrome)",
-"ver": "2.0",
+"ver": "2.1",
 "url": "helper.zip",
 "help": "helper.html",
-"note": "Ставится один раз. Дальше всё обновляется само."
+"note": "2.1 — сам включает эфир Cam4 у тебя в Chrome. Обновить: скачай → распакуй с заменой в C:\\AliciaHelper → chrome://extensions → круглая стрелка у Alicia Helper."
 },
 {
 "id": "stream_ready",

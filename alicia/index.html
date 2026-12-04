@@ -610,6 +610,40 @@ async function sitesGo(which) {
     call("openTab", { url: sc, prefix: "https://ru.mywebcamroom.com/", pinned: true });
   }
 }
+// 04.12 владелец: «эфир Кам4 — на ЕЁ ПК, не на моём». Помощник 2.1 умеет настоящий клик (chrome.debugger) — Cam4 включаем в её Chrome.
+// Помощник ниже 2.1 — эфир Cam4 по-старому включает хаб (он смотрит её версию помощника и не дублирует).
+const C4U = "https://ru4.cam4.com/broadcast";
+let C4GO = 0, C4OFF = 0, C4BUSY = false;
+const C4ENC = `(()=>{const c=[...document.querySelectorAll('div')].filter(e=>e.offsetParent&&/^External Encoder/.test((e.innerText||'').trim())).sort((a,b)=>a.innerText.length-b.innerText.length)[0];if(!c)return null;let p=c;for(let i=0;i<5&&p;i++){const x=[...p.querySelectorAll('button,[role=button]')].find(e=>e.offsetParent);if(x){x.scrollIntoView({block:'center'});const r=x.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}}p=p.parentElement}return null})()`;
+const c4Sleep = ms => new Promise(z => setTimeout(z, ms));
+async function c4Go() {
+  if (C4BUSY) return; C4BUSY = true; C4GO = Date.now();
+  try {
+    hint("▶ Включаю эфир Cam4 у тебя в Chrome — вкладку Cam4 не трогай ~1 мин");
+    await call("openTab", { url: C4U, prefix: C4U, pinned: true });
+    let ok = false;
+    for (let i = 0; i < 40 && !ok; i++) {                        // ждём кнопку (плеер грузится); экран выбора источника → External Encoder
+      await c4Sleep(3000);
+      const r = await call("tclick", { prefix: C4U, text: "Перейти в онлайн трансляцию" }, 20000);
+      if (r && r.ok) ok = true;
+      else if (r && r.error === "кнопка не найдена") await call("tclick", { prefix: C4U, code: C4ENC }, 20000);
+    }
+    if (!ok) return hint("⚠ Cam4 сам в эфир не вышел — открой вкладку Cam4 и нажми «Перейти в онлайн трансляцию»");
+    for (let i = 0; i < 8; i++) {                                // окно ниш → «Добавить и выйти в эфир»
+      await c4Sleep(2000);
+      const r = await call("tclick", { prefix: C4U, text: "Добавить и выйти в эфир" }, 20000);
+      if (r && r.ok) break;
+    }
+  } finally { C4BUSY = false; }
+}
+setInterval(async () => {
+  if (!(HV >= 2.1) || PZ.c4) return;
+  if (["cb", "sc", "bc"].some(isLive)) { C4OFF = 0; if (!isLive("c4") && Date.now() - C4GO > 300000) c4Go(); return; }
+  if (++C4OFF === 8) {                                           // ~2 мин без эфира на CB/SC/Bonga → закрываем окно эфира Cam4 (Cam4 просит закрывать)
+    const t = await call("api", { fn: "tabs.query", args: [{ url: C4U + "*" }] });
+    if (Array.isArray(t) && t.length) call("api", { fn: "tabs.remove", args: [t.map(x => x.id)] });
+  }
+}, 15000);
 let LIVE_T = 0;
 setInterval(() => {                                                 // через 60 сек после старта: какие сайты так и не увидели эфир
   if (!LIVE_T || Date.now() - LIVE_T < 60000) return; LIVE_T = 0;
@@ -1513,7 +1547,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 169;
+const PANEL_V = 170;
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
     const busy = Object.values(PRIVLIVE).some(Boolean) || TYPES.length || PAIDQ.length || [...document.querySelectorAll("input,textarea")].some(i => i.value && i.type !== "file") || Object.keys(CUP).length;
