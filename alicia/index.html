@@ -767,9 +767,9 @@ function ext() {
 let TABS_DONE = 0;
 // 04.12 владелец: «сохрани её текущие вкладки и пусть сами открываются+закрепляются при каждом старте, на автомате».
 // Закрепляем её вкладки площадок (Chrome сам восстановит их при перезапуске), гарантируем контент-площадки, свежим зеркало LoyalFans.
-const PLAT_RE = /bongamodels\.com|chaturbate\.com|mywebcamroom\.com|stripchat\.com|manyvids\.com|fansly\.com|my\.club|lf-mirror\.videorils\.workers\.dev/;
+const PLAT_RE = /bongamodels\.com|chaturbate\.com|mywebcamroom\.com|stripchat\.com|manyvids\.com|cam4\.com|my\.club|lf-mirror\.videorils\.workers\.dev/;   // 04.12 владелец: Fansly из закреплённых убрать, Cam4 добавить
 const domOf = u => (String(u || "").match(PLAT_RE) || [""])[0];
-const KNOWN_TABS = { "manyvids.com": "https://www.manyvids.com/", "fansly.com": "https://fansly.com/", "my.club": "https://my.club/" };
+const KNOWN_TABS = { "manyvids.com": "https://www.manyvids.com/", "my.club": "https://my.club/" };
 async function ensureTabs() {
   let tabs = [];
   try { tabs = (await call("api", { fn: "tabs.query", args: [{}] })) || []; } catch (e) { return; }
@@ -779,6 +779,8 @@ async function ensureTabs() {
     if (!t.pinned) { try { await call("api", { fn: "tabs.update", args: [t.id, { pinned: true }] }); } catch (e) {} } }
   let saved = {}; try { saved = JSON.parse((await call("get", { key: "savedTabs" })) || "{}"); } catch (e) {}
   Object.assign(saved, cur);                                   // текущие перезаписывают сохранённые
+  delete saved["fansly.com"];                                  // 04.12 владелец: Fansly больше не нужен — вкладку закрываем
+  for (const x of tabs) if (/^https:\/\/([^/]*\.)?fansly\.com\//.test(x.url || "")) { try { await call("api", { fn: "tabs.remove", args: [x.id] }); } catch (e) {} }
   for (const d in KNOWN_TABS) if (!saved[d]) saved[d] = KNOWN_TABS[d];   // нужные площадки должны быть всегда
   try { await call("set", { key: "savedTabs", val: JSON.stringify(saved) }); } catch (e) {}
   // 2) дооткрыть+закрепить те, которых сейчас нет
@@ -1560,7 +1562,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 177;
+const PANEL_V = 178;
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
     const busy = Object.values(PRIVLIVE).some(Boolean) || TYPES.length || PAIDQ.length || [...document.querySelectorAll("input,textarea")].some(i => i.value && i.type !== "file") || Object.keys(CUP).length;
