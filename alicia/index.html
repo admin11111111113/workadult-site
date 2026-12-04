@@ -625,7 +625,8 @@ async function c4Go() {
     const had = await c4Show(true);                              // её закреплённая вкладка Cam4 → на передний план (в фоне плеер Cam4 не грузится → кнопка вечно серая)
     if (had) { await call("reload", { prefix: C4U }); await c4Sleep(4000); }   // старая страница эфира → свежая
     else await call("openTab", { url: C4U, prefix: C4U, pinned: true, focus: true });
-    let ok = false;
+    await c4OwnWindow();                                         // 04.12: «FPS» на странице Cam4 = сколько кадров превью рисует ЕЁ Chrome; в фоновой вкладке 0 → кнопка серая
+    let ok = false;                                              //        поэтому вкладка Cam4 — в своём окне на переднем плане
     for (let i = 0; i < 50 && !ok; i++) {                        // ждём, пока кнопка оживёт (~30 сек «загрузка компонентов плеера»); экран выбора источника → External Encoder
       await c4Sleep(3000);
       if (i % 5 === 4) await c4Show(true);
@@ -641,6 +642,15 @@ async function c4Go() {
     }
     hint("✅ Cam4 в эфире — чат во вкладке Cam4, отвечай людям оттуда");
   } finally { C4BUSY = false; }
+}
+async function c4OwnWindow() {                                 // вкладку Cam4 — в своё окно (если она в общем окне с другими вкладками) и на передний план
+  try {
+    const t = await call("api", { fn: "tabs.query", args: [{ url: C4U + "*" }] }); if (!Array.isArray(t) || !t.length) return;
+    const x = t[0], same = await call("api", { fn: "tabs.query", args: [{ windowId: x.windowId }] });
+    if (Array.isArray(same) && same.length > 1) { if (x.pinned) await call("api", { fn: "tabs.update", args: [x.id, { pinned: false }] });
+      await call("api", { fn: "windows.create", args: [{ tabId: x.id, focused: true, state: "normal", width: 1100, height: 760 }] }); }
+    else call("api", { fn: "windows.update", args: [x.windowId, { focused: true, state: "normal" }] });
+  } catch (e) {}
 }
 // владелец: её вкладка Cam4 закреплённая — её не трогаем (не открепляем, не закрываем), только выводим на передний план
 async function c4Show(focus) {
@@ -1565,7 +1575,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 182;
+const PANEL_V = 183;
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
     const busy = Object.values(PRIVLIVE).some(Boolean) || TYPES.length || PAIDQ.length || [...document.querySelectorAll("input,textarea")].some(i => i.value && i.type !== "file") || Object.keys(CUP).length;
