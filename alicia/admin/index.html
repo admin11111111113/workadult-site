@@ -111,14 +111,14 @@ async function srvLoad() {
 }
 async function srvStat() {
   try { const s = await srvReq("?st=1");
-    $("#srvst").textContent = s.ok ? `${s.in ? "🟢 её эфир идёт на сервер" : "⚪ сейчас эфир на сервер не идёт"} · выходов на площадки: ${s.out} · трафик за месяц ${s.used_gb} из ${s.limit_gb} ГБ (${Math.round(s.used_gb / s.limit_gb * 100)}%)` : "⚠ сервер не ответил: " + (s.err || "");
+    $("#srvst").textContent = s.ok ? `${s.in ? "🟢 её эфир идёт на сервер" : "⚪ сейчас эфир на сервер не идёт"} · выходов на площадки: ${s.out} · трафик за месяц ${s.used_gb} из ${s.limit_gb} ГБ (израсходовано ${(s.used_gb / s.limit_gb * 100).toFixed(1)}%)` : "⚠ сервер не ответил: " + (s.err || "");
     if (s.ok) srvBat(s);
   } catch (e) { $("#srvst").textContent = "⚠ " + e.message; }
 }
 // 04.12 владелец: на кнопке «Сервер» — батарейка: сколько трафика осталось на месяц (100% → 0%)
 function srvBat(s) {
-  const left = Math.max(0, Math.min(100, Math.round(100 - s.used_gb / s.limit_gb * 100)));
-  $("#srvbat").style.display = "inline-flex"; $("#srvbatt").textContent = left + "%";
+  const left = Math.max(0, Math.min(100, Math.floor((100 - s.used_gb / s.limit_gb * 100) * 10) / 10));   // 04.12 владелец: точнее, с десятыми
+  $("#srvbat").style.display = "inline-flex"; $("#srvbatt").textContent = left.toFixed(1) + "%";
   const f = $("#srvbatf"); f.style.width = `calc(${left}% - 2px)`; f.style.background = left > 30 ? "#2ecc71" : left > 10 ? "#f1c40f" : "#e74c3c";
   $("#srvbat").title = `осталось ${left}% трафика: израсходовано ${s.used_gb} из ${s.limit_gb} ГБ (вход+выход). На 0% хостер выключит сервер до 1-го числа`;
 }
