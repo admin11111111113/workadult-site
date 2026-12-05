@@ -24,7 +24,20 @@
   const OK = /^(ok|ок|okay|confirm|подтвердить|подтверждаю|да|yes|continue|продолжить|xác nhận|đồng ý|tiếp tục|i confirm|i agree)$/i;
   const STREAM = P === "bc" ? /^(стримить|начать стрим|начать трансляцию|stream|start streaming|go live)$/i
                : P === "mv" ? /^(go live|start live|start streaming|go live now)$/i
-               : P === "sc" ? /^(настроить стрим|начать шоу|set up (a )?stream|start (the )?show|thiết lập phát sóng|bắt đầu (buổi diễn|show))$/i : null;
+               : P === "sc" ? (/start-broadcasting/.test(location.pathname)                // 05.12: страница настроек стрима — галочка «Правила для моделей» + «Начать»
+                   ? /^(настроить стрим|начать шоу|начать|start|set up (a )?stream|start (the )?show|thiết lập phát sóng|bắt đầu( (buổi diễn|show))?)$/i
+                   : /^(настроить стрим|начать шоу|set up (a )?stream|start (the )?show|thiết lập phát sóng|bắt đầu (buổi diễn|show))$/i) : null;
+  // 05.12 владелец: на SC перед «Начать» всегда нужна галочка «Поставив эту галочку, вы принимаете наши Правила для моделей» — ставим сами (только её, «Стриминг без лица» не трогаем)
+  const scRules = () => {
+    if (P !== "sc" || !/start-broadcasting/.test(location.pathname)) return;
+    for (const c of document.querySelectorAll("input[type=checkbox]")) {
+      if (c.checked) continue;
+      let box = c.closest("label") || c.parentElement, t = "";
+      for (let i = 0; i < 3 && box; i++) { t = box.innerText || ""; if (/принимаете|правила для модел|accept|rules for models|quy định/i.test(t)) break; box = box.parentElement; }
+      if (!/принимаете|правила для модел|accept|rules for models|quy định/i.test(t) || /без лица|faceless/i.test(t)) continue;
+      (c.getClientRects().length ? c : (c.closest("label") || c.parentElement)).click(); log("поставила галочку «Правила для моделей»");
+    }
+  };
   const dialogs = () => [...document.querySelectorAll("[role=dialog],[role=alertdialog],.modal,dialog,[class*=modal i],[class*=dialog i],[class*=popup i],[class*=overlay i]")].filter(e => e.offsetParent !== null);
   const clicked = new WeakSet(), loadT = Date.now(), path = location.pathname;
   // второй шаг ждёт, пока OBS начнёт слать: Bonga /console — 2-е «Начать трансляцию» через 35 сек, SC комната — «Начать шоу» через 20 сек
@@ -36,6 +49,7 @@
   const startBtns = () => !STREAM ? [] : [...document.querySelectorAll(SEL)].filter(b => vis(b) && STREAM.test(txt(b)) && ![...b.querySelectorAll(SEL)].some(c => vis(c) && STREAM.test(txt(c))));
   function step() {
     if (Date.now() > until()) return;
+    scRules();
     for (const d of dialogs()) for (const b of d.querySelectorAll("button,a,[role=button],input[type=button],input[type=submit]"))
       if (vis(b) && OK.test(txt(b)) && !clicked.has(b)) { const t = txt(b); clicked.add(b); b.click(); log("нажала «" + t + "»"); }
     for (const b of startBtns())
