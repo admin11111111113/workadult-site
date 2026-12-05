@@ -1025,21 +1025,35 @@ async function rqRun(job, have, rq) {
   if (!x || r.error || x.err || !v) return rqPost(rq, { id: job.id, ok: 0, err: (r && r.error) || (x && x.err) || "пустой ответ" });
   return rqPost(rq, v.ok ? { id: job.id, ok: 1, res: v.r } : { id: job.id, ok: 0, err: v.e });
 }
-async function rqLoop() {
+let RQ_GEN = 0, RQ_BEAT = Date.now();
+async function rqLoop(gen) {
+  /* 05.12 владелец «у неё ничего не спит, а связь теряется»: запрос задания к хабу висел без таймаута (обрыв туннеля/перезапуск хаба) —
+     оба цикла застревали навсегда до F5. Теперь: таймаут 35 с на запрос + сторож перезапускает циклы, если они молчат >100 с. */
   for (;;) {
+    if (gen !== RQ_GEN) return;
+    RQ_BEAT = Date.now();
     const rq = RQ_H;
     if (HV < 2 || !port || !rq) { await rqSleep(3000); continue; }
     const tabs = await call("api", { fn: "tabs.query", args: [{}] }), have = {};
     if (!Array.isArray(tabs)) { await rqSleep(5000); continue; }
     for (const t of tabs) if (!t.discarded) for (const [p, re] of RQ_RE) if (!have[p] && re.test(t.url || "")) have[p] = t.id;
     for (const t of tabs) if (!t.discarded) for (const [p, re] of SAY_RE) if (re.test(t.url || "")) have[p] = t.id;   // 25.11: страница эфира важнее (общий чат); личке всё равно какая вкладка
-    let j; try { j = await (await fetch(rq.url + "/rq/take?k=" + rq.k + "&hv=" + HV + "&tabs=" + Object.keys(have).join(","), { cache: "no-store" })).json(); }
-    catch (e) { await rqSleep(5000); continue; }
+    let j; const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 35000);
+    try { j = await (await fetch(rq.url + "/rq/take?k=" + rq.k + "&hv=" + HV + "&tabs=" + Object.keys(have).join(","), { cache: "no-store", signal: ac.signal })).json(); }
+    catch (e) { clearTimeout(tm); await rqSleep(5000); continue; }
+    clearTimeout(tm);
+    if (gen !== RQ_GEN) { for (const job of j.jobs || []) rqRun(job, have, rq); return; }
     if (j.err) { await rqSleep(5000); continue; }
     for (const job of j.jobs || []) rqRun(job, have, rq);                // параллельно, не ждём
   }
 }
-rqLoop(); rqLoop();   // 04.12: два ожидающих запроса — пока один забирает итог/вкладки, второй уже ждёт задание (без провалов по 5 с)
+function rqStart() { RQ_GEN++; RQ_BEAT = Date.now(); rqLoop(RQ_GEN); rqLoop(RQ_GEN); }
+setInterval(() => { if (Date.now() - RQ_BEAT > 100000) rqStart(); }, 30000);
+/* вкладку панели Chrome не выгружает и не замораживает: держим Web Lock + помощник ставит autoDiscardable:false */
+try { navigator.locks && navigator.locks.request("alicia-panel-keepalive", () => new Promise(() => {})); } catch (e) {}
+setInterval(async () => { if (HV < 2 || !port) return; try { const me = await call("api", { fn: "tabs.query", args: [{ url: location.origin + location.pathname + "*" }] });
+  for (const x of (Array.isArray(me) ? me : [])) if (x.autoDiscardable !== false) call("api", { fn: "tabs.update", args: [x.id, { autoDiscardable: false }] }); } catch (e) {} }, 60000);
+rqStart();   // 04.12: два ожидающих запроса — пока один забирает итог/вкладки, второй уже ждёт задание (без провалов по 5 с)
 
 // ── сводка для админки владельца: раз в 15 сек что видно на панели (статусы, подсказки, донаты, чат, маленький кадр)
 document.addEventListener("click", e => { const b = e.target.closest("button"); if (b) admEv("👆 нажала «" + b.textContent.trim() + "»"); }, true);
@@ -1608,7 +1622,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 188;
+const PANEL_V = 189;
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
     const busy = Object.values(PRIVLIVE).some(Boolean) || TYPES.length || PAIDQ.length || [...document.querySelectorAll("input,textarea")].some(i => i.value && i.type !== "file") || Object.keys(CUP).length;
