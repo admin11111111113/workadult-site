@@ -1184,7 +1184,7 @@ async function lfMirror(b) {                       // 04.12 владелец: к
   finally { b.textContent = o; b.disabled = false; } }
 // лента уведомлений (как у владельца в консоли): свежие сверху, новые мигают + короткий звук
 const TIPW = { offlineTip: "чаевые вне эфира", videoUnlock: "купил видео", photoUnlock: "купил фото", privateTip: "чаевые в привате", private: "приват", spy: "подглядывал в привате", groupShow: "групповое шоу", ticketShow: "билет на шоу", subscription: "подписка", fanClub: "фан-клуб", tip: "" };
-function tipWhat(w) { w = (w || "").trim(); if (!w) return "просто так"; if (w.includes("👉")) return w; if (w in TIPW) return TIPW[w] || "просто так"; const a = act(w); return a ? w + " → " + a : w; }
+function tipWhat(w) { w = (w || "").trim(); if (!w) return ""; if (w.includes("👉")) return w; if (w in TIPW) return TIPW[w] || ""; const a = act(w); return a ? w + " → " + a : w; }
 let FEEDSEEN = null, LASTFEED = [], LOCALTIPS = [], FEEDTYPED = 0;
 document.addEventListener("input", e => { if (e.target && e.target.closest && e.target.closest("#feed")) FEEDTYPED = Date.now(); }, true);
 const nowT = () => new Date().toLocaleString("sv").slice(0, 16);
@@ -1214,7 +1214,7 @@ function feedShow(l, force) {
   const one = (x, n) => {
     // 05.12 владелец: «оплаченное выделяй, как на площадке, чтоб в глаза бросалось — что ОПЛАЧЕНО, а не просто просит; выигрыши в играх — тоже»
     const tw = x.kind === "tip" ? tipWhat(x.text) : "", game = /выигр|выиграл|won\b|winner|prize|приз|колес|wheel|jackpot|джекпот|лотер|lottery|рулетк|roulette|dice|кубик/i.test(x.text || "");
-    const paidAct = x.kind === "tip" && tw && tw !== "просто так" && !NOACT.test(tw + " " + (x.text || ""));   // 05.12 владелец: простые чаевые/вибрация/подписка — делать нечего, не выделять
+    const paidAct = x.kind === "tip" && tw && /→|👉/.test(tw) && !NOACT.test(tw + " " + (x.text || ""));   // 05.12 владелец: простые чаевые/вибрация/подписка — делать нечего, не выделять
     const cls = /^(🤖|📨|✍️|✉️)/.test(x.text) ? "bot" : game && (x.kind === "tip" || x.kind === "pay") ? "game" : paidAct ? "paidact" : x.kind === "pay" || x.kind === "whale" ? "pay" : x.kind === "tip" ? "tipx" : x.kind === "ask" ? "ask" : "";
     const lab = cls === "game" ? `<span class="badge bg-game">🎰 ВЫИГРАЛ — СДЕЛАЙ</span>` : cls === "paidact" ? `<span class="badge bg-paid">✅ ОПЛАЧЕНО — ДЕЛАЙ</span>` : cls === "ask" ? `<span class="badge bg-ask">🙏 просит · не оплачено</span>` : /купил[аи]? (видео|фото)|video ?unlock|photo ?unlock|bought .*video/i.test(tw + " " + (x.text || "")) ? `<span class="badge bg-vid">🎬 ${/фото|photo/i.test(tw + " " + (x.text || "")) ? "КУПИЛ ФОТО" : "КУПИЛ ВИДЕО"}</span>` : "";   // 05.12 владелец: купленное видео — пометка, не вся строка
     return `<div class="nf ${cls} ${FEEDSEEN && !seen.has(x.id) ? "newx" : ""}">${x.kind === "tip" ? `<span class="tkn">${n > 1 ? n + "× " : ""}${+x.tk || 0} tk</span>` : ""}${lab}<span class="pf pf-${esc(x.p)}">${esc(PNAME[x.p] || x.p)}</span><span class="wh" data-p="${esc(x.p)}" data-who="${esc(x.who)}" title="открыть переписку / написать">${esc(x.who)}</span>` +
@@ -1665,7 +1665,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 199;
+const PANEL_V = 200;
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
     const busy = Object.values(PRIVLIVE).some(Boolean) || TYPES.length || PAIDQ.length || [...document.querySelectorAll("input,textarea")].some(i => i.value && i.type !== "file") || Object.keys(CUP).length;
