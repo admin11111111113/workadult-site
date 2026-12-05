@@ -613,7 +613,7 @@ async function sitesGo(which) {
 // 04.12 владелец: «эфир Кам4 — на ЕЁ ПК, не на моём». Помощник 2.1 умеет настоящий клик (chrome.debugger) — Cam4 включаем в её Chrome.
 // Помощник ниже 2.1 — эфир Cam4 по-старому включает хаб (он смотрит её версию помощника и не дублирует).
 const C4U = "https://ru4.cam4.com/broadcast";
-let C4GO = 0, C4OFF = 0, C4BUSY = false, C4SEEN = false, C4LT = 0;
+let C4GO = 0, C4OFF = 0, C4BUSY = false, C4SEEN = false, C4LT = Date.now();   // 05.12: было 0 → сразу после каждой перезагрузки панели (хаб ещё не ответил) c4Go перезагружал живую вкладку Cam4 = обрыв + перекидывание
 const C4ENC = `(()=>{const c=[...document.querySelectorAll('div')].filter(e=>e.offsetParent&&/^External Encoder/.test((e.innerText||'').trim())).sort((a,b)=>a.innerText.length-b.innerText.length)[0];if(!c)return null;let p=c;for(let i=0;i<5&&p;i++){const x=[...p.querySelectorAll('button,[role=button]')].find(e=>e.offsetParent);if(x){x.scrollIntoView({block:'center'});const r=x.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}}p=p.parentElement}return null})()`;
 // последняя видимая НЕзаблокированная кнопка «Перейти в онлайн трансляцию / Добавить и выйти в эфир» (в окне ниш она поверх серой); серая → {dis}
 const C4BTN = `(()=>{const a=[...document.querySelectorAll('button')].filter(e=>e.offsetParent&&/перейти в онлайн|добавить и выйти/i.test(e.innerText||''));if(!a.length)return null;const b=a.filter(e=>!e.disabled).pop();if(!b)return {dis:true,t:'серая'};b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,t:b.innerText.trim()}})()`;
@@ -1651,7 +1651,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 193;
+const PANEL_V = 194;
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
     const busy = Object.values(PRIVLIVE).some(Boolean) || TYPES.length || PAIDQ.length || [...document.querySelectorAll("input,textarea")].some(i => i.value && i.type !== "file") || Object.keys(CUP).length;
