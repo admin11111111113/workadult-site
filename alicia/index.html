@@ -1250,6 +1250,8 @@ async function hubSync() {
   if (h.c4v) C4V = h.c4v;
   RQ_H = alive && h.rq && h.rq.url ? h.rq : null;
   feedShow(alive ? h.feed || [] : null);
+  // 05.12 владелец: «сам перезагружай её страницу после изменений» — хаб/админ ставит rl, панель перезагружается (не в привате и не при загрузке кастома)
+  if (alive && h.rl && h.rl > +(localStorage.rlDone || 0) && !Object.values(PRIVLIVE).some(Boolean) && !Object.keys(CUP).length) { localStorage.rlDone = h.rl; admEv("🔄 панель перезагружена по команде"); try { await admSend(); } catch (e) {} location.reload(); return; }
   if (alive) { if (h.tipmenu) { TIPMENU = h.tipmenu; try { localStorage.tipmenu = JSON.stringify(TIPMENU); } catch (e) {} } CUSTS = h.customs || []; custRender(); typeShow((h.typing || []).filter(t => !TYPEDONE.has(t.id))); hmShow(h.msgs || []); } else typeShow([]);
   if (alive) faqBadge(h.faq_n || 0, Object.values(h.live_on || {}).some(Boolean));
   if (alive) rdShow(h.rd || null);
@@ -1666,13 +1668,13 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 206;
+const PANEL_V = 207;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
     const busy = Object.values(PRIVLIVE).some(Boolean) || TYPES.length || PAIDQ.length || [...document.querySelectorAll("input,textarea")].some(i => i.value && i.type !== "file" && (i === document.activeElement || Date.now() - (window.LASTKEY || 0) < 120000)) || Object.keys(CUP).length;   // 05.12: забытый текст в поле больше не держит обновление навсегда
     if (v > PANEL_V && !busy) { admEv("🔄 панель обновилась сама до v" + v); await admSend(); location.reload(); } } catch (e) {}
-}, 300000);
+}, 60000);
 // ── 25.11 владелец «пишет привата нет, а он есть на Чатуре»: её вкладка приват Чатура не ловит — берём то, что видит бот (списания/статус комнаты)
 const HUBPV = {};
 const HUBOFF = {};
