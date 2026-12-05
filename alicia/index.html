@@ -51,7 +51,7 @@ input{font:inherit;padding:8px;border-radius:8px;border:1px solid #444;backgroun
 /* 05.12 владелец: оплаченное — как на сайте, в глаза; «просит» — тихо */
 .bg-vid{background:#ffb703;color:#2a1a00}.nf.paidact{background:#0f5a2a!important;border:3px solid #2ee06b;box-shadow:0 0 14px #2ee06b88}.nf.paidact .tx{color:#fff;font-size:21px;font-weight:800}
 .nf.game{background:#4b1670!important;border:3px solid #d77bff;box-shadow:0 0 14px #d77bff88}.nf.game .tx{color:#fff;font-size:21px;font-weight:800}
-.nf.ask{background:#2b2b2b!important;opacity:.85}/* 05.12 владелец: уведомления мельче, в одну строку — как у него в консоли, чтоб больше влезало */#feed .nf,.nf{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px!important;font-size:13.5px!important;padding:5px 9px!important;margin-bottom:3px!important;border-radius:8px}.nf .tkn{font-size:15px!important;margin-right:0}.nf .pf{font-size:11px!important;padding:1px 6px!important;margin-right:0}.nf .wh{font-size:13px!important;margin-right:0}.nf .tx{display:inline!important;flex:1;min-width:140px;margin-top:0!important;font-size:13.5px!important;line-height:1.3}.nf .tm{float:none;order:9;font-size:11px!important}.nf.paidact,.nf.game{border-width:2px!important;box-shadow:0 0 8px #2ee06b66!important}.nf.paidact .tx,.nf.game .tx{font-size:15px!important}.nf .badge{font-size:11px!important;padding:1px 6px!important}.nf.ask .tx{color:#c9c9c9!important;font-weight:400}
+.nf.ask{background:#2b2b2b!important;opacity:.85}.unb{position:absolute;top:-8px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e8202a;color:#fff;font:800 12px/20px Arial;box-shadow:0 0 0 2px #141414;z-index:2}/* 05.12 владелец: уведомления мельче, в одну строку — как у него в консоли, чтоб больше влезало */#feed .nf,.nf{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px!important;font-size:13.5px!important;padding:5px 9px!important;margin-bottom:3px!important;border-radius:8px}.nf .tkn{font-size:15px!important;margin-right:0}.nf .pf{font-size:11px!important;padding:1px 6px!important;margin-right:0}.nf .wh{font-size:13px!important;margin-right:0}.nf .tx{display:inline!important;flex:1;min-width:140px;margin-top:0!important;font-size:13.5px!important;line-height:1.3}.nf .tm{float:none;order:9;font-size:11px!important}.nf.paidact,.nf.game{border-width:2px!important;box-shadow:0 0 8px #2ee06b66!important}.nf.paidact .tx,.nf.game .tx{font-size:15px!important}.nf .badge{font-size:11px!important;padding:1px 6px!important}.nf.ask .tx{color:#c9c9c9!important;font-weight:400}
 .pm.game{background:#4b1670;border:3px solid #d77bff;border-radius:10px;padding:6px;font-weight:700}
 .badge{font-size:13px;font-weight:800;padding:3px 8px;border-radius:8px;white-space:nowrap}.bg-paid{background:#2ee06b;color:#062}.bg-game{background:#d77bff;color:#300}.bg-ask{background:#555;color:#ddd}
 .pm{font-size:15px;line-height:1.35}
@@ -1185,6 +1185,7 @@ async function lfMirror(b) {                       // 04.12 владелец: к
 // лента уведомлений (как у владельца в консоли): свежие сверху, новые мигают + короткий звук
 const TIPW = { offlineTip: "чаевые вне эфира", videoUnlock: "купил видео", photoUnlock: "купил фото", privateTip: "чаевые в привате", private: "приват", spy: "подглядывал в привате", groupShow: "групповое шоу", ticketShow: "билет на шоу", subscription: "подписка", fanClub: "фан-клуб", tip: "" };
 function tipWhat(w) { w = (w || "").trim().replace(/^к его словам в эфире:\s*«([\s\S]*?)»?$/, "💬 $1"); if (/^💬\s*(notice:|(подписаться\s*)?(подарил|tipped|sent)\s+\d+|ты подписан)/i.test(w)) w = ""; if (!w) return ""; if (w.includes("👉")) return w; if (w in TIPW) return TIPW[w] || ""; const a = act(w); return a ? w + " → " + a : w; }
+let UNANS = {};   // 05.12 владелец: красный кружок — сколько чатов без ответа на площадке
 let FEEDSEEN = null, LASTFEED = [], LOCALTIPS = [], FEEDTYPED = 0;
 document.addEventListener("input", e => { if (e.target && e.target.closest && e.target.closest("#feed")) FEEDTYPED = Date.now(); }, true);
 const nowT = () => new Date().toLocaleString("sv").slice(0, 16);
@@ -1252,6 +1253,7 @@ async function hubSync() {
   feedShow(alive ? h.feed || [] : null);
   // 05.12 владелец: «сам перезагружай её страницу после изменений» — хаб/админ ставит rl, панель перезагружается (не в привате и не при загрузке кастома)
   if (alive && h.rl && h.rl > +(localStorage.rlDone || 0) && !Object.values(PRIVLIVE).some(Boolean) && !Object.keys(CUP).length) { localStorage.rlDone = h.rl; admEv("🔄 панель перезагружена по команде"); try { await admSend(); } catch (e) {} location.reload(); return; }
+  if (alive && h.unans) { UNANS = h.unans; }
   if (alive) { if (h.tipmenu) { TIPMENU = h.tipmenu; try { localStorage.tipmenu = JSON.stringify(TIPMENU); } catch (e) {} } CUSTS = h.customs || []; custRender(); typeShow((h.typing || []).filter(t => !TYPEDONE.has(t.id))); hmShow(h.msgs || []); } else typeShow([]);
   if (alive) faqBadge(h.faq_n || 0, Object.values(h.live_on || {}).some(Boolean));
   if (alive) rdShow(h.rd || null);
@@ -1668,7 +1670,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 209;
+const PANEL_V = 210;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
@@ -1781,7 +1783,7 @@ const LGR={legend:9,royal:8,diamond:7,platinum:5,gold:4,silver:3,bronze:2};
 function colRank(r){if(r.p!='sc')return +r.lvl||0;const lg=r.lg||'';if(LGR[lg]>=7)return LGR[lg];if((r.lvl||0)>=3)return 6;return LGR[lg]||((r.lvl||0)>=2?1:0)}
 function pplSite(all) {
   const n = {}; all.forEach(r => n[r.p] = (n[r.p] || 0) + 1); $("#pssum").innerHTML = "";
-  const tabs = '<div style="display:flex;gap:4px;margin:2px 0 6px">' + ["sc", "cb", "bc", "mv", "c4"].map(p => `<button class="pf-${p}" style="flex:1;padding:5px 2px;border:0;border-radius:8px;color:#fff;font-weight:700;cursor:pointer;${p == PSITE ? "outline:2px solid #fff;" : "opacity:.55;"}" onclick="psite('${p}')">${PSN[p]} ${p == "c4" ? (C4V.n ?? "—") : p == "fs" ? (FSV.n ?? "—") : p == "mv" && MVV.at ? (MVV.total ?? (MVV.guest || 0) + (MVV.member || []).length) : n[p] || 0}</button>`).join("") + "</div>";
+  const tabs = '<div style="display:flex;gap:4px;margin:2px 0 6px">' + ["sc", "cb", "bc", "mv", "c4"].map(p => `<button class="pf-${p}" style="flex:1;position:relative;padding:5px 2px;border:0;border-radius:8px;color:#fff;font-weight:700;cursor:pointer;${p == PSITE ? "outline:2px solid #fff;" : "opacity:.55;"}" onclick="psite('${p}')">${(UNANS[p] || 0) > 0 ? `<span class="unb" title="чатов без ответа">${UNANS[p]}</span>` : ""}${PSN[p]} ${p == "c4" ? (C4V.n ?? "—") : p == "fs" ? (FSV.n ?? "—") : p == "mv" && MVV.at ? (MVV.total ?? (MVV.guest || 0) + (MVV.member || []).length) : n[p] || 0}</button>`).join("") + "</div>";
   if (PSITE == "c4") { const w = C4V.who || [], sum = w.reduce((s, r) => s + (+r.tip || 0), 0);
     $("#ppl2").innerHTML = tabs + `<div style="background:#1b1e28;border-radius:8px;padding:6px 8px;margin-bottom:6px;font-size:13px;color:#ffd76a">${C4V.live ? `👀 смотрят сейчас: <b>${C4V.n ?? "?"}</b>${C4V.priv ? " · 🔒 приват" : ""}` : "Cam4 сейчас не в эфире"}${w.length ? ` · дали токены за эфир: <b>${w.length}</b>, всего <b>${sum}</b> tk` : ""}<br><small style="color:#99a">Cam4 показывает только число зрителей — по никам видно тех, кто дал токены (с опозданием ~1 мин)</small></div>`
       + (w.length ? '<div style="background:#2b2b2b;border-radius:6px;padding:4px 0;border:1px solid #3a3a3a">' + w.map(r => `<div style="display:flex;gap:6px;padding:4px 10px;font:600 16px Arial"><span style="flex:1;color:#ff9a6e">${esc(r.who)}</span><span style="color:#ffd76a;font-size:13px;font-weight:700">${r.tip} tk</span></div>`).join("") + "</div>" : "");
