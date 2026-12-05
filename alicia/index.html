@@ -49,7 +49,7 @@ input{font:inherit;padding:8px;border-radius:8px;border:1px solid #444;backgroun
 .nf.pay{background:#123d22!important}.nf.pay .tx{color:#8ff0b0}
 .nf.bot{background:#333!important}
 /* 05.12 владелец: оплаченное — как на сайте, в глаза; «просит» — тихо */
-.nf.paidact{background:#0f5a2a!important;border:3px solid #2ee06b;box-shadow:0 0 14px #2ee06b88}.nf.paidact .tx{color:#fff;font-size:21px;font-weight:800}
+.bg-vid{background:#ffb703;color:#2a1a00}.nf.paidact{background:#0f5a2a!important;border:3px solid #2ee06b;box-shadow:0 0 14px #2ee06b88}.nf.paidact .tx{color:#fff;font-size:21px;font-weight:800}
 .nf.game{background:#4b1670!important;border:3px solid #d77bff;box-shadow:0 0 14px #d77bff88}.nf.game .tx{color:#fff;font-size:21px;font-weight:800}
 .nf.ask{background:#2b2b2b!important;opacity:.85}.nf.ask .tx{color:#c9c9c9!important;font-weight:400}
 .pm.game{background:#4b1670;border:3px solid #d77bff;border-radius:10px;padding:6px;font-weight:700}
@@ -1216,7 +1216,7 @@ function feedShow(l, force) {
     const tw = x.kind === "tip" ? tipWhat(x.text) : "", game = /выигр|выиграл|won\b|winner|prize|приз|колес|wheel|jackpot|джекпот|лотер|lottery|рулетк|roulette|dice|кубик/i.test(x.text || "");
     const paidAct = x.kind === "tip" && tw && tw !== "просто так" && !NOACT.test(tw + " " + (x.text || ""));   // 05.12 владелец: простые чаевые/вибрация/подписка — делать нечего, не выделять
     const cls = /^(🤖|📨|✍️|✉️)/.test(x.text) ? "bot" : game && (x.kind === "tip" || x.kind === "pay") ? "game" : paidAct ? "paidact" : x.kind === "pay" || x.kind === "whale" ? "pay" : x.kind === "tip" ? "tipx" : x.kind === "ask" ? "ask" : "";
-    const lab = cls === "game" ? `<span class="badge bg-game">🎰 ВЫИГРАЛ — СДЕЛАЙ</span>` : cls === "paidact" ? `<span class="badge bg-paid">✅ ОПЛАЧЕНО — ДЕЛАЙ</span>` : cls === "ask" ? `<span class="badge bg-ask">🙏 просит · не оплачено</span>` : "";
+    const lab = cls === "game" ? `<span class="badge bg-game">🎰 ВЫИГРАЛ — СДЕЛАЙ</span>` : cls === "paidact" ? `<span class="badge bg-paid">✅ ОПЛАЧЕНО — ДЕЛАЙ</span>` : cls === "ask" ? `<span class="badge bg-ask">🙏 просит · не оплачено</span>` : /купил[аи]? (видео|фото)|video ?unlock|photo ?unlock|bought .*video/i.test(tw + " " + (x.text || "")) ? `<span class="badge bg-vid">🎬 ${/фото|photo/i.test(tw + " " + (x.text || "")) ? "КУПИЛ ФОТО" : "КУПИЛ ВИДЕО"}</span>` : "";   // 05.12 владелец: купленное видео — пометка, не вся строка
     return `<div class="nf ${cls} ${FEEDSEEN && !seen.has(x.id) ? "newx" : ""}">${x.kind === "tip" ? `<span class="tkn">${n > 1 ? n + "× " : ""}${+x.tk || 0} tk</span>` : ""}${lab}<span class="pf pf-${esc(x.p)}">${esc(PNAME[x.p] || x.p)}</span><span class="wh" data-p="${esc(x.p)}" data-who="${esc(x.who)}" title="открыть переписку / написать">${esc(x.who)}</span>` +
       `<span class="tx" title="${esc(x.text)}">${esc(x.kind === "tip" ? tw : feedRu(x.text))}</span><span class="tm">${esc((x.t || "").slice(11, 16))}</span></div>`; };
   if (FT === "pay") l = l.filter(x => x.kind === "tip" || x.kind === "pay");
@@ -1665,7 +1665,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 198;
+const PANEL_V = 199;
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
     const busy = Object.values(PRIVLIVE).some(Boolean) || TYPES.length || PAIDQ.length || [...document.querySelectorAll("input,textarea")].some(i => i.value && i.type !== "file") || Object.keys(CUP).length;
