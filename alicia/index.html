@@ -1210,6 +1210,7 @@ function feedShow(l, force) {
     l = l.filter(x => !(/^(✉️|📨) написала ему/.test(x.text || "") && hi.has(q(x.text)))); }
   const seen = new Set(FEEDSEEN || []), fresh = FEEDSEEN && l.some(x => !seen.has(x.id));
   if (FEEDSEEN) { const ph = l.filter(x => !seen.has(x.id) && /^(💡|🔥|🚫)/.test(x.text || "")).pop(); if (ph) hint(`<b>${esc(ph.who)}</b> <small>(${esc(PNAME[ph.p] || ph.p)})</small><br>${esc(ph.text)}`); }   // 23.11: приват-подсказки — крупно в «Подсказки»
+  const WANTRE = /хочу|хочешь|покаж|можешь|сделай|сколько|цена|приват|пвт|кастом|видео|want|show|can you|could you|will you|how much|price|pvt|private|custom|video|let me see|do you do|please|плиз|пожалуйста/i;   // 05.12: как у владельца — из чатов только тот, кто с токенами и чего-то хочет
   const NOACT = /просто так|чаев|вибрац|игрушк|lovense|lush|к его словам|подписа|подписк|фан-клуб|fan ?club|любов|follow|купил видео|купил фото|подглядывал|групповое шоу|билет на шоу|^приват$/i;
   const one = (x, n) => {
     // 05.12 владелец: «оплаченное выделяй, как на площадке, чтоб в глаза бросалось — что ОПЛАЧЕНО, а не просто просит; выигрыши в играх — тоже»
@@ -1226,7 +1227,7 @@ function feedShow(l, force) {
   // 24.11 владелец: «Подарил 1 Токен!» из чата сайта — это донат, он и так есть строкой доната; одинаковые подряд — одной строкой «N×»
   const SYS = /^\s*(notice:|(подписаться\s*)?(подарил[аи]?|tipped|sent|отправил[аи]?)\s+\d+\s*(токен|token|tk|tkn))/i;   // + «Подписаться Подарил 10 Токенов!», «Notice: …» — служебные строки Бонги
   const all0 = [...l.map(x => ({ k: x.t || "", s: x.p + "|" + x.who + "|" + (x.kind === "tip" ? "tip" + x.tk + (x.text || "") : x.text), h: n => one(x, n) })),
-    ...WALLMSG.filter(x => !x.me && WINRE.test((x.ru || "") + " " + (x.text || ""))).map(x => ({ k: x.ft || "", s: x.me ? "" : "w|" + x.p + "|" + x.who + "|" + (x.ru || x.text), h: n => wallOne(x, n) })),
+    ...WALLMSG.filter(x => !x.me && (WINRE.test((x.ru || "") + " " + (x.text || "")) || ((+x.lvl || 0) >= 1 && WANTRE.test((x.ru || "") + " " + (x.text || ""))))).map(x => ({ k: x.ft || "", s: x.me ? "" : "w|" + x.p + "|" + x.who + "|" + (x.ru || x.text), h: n => wallOne(x, n) })),
     ...HMLOG.map(x => ({ k: x.ft || "", s: "", h: () => hmOne(x) }))].sort((a, b) => a.k.localeCompare(b.k)).slice(-250);
   const all = []; for (const y of all0) { const z = all[all.length - 1]; if (z && y.s && z.s === y.s && (y.k || "").slice(0, 15) === (z.k || "").slice(0, 15)) { z.n = (z.n || 1) + 1; z.k = y.k; continue; } all.push(y); }
   el.innerHTML = all.slice(-200).reverse().map(x => x.h(x.n || 1)).join("") || '<div class="chat" style="color:#667">пока тихо — тут будут донаты, сообщения из чатов, что бот написал и сообщения админа</div>';
@@ -1665,7 +1666,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 204;
+const PANEL_V = 205;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
