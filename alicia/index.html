@@ -48,6 +48,12 @@ input{font:inherit;padding:8px;border-radius:8px;border:1px solid #444;backgroun
 .nf.ask{background:#3d3210!important}.nf.ask .tx{color:#ffe08a}
 .nf.pay{background:#123d22!important}.nf.pay .tx{color:#8ff0b0}
 .nf.bot{background:#333!important}
+/* 05.12 владелец: оплаченное — как на сайте, в глаза; «просит» — тихо */
+.nf.paidact{background:#0f5a2a!important;border:3px solid #2ee06b;box-shadow:0 0 14px #2ee06b88}.nf.paidact .tx{color:#fff;font-size:21px;font-weight:800}
+.nf.game{background:#4b1670!important;border:3px solid #d77bff;box-shadow:0 0 14px #d77bff88}.nf.game .tx{color:#fff;font-size:21px;font-weight:800}
+.nf.ask{background:#2b2b2b!important;opacity:.85}.nf.ask .tx{color:#c9c9c9!important;font-weight:400}
+.pm.game{background:#4b1670;border:3px solid #d77bff;border-radius:10px;padding:6px;font-weight:700}
+.badge{font-size:13px;font-weight:800;padding:3px 8px;border-radius:8px;white-space:nowrap}.bg-paid{background:#2ee06b;color:#062}.bg-game{background:#d77bff;color:#300}.bg-ask{background:#555;color:#ddd}
 .pm{font-size:15px;line-height:1.35}
 </style></head><body>
 <div id="top">
@@ -1205,9 +1211,13 @@ function feedShow(l, force) {
   const seen = new Set(FEEDSEEN || []), fresh = FEEDSEEN && l.some(x => !seen.has(x.id));
   if (FEEDSEEN) { const ph = l.filter(x => !seen.has(x.id) && /^(💡|🔥|🚫)/.test(x.text || "")).pop(); if (ph) hint(`<b>${esc(ph.who)}</b> <small>(${esc(PNAME[ph.p] || ph.p)})</small><br>${esc(ph.text)}`); }   // 23.11: приват-подсказки — крупно в «Подсказки»
   const one = (x, n) => {
-    const cls = /^(🤖|📨|✍️|✉️)/.test(x.text) ? "bot" : x.kind === "pay" ? "pay" : x.kind === "tip" ? "tipx" : x.kind === "ask" ? "ask" : "";
-    return `<div class="nf ${cls} ${FEEDSEEN && !seen.has(x.id) ? "newx" : ""}">${x.kind === "tip" ? `<span class="tkn">${n > 1 ? n + "× " : ""}${+x.tk || 0} tk</span>` : ""}<span class="pf pf-${esc(x.p)}">${esc(PNAME[x.p] || x.p)}</span><span class="wh" data-p="${esc(x.p)}" data-who="${esc(x.who)}" title="открыть переписку / написать">${esc(x.who)}</span>` +
-      `<span class="tx" title="${esc(x.text)}">${esc(x.kind === "tip" ? tipWhat(x.text) : feedRu(x.text))}</span><span class="tm">${esc((x.t || "").slice(11, 16))}</span></div>`; };
+    // 05.12 владелец: «оплаченное выделяй, как на площадке, чтоб в глаза бросалось — что ОПЛАЧЕНО, а не просто просит; выигрыши в играх — тоже»
+    const tw = x.kind === "tip" ? tipWhat(x.text) : "", game = /выигр|выиграл|won\b|winner|prize|приз|колес|wheel|jackpot|джекпот|лотер|lottery|рулетк|roulette|dice|кубик/i.test(x.text || "");
+    const paidAct = x.kind === "tip" && tw && tw !== "просто так";
+    const cls = /^(🤖|📨|✍️|✉️)/.test(x.text) ? "bot" : game && (x.kind === "tip" || x.kind === "pay") ? "game" : paidAct ? "paidact" : x.kind === "pay" ? "pay" : x.kind === "tip" ? "tipx" : x.kind === "ask" ? "ask" : "";
+    const lab = cls === "game" ? `<span class="badge bg-game">🎰 ВЫИГРАЛ — СДЕЛАЙ</span>` : cls === "paidact" ? `<span class="badge bg-paid">✅ ОПЛАЧЕНО — ДЕЛАЙ</span>` : cls === "ask" ? `<span class="badge bg-ask">🙏 просит · не оплачено</span>` : "";
+    return `<div class="nf ${cls} ${FEEDSEEN && !seen.has(x.id) ? "newx" : ""}">${x.kind === "tip" ? `<span class="tkn">${n > 1 ? n + "× " : ""}${+x.tk || 0} tk</span>` : ""}${lab}<span class="pf pf-${esc(x.p)}">${esc(PNAME[x.p] || x.p)}</span><span class="wh" data-p="${esc(x.p)}" data-who="${esc(x.who)}" title="открыть переписку / написать">${esc(x.who)}</span>` +
+      `<span class="tx" title="${esc(x.text)}">${esc(x.kind === "tip" ? tw : feedRu(x.text))}</span><span class="tm">${esc((x.t || "").slice(11, 16))}</span></div>`; };
   if (FT === "pay") l = l.filter(x => x.kind === "tip" || x.kind === "pay");
   const hmOne = x => `<div class="nf" style="background:${x.kind === "rep" ? "#1d2a44" : "#4a1020"};border:2px solid ${x.kind === "rep" ? "#4a6fb3" : "#e8364f"}"><span class="wh" style="color:#fff;cursor:default">${x.kind === "rep" ? "💬 ты → админу" : "✉️ Админ"}</span><span class="tx">${esc(x.text)}</span><span class="tm">${esc((x.ft || "").slice(11, 16))}</span></div>`;
   // 24.11 владелец: «Подарил 1 Токен!» из чата сайта — это донат, он и так есть строкой доната; одинаковые подряд — одной строкой «N×»
@@ -1508,10 +1518,11 @@ function feedRu(t) {
 function ruOf(x) { if (!x.ru || hasRu(x.ru)) return; const o = x.ru; tr(o, "ru").then(r => { if (r && r !== o) { x.ru = r; wallShow(); } }); }   // сообщения бота в чат — тоже по-русски
 // 24.11 владелец: стены справа нет — её сообщения идут в общую ленту слева (feedShow), тут только вёрстка одной строки
 function wallShow(force) { if (!DLG) feedShow(LASTFEED, force); }
+const WINRE = /выиграл|выиграла|победил|won\b|wins\b|winner|prize|приз\b|приз:|jackpot|джекпот|wheel of fortune|колесо фортуны/i;   // 05.12: выигрыши в играх сайтов — выделять
 function wallOne(x, n) {
   return (x.me
     ? `<div class="pm me"><span class="tm">${esc(x.t)} ${esc(x.st || "")}</span><b style="color:#9fbaff">${x.bot ? "🤖 бот" : "ты"} → ${esc(x.to)}</b> <small style="color:#889">${esc(PN4[x.p] || x.p)}</small>: ${esc(x.ru)}</div>`   // 24.11 владелец: только по-русски, без английского дубля
-    : `<div class="pm"><span class="tm">${esc(x.t)}</span><span class="pf pf-${esc(x.p)}" style="font-size:12px;border-radius:6px;padding:2px 7px;font-weight:700">${esc(PN4[x.p] || x.p)}</span> ` +
+    : `<div class="pm${WINRE.test((x.ru || "") + " " + (x.text || "")) ? " game" : ""}">${WINRE.test((x.ru || "") + " " + (x.text || "")) ? '<span class="badge bg-game">🎰 ВЫИГРАЛ — СДЕЛАЙ</span> ' : ""}<span class="tm">${esc(x.t)}</span><span class="pf pf-${esc(x.p)}" style="font-size:12px;border-radius:6px;padding:2px 7px;font-weight:700">${esc(PN4[x.p] || x.p)}</span> ` +
       `<b class="nm" data-p="${esc(x.p)}" data-who="${esc(x.who)}" data-uid="${esc(x.uid)}" style="${lvO(x.p, x.lvl, x)}">${esc(x.who)}</b>${n > 1 ? ` <b style="color:#ffd76a">${n}×</b>` : ""}: ` +           // 24.11: цвет ника и так виден — подпись «зелёный» убрана
       `${x.ru ? esc(x.ru) : '<span style="color:#889">⏳ перевожу…</span>'}` +                    // только по-русски, английский не показываем
 
@@ -1651,7 +1662,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 195;
+const PANEL_V = 196;
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
     const busy = Object.values(PRIVLIVE).some(Boolean) || TYPES.length || PAIDQ.length || [...document.querySelectorAll("input,textarea")].some(i => i.value && i.type !== "file") || Object.keys(CUP).length;
