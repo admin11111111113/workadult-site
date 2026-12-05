@@ -999,8 +999,22 @@ async function rqCbBot(job, rq) {
   } catch (e) { return rqPost(rq, { id: job.id, ok: 0, err: String(e) }); }
   finally { if (made && id) call("api", { fn: "tabs.remove", args: [id] }); }
 }
+async function rqPage(job, rq) {                                  /* 05.12 владелец «всё к ней»: открыть страницу у неё в фоне, выполнить код (во всех фреймах), закрыть */
+  let id = null;
+  try {
+    const n = await call("api", { fn: "tabs.create", args: [{ url: job.fx.url, active: false }] }); id = n && n.id;
+    if (!id) return rqPost(rq, { id: job.id, ok: 0, err: "не открылась страница" });
+    await rqSleep(job.fx.wait || 8000);
+    const r = await call("exec", { tab: id, world: "MAIN", allFrames: !!job.fx.frames, code: "(" + job.fx.code + ")(" + JSON.stringify(job.fx.arg ?? null) + ")" }, 80000);
+    const x = Array.isArray(r) ? r[0] : null, v = x && x.res ? x.res.find(y => y != null) : null;
+    if (v == null) return rqPost(rq, { id: job.id, ok: 0, err: (r && r.error) || (x && x.err) || "страница не ответила" });
+    return rqPost(rq, { id: job.id, ok: 1, res: v });
+  } catch (e) { return rqPost(rq, { id: job.id, ok: 0, err: String(e) }); }
+  finally { if (id) call("api", { fn: "tabs.remove", args: [id] }); }
+}
 async function rqRun(job, have, rq) {
   if (job.fx && job.fx.op === "cbbot") return rqCbBot(job, rq);
+  if (job.fx && job.fx.op === "page") return rqPage(job, rq);
   const tab = have[job.p];
   if (!tab) return rqPost(rq, { id: job.id, ok: 0, err: "нет открытой вкладки " + job.p });
   const FX = "async([u,h])=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),25000);try{const r=await fetch(u,{credentials:'include',headers:h||{},signal:c.signal});return [r.status,await r.text()]}finally{clearTimeout(t)}}";
@@ -1594,7 +1608,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 187;
+const PANEL_V = 188;
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
     const busy = Object.values(PRIVLIVE).some(Boolean) || TYPES.length || PAIDQ.length || [...document.querySelectorAll("input,textarea")].some(i => i.value && i.type !== "file") || Object.keys(CUP).length;
