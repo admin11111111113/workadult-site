@@ -618,30 +618,57 @@ const C4ENC = `(()=>{const c=[...document.querySelectorAll('div')].filter(e=>e.o
 // последняя видимая НЕзаблокированная кнопка «Перейти в онлайн трансляцию / Добавить и выйти в эфир» (в окне ниш она поверх серой); серая → {dis}
 const C4BTN = `(()=>{const a=[...document.querySelectorAll('button')].filter(e=>e.offsetParent&&/перейти в онлайн|добавить и выйти/i.test(e.innerText||''));if(!a.length)return null;const b=a.filter(e=>!e.disabled).pop();if(!b)return {dis:true,t:'серая'};b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,t:b.innerText.trim()}})()`;
 const c4Sleep = ms => new Promise(z => setTimeout(z, ms));
+// 05.12 владелец: «Кам4 не перекидывай на эту вкладку — пусть сама грузится и жми сам, она сидит на одной странице». Всё в ФОНЕ:
+// вкладка Cam4 не становится активной; отладчик держит её «в фокусе» и заставляет рисовать кадры (screencast) — иначе плеер в фоне не грузится и кнопка серая.
+// Клики — настоящие, через тот же отладчик. Если за ~2 мин в фоне кнопка так и не ожила — один раз на 5–10 с показываем Cam4 и сразу возвращаем её вкладку.
+async function c4Tab() { const t = await call("api", { fn: "tabs.query", args: [{ url: C4U + "*" }] }); return Array.isArray(t) && t.length ? t[0] : null; }
+const c4Dbg = (id, m, p) => call("api", { fn: "debugger.sendCommand", args: [{ tabId: id }, m, p || {}] }, 20000);
+async function c4Find(id, code) { try { const r = await c4Dbg(id, "Runtime.evaluate", { expression: code, returnByValue: true }); return r && r.result ? r.result.value : null; } catch (e) { return null; } }
+async function c4Click(id, p) { for (const type of ["mouseMoved", "mousePressed", "mouseReleased"]) await c4Dbg(id, "Input.dispatchMouseEvent", { type, x: p.x, y: p.y, button: "left", clickCount: 1 }); }
 async function c4Go() {
   if (C4BUSY) return; C4BUSY = true; C4GO = Date.now();
+  let id = null, att = false;
   try {
-    hint("▶ Включаю эфир Cam4 у тебя в Chrome — вкладку Cam4 не трогай ~1 мин");
-    const had = await c4Show(true);                              // её закреплённая вкладка Cam4 → на передний план (в фоне плеер Cam4 не грузится → кнопка вечно серая)
-    if (had) { await call("reload", { prefix: C4U }); await c4Sleep(4000); }   // старая страница эфира → свежая
-    else await call("openTab", { url: C4U, prefix: C4U, pinned: true, focus: true });
-    await c4OwnWindow();                                         // 04.12: «FPS» на странице Cam4 = сколько кадров превью рисует ЕЁ Chrome; в фоновой вкладке 0 → кнопка серая
-    let ok = false;                                              //        поэтому вкладка Cam4 — в своём окне на переднем плане
+    let t = await c4Tab();
+    if (t) { await call("api", { fn: "tabs.reload", args: [t.id] }); }                                   // старая страница эфира → свежая, вкладку НЕ активируем
+    else { await call("api", { fn: "tabs.create", args: [{ url: C4U, pinned: true, active: false }] }); await c4Sleep(1500); t = await c4Tab(); }
+    if (!t) return hint("⚠ Cam4: не открылась страница эфира");
+    id = t.id; await c4Sleep(4000);
+    try { await call("api", { fn: "debugger.attach", args: [{ tabId: id }, "1.3"] }); att = true;
+      await c4Dbg(id, "Emulation.setFocusEmulationEnabled", { enabled: true });
+      await c4Dbg(id, "Page.enable"); await c4Dbg(id, "Page.startScreencast", { format: "jpeg", quality: 5, maxWidth: 160, maxHeight: 90 });
+    } catch (e) {}
+    let ok = false, flashed = false;
     for (let i = 0; i < 50 && !ok; i++) {                        // ждём, пока кнопка оживёт (~30 сек «загрузка компонентов плеера»); экран выбора источника → External Encoder
       await c4Sleep(3000);
-      if (i % 5 === 4) await c4Show(true);
-      const r = await call("tclick", { prefix: C4U, code: C4BTN }, 20000);
-      if (r && r.ok) ok = true;
-      else if (r && r.error === "кнопка не найдена") await call("tclick", { prefix: C4U, code: C4ENC }, 20000);
+      if (!att) break;
+      const p = await c4Find(id, C4BTN);
+      if (p && !p.dis) { await c4Click(id, p); ok = true; break; }
+      if (!p) { const e = await c4Find(id, C4ENC); if (e) await c4Click(id, e); }
+      if (i === 40 && !flashed) {                                // 2 мин в фоне не ожила — на секунды показываем Cam4 и возвращаем её вкладку
+        flashed = true;
+        try { const cur = await call("api", { fn: "tabs.query", args: [{ active: true, windowId: t.windowId }] });
+          await call("api", { fn: "tabs.update", args: [id, { active: true }] });
+          for (let k = 0; k < 6 && !ok; k++) { await c4Sleep(2000); const q = await c4Find(id, C4BTN); if (q && !q.dis) { await c4Click(id, q); ok = true; } }
+          if (Array.isArray(cur) && cur[0] && cur[0].id !== id) await call("api", { fn: "tabs.update", args: [cur[0].id, { active: true }] });
+        } catch (e) {}
+      }
+    }
+    if (!att && !ok) {                                           // отладчик не подключился (занят?) — старый путь кликом помощника, тоже без перекидывания
+      for (let i = 0; i < 40 && !ok; i++) { await c4Sleep(3000); const r = await call("tclick", { prefix: C4U, code: C4BTN }, 20000);
+        if (r && r.ok) ok = true; else if (r && r.error === "кнопка не найдена") await call("tclick", { prefix: C4U, code: C4ENC }, 20000); }
     }
     if (!ok) return hint("⚠ Cam4 сам в эфир не вышел — открой вкладку Cam4 и нажми «Перейти в онлайн трансляцию»");
     for (let i = 0; i < 8; i++) {                                // окно ниш → такая же кнопка «Перейти в онлайн трансляцию» (в окне, поверх серой)
       await c4Sleep(2500);
-      const r = await call("tclick", { prefix: C4U, code: C4BTN }, 20000);
-      if (r && r.ok) break;
+      if (att) { const p = await c4Find(id, C4BTN); if (p && !p.dis) { await c4Click(id, p); break; } }
+      else { const r = await call("tclick", { prefix: C4U, code: C4BTN }, 20000); if (r && r.ok) break; }
     }
-    hint("✅ Cam4 в эфире — чат во вкладке Cam4, отвечай людям оттуда");
-  } finally { C4BUSY = false; }
+    hint("✅ Cam4 в эфире");
+  } finally {
+    if (att) { try { await c4Dbg(id, "Page.stopScreencast"); } catch (e) {} try { await call("api", { fn: "debugger.detach", args: [{ tabId: id }] }); } catch (e) {} }
+    C4BUSY = false;
+  }
 }
 async function c4OwnWindow() {                                 // 04.12 владелец: «вкладку Кам4 закрепи и не передвигай» — оставляем в её окне закреплённой, только делаем активной
   try {
@@ -667,7 +694,7 @@ setInterval(async () => {
   if (!(HV >= 2.1) || PZ.c4) return;
   // 05.12 владелец «дрочит этот несчастный Кам4»: панель не видела эфир Cam4 и раз в 5 мин перезагружала его вкладку (= обрыв эфира). Хаб видит эфир — значит в эфире
   if (isLive("c4") || Date.now() - (window.HUBC4 || 0) < 90000) C4LT = Date.now(); else if (Date.now() - C4LT > 180000) C4SEEN = false;   // 04.12 владелец «вкладка Кам4 сама часто открывается»: статус мигал → вкладку дёргали; сбрасываем только после 3 мин без эфира
-  if (["cb", "sc", "bc"].some(isLive)) { C4OFF = 0; if (!isLive("c4") && Date.now() - C4LT > 90000 && Date.now() - C4GO > 300000) c4Go(); /* только если Cam4 правда не в эфире 1,5 мин (не мигание статуса) — иначе перезагрузка вкладки рвала эфир */ else if (!C4BUSY && !C4SEEN && isLive("c4")) { C4SEEN = true; c4Show(true); } return; }
+  if (["cb", "sc", "bc"].some(isLive)) { C4OFF = 0; if (!isLive("c4") && Date.now() - C4LT > 90000 && Date.now() - C4GO > 300000) c4Go(); /* только если Cam4 правда не в эфире 1,5 мин (не мигание статуса) — иначе перезагрузка вкладки рвала эфир */ else if (!C4BUSY && !C4SEEN && isLive("c4")) { C4SEEN = true; c4Show(false); /* 05.12: на вкладку Cam4 её НЕ перекидываем */ } return; }
   if (++C4OFF === 8 && !isLive("c4") && Date.now() - (window.HUBC4 || 0) > 90000) call("reload", { prefix: C4U });            // ~2 мин без эфира → страница эфира Cam4 в исходное состояние (вкладку оставляем)
 }, 15000);
 let LIVE_T = 0;
@@ -1624,7 +1651,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 192;
+const PANEL_V = 193;
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
     const busy = Object.values(PRIVLIVE).some(Boolean) || TYPES.length || PAIDQ.length || [...document.querySelectorAll("input,textarea")].some(i => i.value && i.type !== "file") || Object.keys(CUP).length;
