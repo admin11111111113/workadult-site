@@ -1210,10 +1210,11 @@ function feedShow(l, force) {
     l = l.filter(x => !(/^(✉️|📨) написала ему/.test(x.text || "") && hi.has(q(x.text)))); }
   const seen = new Set(FEEDSEEN || []), fresh = FEEDSEEN && l.some(x => !seen.has(x.id));
   if (FEEDSEEN) { const ph = l.filter(x => !seen.has(x.id) && /^(💡|🔥|🚫)/.test(x.text || "")).pop(); if (ph) hint(`<b>${esc(ph.who)}</b> <small>(${esc(PNAME[ph.p] || ph.p)})</small><br>${esc(ph.text)}`); }   // 23.11: приват-подсказки — крупно в «Подсказки»
+  const NOACT = /просто так|чаев|вибрац|игрушк|lovense|lush|к его словам|подписа|подписк|фан-клуб|fan ?club|любов|follow|купил видео|купил фото|подглядывал|групповое шоу|билет на шоу|^приват$/i;
   const one = (x, n) => {
     // 05.12 владелец: «оплаченное выделяй, как на площадке, чтоб в глаза бросалось — что ОПЛАЧЕНО, а не просто просит; выигрыши в играх — тоже»
     const tw = x.kind === "tip" ? tipWhat(x.text) : "", game = /выигр|выиграл|won\b|winner|prize|приз|колес|wheel|jackpot|джекпот|лотер|lottery|рулетк|roulette|dice|кубик/i.test(x.text || "");
-    const paidAct = x.kind === "tip" && tw && tw !== "просто так";
+    const paidAct = x.kind === "tip" && tw && tw !== "просто так" && !NOACT.test(tw + " " + (x.text || ""));   // 05.12 владелец: простые чаевые/вибрация/подписка — делать нечего, не выделять
     const cls = /^(🤖|📨|✍️|✉️)/.test(x.text) ? "bot" : game && (x.kind === "tip" || x.kind === "pay") ? "game" : paidAct ? "paidact" : x.kind === "pay" ? "pay" : x.kind === "tip" ? "tipx" : x.kind === "ask" ? "ask" : "";
     const lab = cls === "game" ? `<span class="badge bg-game">🎰 ВЫИГРАЛ — СДЕЛАЙ</span>` : cls === "paidact" ? `<span class="badge bg-paid">✅ ОПЛАЧЕНО — ДЕЛАЙ</span>` : cls === "ask" ? `<span class="badge bg-ask">🙏 просит · не оплачено</span>` : "";
     return `<div class="nf ${cls} ${FEEDSEEN && !seen.has(x.id) ? "newx" : ""}">${x.kind === "tip" ? `<span class="tkn">${n > 1 ? n + "× " : ""}${+x.tk || 0} tk</span>` : ""}${lab}<span class="pf pf-${esc(x.p)}">${esc(PNAME[x.p] || x.p)}</span><span class="wh" data-p="${esc(x.p)}" data-who="${esc(x.who)}" title="открыть переписку / написать">${esc(x.who)}</span>` +
@@ -1662,7 +1663,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 196;
+const PANEL_V = 197;
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
     const busy = Object.values(PRIVLIVE).some(Boolean) || TYPES.length || PAIDQ.length || [...document.querySelectorAll("input,textarea")].some(i => i.value && i.type !== "file") || Object.keys(CUP).length;
