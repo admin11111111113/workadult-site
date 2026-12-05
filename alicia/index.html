@@ -1096,7 +1096,7 @@ async function admSend() {
     sites: { cb: card("cb"), sc: card("sc"), bc: card("bc"), mv: card("mv"), lf: card("lf") }, room: Object.values(ROOM).filter(x => Date.now() - x.t < 3600000), bctips: BCT, roomu: Object.fromEntries(Object.entries(ROOMU2).filter(([k, v]) => Date.now() - v.t < 180000)), tot: { ...TOT, ...ETK }, live: LIVE, etk: ETK, c4v: { live: !!C4V.live, n: C4V.n, priv: !!C4V.priv, who: (C4V.who || []).length }, priv: PRIVLIVE, privmsg: PRIVMSG.slice(-60).map(m => ({ me: !!m.me, by: m.by || "", p: m.p, who: m.who || "", text: m.text, out: m.out || "", t: m.t, st: m.st || "" })), hint: $("#hint").innerText, golog: GOLOG.slice(),
     wall: [...document.querySelectorAll("#wall .tip")].slice(0, 15).map(e => e.innerText), chat: [...document.querySelectorAll("#rooms .chat")].slice(0, 25).map(e => e.innerText),
     shot: admShot(), events: ev, pv: PANEL_V, pz: PZ, outs: OUTS, mainsv: MAINSV, hv: HV, pc: PCINFO, rsaid: RSAID, lovctl: LOVCTL, ua: navigator.userAgent.slice(0, 80) };
-  try { const r = await fetch(ADM_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(st) }); if (!r.ok) throw 0; }
+  try { const r = await fetch(ADM_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(st), signal: AbortSignal.timeout(20000) }); if (!r.ok) throw 0; window.ADM_OK = Date.now(); }
   catch (e) { ADM_EV.unshift(...ev); }                               // не ушло — события отправим в следующий раз
 }
 // ── Lovense «Ссылка управления» идёт (окно Lovense на странице сайта) → полоска тут + в консоль владельца
@@ -1230,7 +1230,7 @@ async function dmSend(i) {
   inp.disabled = false; DMHOLD = 0;
 }
 async function hubSync() {
-  let j; try { j = await (await fetch(HUB_URL, { cache: "no-store" })).json(); } catch (e) { return; }
+  let j; try { j = await (await fetch(HUB_URL, { cache: "no-store", signal: AbortSignal.timeout(20000) })).json(); window.HUB_OK = Date.now(); } catch (e) { return; }   // 05.12: без таймаута зависший запрос навсегда останавливал связь с хабом
   const h = j.hub, alive = h && j.now - h.at < 60000;
   if (h.fsv) FSV = h.fsv;
   if (h.c4v) C4V = h.c4v;
@@ -1651,7 +1651,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 194;
+const PANEL_V = 195;
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
     const busy = Object.values(PRIVLIVE).some(Boolean) || TYPES.length || PAIDQ.length || [...document.querySelectorAll("input,textarea")].some(i => i.value && i.type !== "file") || Object.keys(CUP).length;
@@ -1831,7 +1831,21 @@ async function dlgBot() {
   $("#dlgst").textContent = j && j.ok ? ((j.ru || j.text) ? "🤖 бот пишет: «" + (j.ru || j.text) + "» — через ~10–30 сек появится тут" : "🤖 бот уже пишет ему — через ~30–60 сек сообщение появится тут") : "⚠ " + ((j && j.err) || "не вышло");
   admEv("🤖 попросила бота написать " + DLG.who); setTimeout(dlgLoad, 10000); setTimeout(dlgLoad, 30000);
 }
-async function hubLoop() { await hubSync(); setTimeout(hubLoop, TYPES.length ? 4000 : 10000); }   // 25.11: было 2/5 с — лимит Cloudflare
+async function hubLoop() { try { await hubSync(); } catch (e) {} setTimeout(hubLoop, TYPES.length ? 4000 : 10000); }   // 25.11: было 2/5 с — лимит Cloudflare; 05.12: ошибка не обрывает цикл
+// 05.12 владелец «сам её панель обновляй, когда надо»: связь с хабом или отчёт молчат 2,5+ мин (сеть была, а панель встала) → панель перезагружается сама.
+// Не во время привата и загрузки кастома; набранный текст — не повод ждать дольше 6 мин.
+window.HUB_OK = window.ADM_OK = Date.now(); let SELFRL = 0;
+setInterval(async () => {
+  const stale = Math.max(Date.now() - window.HUB_OK, Date.now() - window.ADM_OK);
+  if (stale < 150000 || !navigator.onLine) return;
+  let net = false; try { net = (await fetch(location.pathname + "?ping=" + Date.now(), { cache: "no-store", signal: AbortSignal.timeout(10000) })).ok; } catch (e) {}
+  if (!net) return;                                                  // нет интернета — перезагрузка не поможет
+  const hold = Object.values(PRIVLIVE).some(Boolean) || Object.keys(CUP).length || ([...document.querySelectorAll("input,textarea")].some(i => i.value && i.type !== "file") && stale < 360000);
+  if (hold) return;
+  admEv("🔄 панель сама перезагрузилась: связь молчала " + Math.round(stale / 1000) + " с");
+  try { localStorage.selfrl = JSON.stringify({ t: Date.now(), s: Math.round(stale / 1000) }); } catch (e) {}
+  location.reload();
+}, 30000);
 hubLoop();
 admEv("📂 панель открыта"); setTimeout(admSend, 3000); setInterval(admSend, 15000);
 </script><script>function thSet(l){document.documentElement.classList.toggle('light',l);localStorage.theme=l?'light':'dark';var b=document.getElementById('thb');if(b)b.textContent=l?'🌙 Тёмный':'☀️ Белый'}thSet(localStorage.theme!=='dark');</script></body></html>
