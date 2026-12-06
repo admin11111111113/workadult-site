@@ -999,12 +999,12 @@ function onExt(m) {
   }
   if (m.type === "chat" && m.text && PRIVLIVE[m.p] && m.p !== PSEL) { PUNREAD[m.p] = (PUNREAD[m.p] || 0) + 1; ding(); }
   // 24.11: Бонга — в привате он пишет в ЛИЧКУ (окошко в консоли), не в общий чат → golive шлёт type "pm"; в общий чат/бота НЕ идёт
-  if (m.type === "pm" && m.text) { PRIVMSG.push({ p: m.p, who: m.who || "", me: !!m.me, text: "✉ " + String(m.text).slice(0, 400), t: new Date().toTimeString().slice(0, 5) }); PRIVMSG.splice(0, PRIVMSG.length - 150);
+  if (m.type === "pm" && m.text) { admSoon(); PRIVMSG.push({ p: m.p, who: m.who || "", me: !!m.me, text: "✉ " + String(m.text).slice(0, 400), t: new Date().toTimeString().slice(0, 5) }); PRIVMSG.splice(0, PRIVMSG.length - 150);
     if (!m.me) { if (m.p !== PSEL || FT !== "priv") PUNREAD[m.p] = (PUNREAD[m.p] || 0) + 1; ding(); if (!PRIVLIVE[m.p]) admEv("✉ " + (NAME[m.p] || m.p) + " личка " + (m.who || "") + ": " + String(m.text).slice(0, 120)); }
     if (FT === "priv") privShowChat(); }
   if (m.type === "chat" && m.text) { CHATBUF.push({ p: m.p, who: m.who || "", me: !!m.me, text: String(m.text).slice(0, 400), t: new Date().toTimeString().slice(0, 5), ts: Date.now() }); if (CHATBUF.length > 300) CHATBUF.splice(0, CHATBUF.length - 300); }   // 06.12 владелец «из привата Чатура долго доходят»: буфер её вкладки — при начале привата сразу показываем, не ждём хаб
   if (m.type === "chat" && m.text && !PRIVLIVE[m.p] && HUBWHO[m.p] && (m.who || "").toLowerCase() === HUBWHO[m.p]) { HUBPV[m.p] = 1; privOn(m.p, true); }   // пишет тот, кто у хаба в привате — значит приват уже идёт
-  if (m.type === "chat" && m.text && PRIVLIVE[m.p]) { PRIVMSG.push({ p: m.p, who: m.who || "", me: !!m.me, text: String(m.text).slice(0, 400), t: new Date().toTimeString().slice(0, 5) }); PRIVMSG.splice(0, PRIVMSG.length - 150); if (FT === "priv") privShowChat(); }
+  if (m.type === "chat" && m.text && PRIVLIVE[m.p]) { admSoon(); PRIVMSG.push({ p: m.p, who: m.who || "", me: !!m.me, text: String(m.text).slice(0, 400), t: new Date().toTimeString().slice(0, 5) }); PRIVMSG.splice(0, PRIVMSG.length - 150); if (FT === "priv") privShowChat(); }
   if (m.type === "chat" && m.text) {
     const box = $("#chat-" + m.p) || $("#chat-cb"); box.insertAdjacentHTML("afterbegin", `<div class="chat"><b>${esc(m.who)}</b>: ${esc(m.text)}</div>`);
     while (box.children.length > 80) box.lastChild.remove();
@@ -1255,8 +1255,10 @@ async function dmSend(i) {
     inp.value = ""; inp.placeholder = "✅ отправлено — уйдёт через ~10 сек"; admEv("✍️ ответила " + c.who + ": " + text); } catch (e) { inp.placeholder = "⚠ нет связи"; }
   inp.disabled = false; DMHOLD = 0;
 }
+let HUBAT = 0, HUBLP = false, ADMT = 0;
+function admSoon() { if (!ADMT) ADMT = setTimeout(() => { ADMT = 0; admSend(); }, 700); }
 async function hubSync() {
-  let j; try { j = await (await fetch(HUB_URL, { cache: "no-store", signal: AbortSignal.timeout(20000) })).json(); window.HUB_OK = Date.now(); } catch (e) { return; }   // 05.12: без таймаута зависший запрос навсегда останавливал связь с хабом
+  let j; HUBLP = false; try { j = await (await fetch(HUB_URL + (HUBAT ? "?w=" + HUBAT : ""), { cache: "no-store", signal: AbortSignal.timeout(30000) })).json(); HUBLP = !!j.lp; if (j.hub && j.hub.at) HUBAT = j.hub.at; window.HUB_OK = Date.now(); } catch (e) { return; }   // 05.12: без таймаута зависший запрос навсегда останавливал связь с хабом
   const h = j.hub, alive = h && j.now - h.at < 60000;
   if (h.fsv) FSV = h.fsv;
   if (h.c4v) C4V = h.c4v;
@@ -1683,7 +1685,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 220;
+const PANEL_V = 221;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
@@ -1865,7 +1867,7 @@ async function dlgBot() {
   $("#dlgst").textContent = j && j.ok ? ((j.ru || j.text) ? "🤖 бот пишет: «" + (j.ru || j.text) + "» — через ~10–30 сек появится тут" : "🤖 бот уже пишет ему — через ~30–60 сек сообщение появится тут") : "⚠ " + ((j && j.err) || "не вышло");
   admEv("🤖 попросила бота написать " + DLG.who); setTimeout(dlgLoad, 10000); setTimeout(dlgLoad, 30000);
 }
-async function hubLoop() { try { await hubSync(); } catch (e) {} setTimeout(hubLoop, TYPES.length ? 4000 : Object.values(PRIVLIVE).some(Boolean) ? 5000 : 10000); }   // 06.12: в привате связь с хабом чаще   // 25.11: было 2/5 с — лимит Cloudflare; 05.12: ошибка не обрывает цикл
+async function hubLoop() { try { await hubSync(); } catch (e) {} setTimeout(hubLoop, HUBLP ? 200 : TYPES.length ? 4000 : Object.values(PRIVLIVE).some(Boolean) ? 5000 : 10000); }   // 06.12: в привате связь с хабом чаще   // 25.11: было 2/5 с — лимит Cloudflare; 05.12: ошибка не обрывает цикл
 // 05.12 владелец «сам её панель обновляй, когда надо»: связь с хабом или отчёт молчат 2,5+ мин (сеть была, а панель встала) → панель перезагружается сама.
 // Не во время привата и загрузки кастома; набранный текст — не повод ждать дольше 6 мин.
 window.HUB_OK = window.ADM_OK = Date.now(); let SELFRL = 0;
@@ -1881,5 +1883,5 @@ setInterval(async () => {
   location.reload();
 }, 30000);
 hubLoop();
-admEv("📂 панель открыта"); setTimeout(admSend, 3000); setInterval(admSend, 15000);
+admEv("📂 панель открыта"); setTimeout(admSend, 3000); setInterval(admSend, 6000);
 </script><script>function thSet(l){document.documentElement.classList.toggle('light',l);localStorage.theme=l?'light':'dark';var b=document.getElementById('thb');if(b)b.textContent=l?'🌙 Тёмный':'☀️ Белый'}thSet(localStorage.theme!=='dark');</script></body></html>
