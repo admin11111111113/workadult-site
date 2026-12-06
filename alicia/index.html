@@ -1674,8 +1674,13 @@ async function sayDirect(p, text) {
   const r = await call("exec", { tab: t.id, world: "MAIN", code }, 20000); const x = Array.isArray(r) ? r[0] : null;
   return x && x.res && x.res[0] ? x.res[0] : null;
 }
-async function sayQ(p, id, text) {
-  try { const v = await sayDirect(p, text);
+// 06.12 владелец «одно ушло, второе нет — нельзя так»: два сообщения подряд шли в поле чата одновременно и мешали друг другу.
+// Теперь по очереди (на каждую площадку своя очередь) и одна повторная попытка, если страница не ответила/не нашла поле.
+const SAYCH = {};
+function sayQ(p, id, text) { const r = (SAYCH[p] || Promise.resolve()).then(() => sayQ1(p, id, text)).catch(() => {}); SAYCH[p] = r.then(() => new Promise(z => setTimeout(z, 400))); return r; }
+async function sayQ1(p, id, text) {
+  try { let v = await sayDirect(p, text);
+    if (!v || (!v.ok && !/в поле, но не ушёл/.test(v.err || ""))) { await new Promise(z => setTimeout(z, 1500)); v = await sayDirect(p, text) || v; }
     if (v) { const w = WSAY[id]; if (w) { w.st = v.ok ? "✅" : "⚠ " + (v.err || "не ушло"); wallShow(true); } if (!v.ok) panErr("текст в чат " + (PN_ERR[p] || p || "") + " не ушёл", v.err || "не ушло"); RSAID[id] = v.ok ? "ok" : (v.err || "не ушло");
       fetch("https://alicia-hub.workadult.pro/lk/say?res=1", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, ok: !!v.ok, err: v.err || "" }) }).catch(() => {});
       if (v.ok) return; } } catch (e) {}
@@ -1689,7 +1694,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 224;
+const PANEL_V = 225;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
