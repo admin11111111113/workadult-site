@@ -1128,7 +1128,7 @@ function lovCtl(m) {
 async function lovStop() { if (!LOVCTL || !confirm("Закончить управление игрушкой?")) return;
   try { await fetch("https://alicia-hub.workadult.pro/lk/pcmd?p=" + LOVCTL.p, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ w: "alicia-panel", act: "lovstop" }) }); hint("⏳ Заканчиваю управление…"); } catch (e) {} }
 // ── ПРИВАТ: запрос с сайта → большое окно тут; «Принять/Отклонить» уходит на сайт (golive.js нажмёт кнопку сам)
-let PRIVREQ = null, PRIVLIVE = {}, PORDER = [], PSEL = "", PUNREAD = {};
+let PRIVREQW = {}, PRIVREQ = null, PRIVLIVE = {}, PORDER = [], PSEL = "", PUNREAD = {};
 const PN4 = { cb: "Chaturbate", sc: "Stripchat", bc: "Bongacams", mv: "ManyVids", lf: "LoyalFans", c4: "Cam4" };
 // 24.11 владелец: разные звуки — приват = «звонок телефона», сообщение от админа = противная сирена (слышно и с другой вкладки)
 let ACX = null;
@@ -1152,7 +1152,7 @@ function ding() { try { const a = new AudioContext(); [880, 1175, 1568, 1175, 15
 function privShow(p, text) {
   if (PRIVLIVE[p]) return;                                            // 25.11 владелец: приват уже идёт — не звоним и не кидаем уведомления
   if (PRIVREQ === p && Date.now() - (window.PRIVAT || 0) < 90000) { $("#privt").textContent = text || ""; return; }   // тот же запрос — одно уведомление, не три
-  window.PRIVAT = Date.now();
+  window.PRIVAT = Date.now(); { const w = String(text || "").trim().match(/^@?([\w.-]{3,40})\s/); if (w) PRIVREQW[p] = { who: w[1].toLowerCase(), at: Date.now() }; }   // 06.12: кто просит приват — расценки этому человеку
   PRIVREQ = p; $("#privp").textContent = PN4[p] || p; $("#privt").textContent = text || ""; $("#privst").textContent = ""; $("#priv").style.display = "flex"; privRing(); titleFlash(true, "🔒 ПРИВАТ!"); sysNote("🔒 Запрос привата", (PN4[p] || p) + " — зайди в панель");
   clearInterval(window.PRING); let n = 0; window.PRING = setInterval(() => { if (!PRIVREQ || ++n > 15) { titleFlash(false); return clearInterval(window.PRING); } privRing(); }, 2500);   // 23.11: звенит, пока не ответит (до ~40 сек)
   admEv("🔒 запрос привата на " + (PN4[p] || p) + ": " + (text || ""));
@@ -1174,7 +1174,10 @@ function privOn(p, on) {
   }
   const wasPv = !!PRIVLIVE[p];
   PRIVLIVE[p] = on; if (on && PRIVREQ === p) privHide();
-  if (on && !wasPv && PVHELLO[p] && Date.now() - (PVHSENT[p] || 0) > 600000) { PVHSENT[p] = Date.now(); sessionStorage.pvh = JSON.stringify(PVHSENT); setTimeout(() => privSay(PVHELLO[p], p, 1), 300); }   // 06.12 владелец: «приват включился — расценки человеку сразу», не ждём круг через хаб            // 25.11: приват начался — окно запроса убираем
+  // 06.12 владелец «опять пришлось ей отправлять»: пауза 10 мин была на ВСЮ площадку — новый человек через минуту после прошлого привата расценки не получал.
+  // Теперь пауза — на одного и того же человека (кто просил приват / кого видит хаб); неизвестно кто — пауза 90 с (сайт мигает «приват/не приват»).
+  const _pw = (PRIVREQW[p] && Date.now() - PRIVREQW[p].at < 300000 ? PRIVREQW[p].who : "") || (HUBWHO[p] || "").toLowerCase(), _pk = p + "|" + (_pw || "?");
+  if (on && !wasPv && PVHELLO[p] && Date.now() - (PVHSENT[_pk] || 0) > (_pw ? 600000 : 90000)) { PVHSENT[_pk] = Date.now(); PVHSENT[p] = Date.now(); sessionStorage.pvh = JSON.stringify(PVHSENT); setTimeout(() => privSay(PVHELLO[p], p, 1), 300); }   // 06.12 владелец: «приват включился — расценки человеку сразу», не ждём круг через хаб            // 25.11: приват начался — окно запроса убираем
   PORDER = PORDER.filter(k => k !== p && PRIVLIVE[k]); if (on) { PORDER.push(p); if (!PSEL || !PRIVLIVE[PSEL]) PSEL = p; } else if (PSEL === p) PSEL = PORDER[0] || "";   // 23.11: два привата сразу — «Приват 1/2»
   const any = Object.keys(PRIVLIVE).filter(k => PRIVLIVE[k]);
   $("#privbar").style.display = any.length ? "block" : "none"; $("#privbar").innerHTML = "🔒 ИДЁТ ПРИВАТ — " + PORDER.map((k, i) => (PORDER.length > 1 ? (i + 1) + ") " : "") + PN4[k]).join(", ") + " · его сообщения и ответ — во вкладке «🔒 Приват» ";   // 26.11 владелец: «самому надо знать, когда закончится» — кнопку убрали, конец привата берём с сайта/хаба
@@ -1695,7 +1698,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 226;
+const PANEL_V = 227;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
