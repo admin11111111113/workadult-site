@@ -1053,6 +1053,7 @@ async function rqPage(job, rq) {                                  /* 05.12 вл�
 async function rqRun(job, have, rq) {
   if (job.fx && job.fx.op === "cbbot") return rqCbBot(job, rq);
   if (job.fx && job.fx.op === "page") return rqPage(job, rq);
+  if (job.fx && job.fx.op === "c4go") { const busy = C4BUSY; if (!busy) c4Go(); return rqPost(rq, { id: job.id, ok: 1, res: busy ? "уже включаю" : "включаю" }); }   // 06.12: вкладка Cam4 «Вы офлайн» (нет полей цели/чата) — хаб просит включить
   const tab = have[job.p];
   if (!tab) return rqPost(rq, { id: job.id, ok: 0, err: "нет открытой вкладки " + job.p });
   const FX = "async([u,h])=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),25000);try{const r=await fetch(u,{credentials:'include',headers:h||{},signal:c.signal});return [r.status,await r.text()]}finally{clearTimeout(t)}}";
@@ -1678,7 +1679,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 217;
+const PANEL_V = 218;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
