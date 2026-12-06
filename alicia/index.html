@@ -1190,7 +1190,7 @@ async function lfMirror(b) {                       // 04.12 владелец: к
   finally { b.textContent = o; b.disabled = false; } }
 // лента уведомлений (как у владельца в консоли): свежие сверху, новые мигают + короткий звук
 const TIPW = { offlineTip: "чаевые вне эфира", videoUnlock: "купил видео", photoUnlock: "купил фото", privateTip: "чаевые в привате", private: "приват", spy: "подглядывал в привате", groupShow: "групповое шоу", ticketShow: "билет на шоу", subscription: "подписка", fanClub: "фан-клуб", tip: "" };
-function tipWhat(w) { w = (w || "").trim().replace(/^к его словам в эфире:\s*«([\s\S]*?)»?$/, "💬 $1"); if (/^💬\s*(notice:|(подписаться\s*)?(подарил|tipped|sent)\s+\d+|ты подписан)/i.test(w)) w = ""; if (!w) return ""; if (w.includes("👉")) return w; if (w in TIPW) return TIPW[w] || ""; const a = act(w); return a ? w + " → " + a : w; }
+function tipWhat(w) { w = (w || "").trim().replace(/^к его словам в эфире:\s*«([\s\S]*?)»?$/, "💬 $1"); if (/^💬\s*(notice:|(подписаться\s*)?(подарил|tipped|sent)\s+\d+|ты подписан)/i.test(w)) w = ""; if (!w) return ""; if (w.includes("👉")) return w; if (w in TIPW) return TIPW[w] || ""; if (/^(🔒|👀)/u.test(w)) return w; const a = act(w);   // 06.12 владелец: поминутная оплата привата/подглядывания — без «→ машинка…» и без ОПЛАЧЕНО return a ? w + " → " + a : w; }
 let UNANS = {};   // 05.12 владелец: красный кружок — сколько чатов без ответа на площадке
 let FEEDSEEN = null, LASTFEED = [], LOCALTIPS = [], FEEDTYPED = 0;
 document.addEventListener("input", e => { if (e.target && e.target.closest && e.target.closest("#feed")) FEEDTYPED = Date.now(); }, true);
@@ -1676,7 +1676,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 214;
+const PANEL_V = 215;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
