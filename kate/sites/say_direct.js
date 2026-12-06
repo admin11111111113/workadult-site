@@ -5,11 +5,16 @@ async (a) => {
   const vis = e => e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden" && !e.disabled && !/disabled/i.test(e.className || "") && e.getAttribute("aria-disabled") !== "true";
   const txt = e => (e.innerText || e.value || "").replace(/[^\p{L}\p{N} ]+/gu, " ").replace(/\s+/g, " ").trim();
   const ph = e => (e.placeholder || "") + (e.getAttribute("aria-label") || "") + (e.getAttribute("data-placeholder") || "");
-  const el = [...document.querySelectorAll("textarea,input[type=text],input:not([type]),[contenteditable=true],[contenteditable='']")]
+  let el = [...document.querySelectorAll("textarea,input[type=text],input:not([type]),[contenteditable=true],[contenteditable='']")]
     .filter(e => e.getClientRects().length && !e.disabled && !e.readOnly && !/search|поиск|tìm|приват|private|личн/i.test(ph(e) + (e.name || ""))
+      && e.type !== "password" && !/password|rules|subject|topic|descr|title|bio|price|goal/i.test(e.name || "")   // 06.12 20:5x: на cb видны поля настроек (password_for_cam, chat_rules) — текст уходил туда
       && (P !== "sc" || !!e.closest(".model-chat-public")) && !((l => l && l !== document.documentElement && l !== document.body)(e.closest("[class*=lvs-]")))
       && !e.closest("[class*=messenger i],[class*=conversation i],[class*=private-message i],[class*=pm-chat i],[class*=dialog i],[class*=popup i],[class*=float i],[class*=modal i],[role=dialog],.bm_im_float_dialog,[class*=bm_im]"))
     .sort((x, y) => (SAYIN.test(ph(y)) ? 1 : 0) - (SAYIN.test(ph(x)) ? 1 : 0) || y.getBoundingClientRect().bottom - x.getBoundingClientRect().bottom)[0];
+  // 06.12 20:5x: Chaturbate — поле чата .chat-input-field (подсказка «Введите «//»…» не похожа на чат) — берём его явно
+  if (P === "cb") { const c = [...document.querySelectorAll(".chat-input-field[contenteditable],.chat-input-form [contenteditable]")].find(e => e.getClientRects().length); if (c) el = c; }
+  // 06.12: Стрипчат в привате — общего чата нет, есть только поле привата «Приватное сообщение…» (ChatInput__private) — пишем туда
+  if (!el && P === "sc") el = [...document.querySelectorAll(".model-chat-input textarea")].find(e => e.getClientRects().length && !e.disabled && !e.readOnly && /private/i.test(e.closest(".model-chat-input").className) && /приват|private/i.test(ph(e)));
   if (!el) return { ok: false, err: "не нашла поле чата на странице" };
   el.focus();
   if (el.isContentEditable) { document.execCommand("selectAll", false); document.execCommand("insertText", false, text); }

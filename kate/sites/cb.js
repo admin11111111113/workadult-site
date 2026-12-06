@@ -50,7 +50,7 @@
   async function live() {
     try { const d = await (await fetch(`/api/chatvideocontext/${room}/`, { credentials: "include" })).json();
       send({ type: "live", p: "cb", on: !!d.room_status && d.room_status !== "offline", st: d.room_status || "" });
-      const pv = /private|group/i.test(d.room_status || ""); if (pv !== PV) { PV = pv; send({ type: "private", p: "cb", on: pv }); } } catch (e) {}
+      const pv = /private|group/i.test(d.room_status || ""); PV = pv; send({ type: "private", p: "cb", on: pv });   /* 06.12: каждые 5 с, не только при смене — панель после перезагрузки узнаёт про приват сразу */ } catch (e) {}
   }
   live(); setInterval(live, 5000);
 })();
