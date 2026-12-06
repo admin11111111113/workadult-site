@@ -30,6 +30,9 @@ async (a) => {
   if (btn) btn.click();
   else for (const t of ["keydown", "keypress", "keyup"]) el.dispatchEvent(new KeyboardEvent(t, { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true }));
   await new Promise(r => setTimeout(r, 700));
-  const left = el.isContentEditable ? el.innerText.trim() : el.value.trim();
+  // 06.12 22:3x ремонтник: ManyVids очищает поле позже 0,7 с — текст в чате ушёл, а мы писали «не ушёл». Ждём очистки до ~3,5 с
+  const lf = () => (el.isContentEditable ? el.innerText : el.value).trim();
+  for (let i = 0; i < 14 && lf() && lf() === text.trim(); i++) await new Promise(r => setTimeout(r, 200));
+  const left = lf();
   return left && left === text.trim() ? { ok: false, err: "текст в поле, но не ушёл — нажми Enter на сайте" } : { ok: true };
 }
