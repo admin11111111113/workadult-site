@@ -16,6 +16,9 @@ async (a) => {
   // 06.12: Стрипчат в привате — общего чата нет, есть только поле привата «Приватное сообщение…» (ChatInput__private) — пишем туда
   if (!el && P === "sc") el = [...document.querySelectorAll(".model-chat-input textarea")].find(e => e.getClientRects().length && !e.disabled && !e.readOnly && /private/i.test(e.closest(".model-chat-input").className) && /приват|private/i.test(ph(e)));
   if (!el) return { ok: false, err: "не нашла поле чата на странице" };
+  // 06.12 владелец «приват начался, а цены не улетели»: на Чатуре текст попал в поле «Правила чата» и бот нажал «Обновить настройки» —
+  // правила комнаты сохранились нашим текстом. Поле внутри формы настроек/профиля — никогда не трогаем.
+  { const fm = el.closest("form"); if (fm && [...fm.querySelectorAll("button,input[type=submit]")].some(b => /настройк|settings|update|сохран|save/i.test((b.innerText || b.value || "")))) return { ok: false, err: "поле чата не найдено (нашлось поле настроек — не трогаю)" }; }
   el.focus();
   if (el.isContentEditable) { document.execCommand("selectAll", false); document.execCommand("insertText", false, text); }
   else { const set = Object.getOwnPropertyDescriptor(el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype, "value").set;
