@@ -31,7 +31,7 @@ async function sendToTelegram(type, text) {
 async function submitOrder(event) {
   event.preventDefault();
   const form = event.target;
-  const nick = tgNick(form); if (nick === null) return;
+  const nick = await tgNickLive(form); if (nick === null) return;
   const btn = form.querySelector("button[type=submit]");
   const originalBtnText = btn.textContent;
   btn.disabled = true; btn.textContent = "Отправляем...";
@@ -83,7 +83,7 @@ async function submitOrder(event) {
 async function submitAnketa(event) {
   event.preventDefault();
   const form = event.target;
-  const nick = tgNick(form); if (nick === null) return;
+  const nick = await tgNickLive(form); if (nick === null) return;
   const btn = form.querySelector("button[type=submit]");
   btn.disabled = true; btn.textContent = "Отправляем...";
   const data = Object.fromEntries(new FormData(form));
@@ -109,13 +109,33 @@ function tgNick(form) {
   }
   el.value = "@" + v; return v;
 }
+// 07.12 владелец: анкета пропускала несуществующие ники (@immor_we) — проверяем, что такой ник реально есть в Telegram
+async function tgNickLive(form) {
+  const v = tgNick(form); if (!v) return v;
+  const btn = form.querySelector("button[type=submit]");
+  const was = btn ? btn.textContent : "";
+  if (btn) { btn.disabled = true; btn.textContent = "Проверяем ник..."; }
+  let ex = null;
+  try {
+    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 6000);
+    const r = await fetch("https://tg-nick-check.videorils.workers.dev/?u=" + encodeURIComponent(v), { signal: ctl.signal });
+    ex = (await r.json()).exists;
+  } catch (e) { ex = null; }
+  if (btn) { btn.disabled = false; btn.textContent = was; }
+  if (ex === false) {
+    alert("Ника @" + v + " нет в Telegram — проверь, нет ли ошибки.\nСвой ник смотри: Telegram → Настройки → Имя пользователя (начинается с @).\nЕсли ника нет — создай его там же, это 10 секунд.");
+    const el = form.querySelector("[name=telegram]"); if (el) el.focus();
+    return null;
+  }
+  return v;
+}
 function tgLine(v) { return `📱 Telegram: @${v} — <a href="https://t.me/${v}">написать</a>\n`; }
 
 // Вопрос/поддержка
 async function submitQuestion(event) {
   event.preventDefault();
   const form = event.target;
-  const nick = tgNick(form); if (nick === null) return;
+  const nick = await tgNickLive(form); if (nick === null) return;
   const btn = form.querySelector("button[type=submit]");
   btn.disabled = true; btn.textContent = "Отправляем...";
   const data = Object.fromEntries(new FormData(form));
