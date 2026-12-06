@@ -10,6 +10,8 @@ async (a) => {
       && (P !== "sc" || !!e.closest(".model-chat-public")) && !((l => l && l !== document.documentElement && l !== document.body)(e.closest("[class*=lvs-]")))
       && !e.closest("[class*=messenger i],[class*=conversation i],[class*=private-message i],[class*=pm-chat i],[class*=dialog i],[class*=popup i],[class*=float i],[class*=modal i],[role=dialog],.bm_im_float_dialog,[class*=bm_im]"))
     .sort((x, y) => (SAYIN.test(ph(y)) ? 1 : 0) - (SAYIN.test(ph(x)) ? 1 : 0) || y.getBoundingClientRect().bottom - x.getBoundingClientRect().bottom)[0];
+  // 06.12: Стрипчат в привате — общего чата нет, есть только поле привата «Приватное сообщение…» (ChatInput__private) — пишем туда
+  if (!el && P === "sc") el = [...document.querySelectorAll(".model-chat-input textarea")].find(e => e.getClientRects().length && !e.disabled && !e.readOnly && /private/i.test(e.closest(".model-chat-input").className) && /приват|private/i.test(ph(e)));
   if (!el) return { ok: false, err: "не нашла поле чата на странице" };
   el.focus();
   if (el.isContentEditable) { document.execCommand("selectAll", false); document.execCommand("insertText", false, text); }
