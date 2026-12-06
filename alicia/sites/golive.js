@@ -103,10 +103,10 @@
     let txt = "", n = 0; const w = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
     while (w.nextNode() && n < 4000) { const t = w.currentNode, el = t.parentElement; n++;
       if (!el || el.closest(CHAT) || !(t.nodeValue || "").trim()) continue; const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue; txt += " " + t.nodeValue; }
-    const on = PRIVON.test(txt); if (on !== PON) { PON = on; send({ type: "private", p: P, on }); } }, 3000);
+    const on = PRIVON.test(txt); PON = on; send({ type: "private", p: P, on }); }, 3000);   // 06.12: каждый раз, не только при смене
   if (P === "mv" && /\/live/i.test(location.pathname)) setInterval(async () => {
     try { const t = await (await fetch("/live/cam/bad_secret", { cache: "no-store" })).text(), m = t.match(/roomState\\?":\\?"([A-Z_]+)/);
-      const on = !!m && /PRIVATE|EXCLUSIVE|GROUP/.test(m[1]); if (on !== PON) { PON = on; send({ type: "private", p: P, on }); } } catch (e) {} }, 5000);
+      const on = !!m && /PRIVATE|EXCLUSIVE|GROUP/.test(m[1]); PON = on; send({ type: "private", p: P, on }); } catch (e) {} }, 5000);   // 06.12: каждый раз
   // ── Lovense «Ссылка управления»: окно их расширения на странице сайта (код, игрушки, таймер) → её панель и консоль владельца.
   // Ищем в DOM и в открытых shadow-root; «Закончить управление» жмём по её команде из панели (pcmd act=lovstop).
   const LCT = /ссылка управления|control link/i, LSES = /сеанс управления|control session|закончить управление|end control|stop control|ожидани|waiting/i;

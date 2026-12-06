@@ -974,6 +974,8 @@ function onExt(m) {
   if (m.type === "saidres") { const x = PRIVMSG.find(y => y.id === m.id); if (x) { x.st = m.ok ? "✓ ушло" : "⚠ " + (m.err || "не ушло"); privShowChat(); } }
   if (m.type === "privreq") privShow(m.p, m.text);
   if (m.type === "privgone" && PRIVREQ === m.p) privHide();
+  if (m.type === "private") SITEPV[m.p] = m.on ? Date.now() : 0;
+  if (m.type === "private" && !!PRIVLIVE[m.p] === !!m.on) { if (!m.on) delete PRIVIGN[m.p]; return; }   // 06.12: сайты шлют состояние привата каждые 3–5 с — действуем только при смене
   if (m.type === "private") { if (!m.on && PRIVLIVE[m.p]) admEv("🔓 приват " + (PN4[m.p] || m.p) + " кончился — так говорит сам сайт с её компа"); if (!m.on) delete PRIVIGN[m.p]; if (!(m.on && PRIVIGN[m.p])) privOn(m.p, m.on); }   // PRIVIGN: она сама нажала «приват закончился» — старый сигнал «идёт» не слушаем, пока сайт не скажет «кончился»
   if (m.type === "probe") admEv("🔎 " + (NAME[m.p] || m.p) + " " + m.text);   // разведка — только в журнал владельца
   // 24.11: Dream Bot пишет «tipped for → пункт» на ЛЮБЫЕ чаевые с такой суммой — это не выбор зрителя. Пункт засчитываем,
@@ -1486,7 +1488,7 @@ async function hmAns(rep) {
   try { await fetch(HUB_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ w: "alicia-panel", msg: { id: m.id, reply } }) }); } catch (e) {}
 }
 // ── вкладки над лентой: все / кто что оплатил / приватный чат
-let FT = "ppl", PRIVMSG = [], CHATBUF = [], HUBWHO = {}, PSAYDONE = new Set(JSON.parse(sessionStorage.psay || "[]"));
+let FT = "ppl", PRIVMSG = [], CHATBUF = [], HUBWHO = {}, SITEPV = {}, PSAYDONE = new Set(JSON.parse(sessionStorage.psay || "[]"));
 setInterval(() => { sessionStorage.psay = JSON.stringify([...PSAYDONE].slice(-50)); }, 5000);
 function ftab(t) { if (!["priv", "ppl", "faq"].includes(t)) t = "ppl";              // 24.11: стены справа нет — её сообщения в ленте слева
   FT = t; ["priv", "wall", "ppl", "faq"].forEach(k => $("#ft-" + k).classList.toggle("sel", k === t));
@@ -1676,7 +1678,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 216;
+const PANEL_V = 217;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
@@ -1691,10 +1693,10 @@ function hubPriv(hp, msgs) {
     const on = !!(hp[k] && hp[k].on);
     HUBWHO[k] = on ? String((hp[k] && hp[k].who) || "").toLowerCase() : "";
     if (on && !PRIVLIVE[k] && !PRIVIGN[k]) { HUBPV[k] = 1; privOn(k, true); }
-    else if (!on && HUBPV[k] && PRIVLIVE[k]) { delete HUBPV[k]; admEv("🔓 приват " + (PN4[k] || k) + " закрыт по данным хаба"); privOn(k, false); }
+    else if (!on && HUBPV[k] && PRIVLIVE[k] && !(Date.now() - (SITEPV[k] || 0) < 15000)) { delete HUBPV[k]; admEv("🔓 приват " + (PN4[k] || k) + " закрыт по данным хаба"); privOn(k, false); }
     // 26.11 владелец «приват закончился, а в панели висит»: открыла страница сайта, а «кончился» она не прислала — хаб 90 с подряд видит комнату без привата → закрываем
     if (on || !PRIVLIVE[k]) delete HUBOFF[k]; else if (!HUBOFF[k]) HUBOFF[k] = Date.now();
-    else if (Date.now() - HUBOFF[k] > 90000 && PRIVLIVE[k]) { delete HUBOFF[k]; delete HUBPV[k]; admEv("🔓 приват " + (PN4[k] || k) + " закрыт: хаб 90 с не видит привата"); privOn(k, false); }
+    else if (Date.now() - HUBOFF[k] > 90000 && PRIVLIVE[k] && !(Date.now() - (SITEPV[k] || 0) < 15000)) { delete HUBOFF[k]; delete HUBPV[k]; admEv("🔓 приват " + (PN4[k] || k) + " закрыт: хаб 90 с не видит привата"); privOn(k, false); }
     if (!on) delete PRIVIGN[k];
   }
   if (msgs.length) {
