@@ -1167,7 +1167,9 @@ function privOn(p, on) {
     const key = m => m.p + "|" + (m.me ? 1 : 0) + "|" + (m.text || "").slice(0, 40), have = new Set(PRIVMSG.map(key)), w = HUBWHO[p] || "";
     for (const x of CHATBUF) if (x.p === p && Date.now() - x.ts < 180000 && (!w || x.me || (x.who || "").toLowerCase() === w) && !have.has(key(x))) { PRIVMSG.push({ ...x }); have.add(key(x)); }
   }
-  PRIVLIVE[p] = on; if (on && PRIVREQ === p) privHide();            // 25.11: приват начался — окно запроса убираем
+  const wasPv = !!PRIVLIVE[p];
+  PRIVLIVE[p] = on; if (on && PRIVREQ === p) privHide();
+  if (on && !wasPv && PVHELLO[p] && Date.now() - (PVHSENT[p] || 0) > 600000) { PVHSENT[p] = Date.now(); sessionStorage.pvh = JSON.stringify(PVHSENT); setTimeout(() => privSay(PVHELLO[p], p, 1), 300); }   // 06.12 владелец: «приват включился — расценки человеку сразу», не ждём круг через хаб            // 25.11: приват начался — окно запроса убираем
   PORDER = PORDER.filter(k => k !== p && PRIVLIVE[k]); if (on) { PORDER.push(p); if (!PSEL || !PRIVLIVE[PSEL]) PSEL = p; } else if (PSEL === p) PSEL = PORDER[0] || "";   // 23.11: два привата сразу — «Приват 1/2»
   const any = Object.keys(PRIVLIVE).filter(k => PRIVLIVE[k]);
   $("#privbar").style.display = any.length ? "block" : "none"; $("#privbar").innerHTML = "🔒 ИДЁТ ПРИВАТ — " + PORDER.map((k, i) => (PORDER.length > 1 ? (i + 1) + ") " : "") + PN4[k]).join(", ") + " · его сообщения и ответ — во вкладке «🔒 Приват» ";   // 26.11 владелец: «самому надо знать, когда закончится» — кнопку убрали, конец привата берём с сайта/хаба
@@ -1268,7 +1270,8 @@ async function hubSync() {
   if (alive) rdShow(h.rd || null);
   if (alive) hubPriv(h.hubpriv || {}, h.hubprivmsg || []);
   // 29.11 владелец «в привате не отправляет то, что решили писать»: psay шёл ДО hubPriv → приват ещё не отмечен → «писать некуда», сообщение терялось
-  if (alive) for (const x of h.psay || []) if (!PSAYDONE.has(x.id)) { PSAYDONE.add(x.id); privSay(x.text, x.p, 1); }
+  if (h.pvhello) PVHELLO = h.pvhello;
+  if (alive) for (const x of h.psay || []) if (!PSAYDONE.has(x.id)) { PSAYDONE.add(x.id); if (Date.now() - (PVHSENT[x.p] || 0) < 180000 && /tk\/min|\/мин|tk\/мин/i.test(x.text || "")) continue; privSay(x.text, x.p, 1); }   // 06.12: расценки панель уже отправила сама — дубль от хаба не шлём
   if (alive && h.rec2 && h.rec2.ok !== false) { const was = HREC.on; HREC = { on: !!h.rec2.on, sec: h.rec2.sec || 0, at: Date.now() }; if (was !== HREC.on) HRECW = 0; recBtn(); }
   if (alive && h.today) { ETK.bc = h.today.bc || 0; ETK.bcl = h.ltk ? h.ltk.bc || 0 : null; showTot(); }
   // её вкладка сайта молчит (закрыта / скрипт не подцепился) → статус эфира от хаба (он сам спрашивает сайты)
@@ -1489,7 +1492,7 @@ async function hmAns(rep) {
   try { await fetch(HUB_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ w: "alicia-panel", msg: { id: m.id, reply } }) }); } catch (e) {}
 }
 // ── вкладки над лентой: все / кто что оплатил / приватный чат
-let FT = "ppl", PRIVMSG = [], CHATBUF = [], HUBWHO = {}, SITEPV = {}, PSAYDONE = new Set(JSON.parse(sessionStorage.psay || "[]"));
+let FT = "ppl", PRIVMSG = [], CHATBUF = [], HUBWHO = {}, SITEPV = {}, PVHELLO = {}, PVHSENT = JSON.parse(sessionStorage.pvh || "{}"), PSAYDONE = new Set(JSON.parse(sessionStorage.psay || "[]"));
 setInterval(() => { sessionStorage.psay = JSON.stringify([...PSAYDONE].slice(-50)); }, 5000);
 function ftab(t) { if (!["priv", "ppl", "faq"].includes(t)) t = "ppl";              // 24.11: стены справа нет — её сообщения в ленте слева
   FT = t; ["priv", "wall", "ppl", "faq"].forEach(k => $("#ft-" + k).classList.toggle("sel", k === t));
@@ -1630,7 +1633,8 @@ async function privSay(ownerText, op, fromHub) {
     try { out = JSON.parse(r.text)[0].map(x => x[0]).join("") || text; } catch (e) {}
   }
   const m = { me: true, by: ownerText ? "Админ" : "", p, text, out, t: new Date().toTimeString().slice(0, 5), st: "⏳", id: "s" + Date.now() }; PRIVMSG.push(m); privShowChat();
-  await sayQ(p, m.id, out); admEv((ownerText ? "🔒 Админ написал в приват: " : "🔒 написала в приват: ") + text); setTimeout(admSend, 1500);
+  await sayQ(p, m.id, out); if (RSAID[m.id]) { m.st = RSAID[m.id] === "ok" ? "✓ ушло" : "⚠ " + RSAID[m.id]; privShowChat(); }   // 06.12: было всегда «⚠ не ответила» через 8 с, хотя ушло
+  admEv((ownerText ? "🔒 Админ написал в приват: " : "🔒 написала в приват: ") + text); setTimeout(admSend, 1500);
   setTimeout(() => { if (m.st === "⏳") { m.st = "⚠ страница сайта не ответила — напиши там"; privShowChat(); } }, 8000);
 }
 // ── оплатили по меню: карточка + сигнал, пока она не нажмёт «Сделала»
@@ -1679,7 +1683,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 219;
+const PANEL_V = 220;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
