@@ -145,7 +145,7 @@ const MENU = {"I want you baby":"скажи «I want you too, baby» и пошл
  "Playing with clitoris":"поиграй с клитором","Change my outfit":"смени наряд","Domi in the ass":"Domi к попке","Sex machine control":"дай ему управление секс-машиной",
  "Riding a small dildo":"поскачи на маленьком дилдо","Fuck myself with big dildo":"большой дилдо","ATM":"ATM — только в привате","Give flowers":"он подарил цветы 🌹 — мило поблагодари",
  "Have a glass of wine":"выпей бокал вина за него 🍷",
- "hi baby":"скажи ему «hi baby» 😘","ahegao":"сделай ахегао","if you like me":"он говорит, что ты нравишься — мило поблагодари","oil on the ass":"масло на попку","blowjob":"минет (игрушкой)","completely naked":"разденься полностью","Put on stockings":"надень / сними чулки","Show boobs":"покажи грудь","View your cam":"он хочет, чтобы ты посмотрела его камеру","Put on heels":"надень туфли","turn on the machine":"включи машинку (до 30 сек)","Lush CONTROL":"дай ему управление Lush","sex machine control":"дай ему управление секс-машиной","fuck yourself big dildo":"большой дилдо","Fuck yourself":"большой дилдо","drink a glass":"выпей бокал вина за него 🍷","give me flowers":"он подарил цветы 🌹","give me a day off":"он оплатил тебе выходной завтра 💝","Exclusive no spy private":"эксклюзивный приват","Sex machine":"дай ему управление секс-машиной","секс-машина 1 мин":"машинка включится сама на 1 мин"};
+ "hi baby":"скажи ему «hi baby» 😘","ahegao":"сделай ахегао","if you like me":"он говорит, что ты нравишься — мило поблагодари","oil on the ass":"масло на попку","blowjob":"минет (игрушкой)","completely naked":"разденься полностью","Put on stockings":"надень / сними чулки","Show boobs":"покажи грудь","View your cam":"он хочет, чтобы ты посмотрела его камеру","Put on heels":"надень туфли","turn on the machine":"включи машинку (до 30 сек)","Lush CONTROL":"дай ему управление Lush","sex machine control":"дай ему управление секс-машиной","fuck yourself big dildo":"большой дилдо","Fuck yourself":"большой дилдо","drink a glass":"выпей бокал вина за него 🍷","give me flowers":"он подарил цветы 🌹","give me a day off":"он оплатил тебе выходной завтра 💝","Exclusive no spy private":"эксклюзивный приват","Sex machine":"дай ему управление секс-машиной","секс-машина 1 мин":"секс-машина 1 мин"};
 let TIPMENU = (() => { try { return JSON.parse(localStorage.tipmenu || "{}"); } catch (e) { return {}; } })();   // 23.11: цены её меню с хаба → «за что заплатил»
 const norm = s => (s || "").replace(/[^\w ]/g, "").trim().toLowerCase();
 function act(w) { w = norm(w); for (const k in MENU) if (w && w.startsWith(norm(k))) return MENU[k]; return ""; }
@@ -1203,7 +1203,7 @@ async function lfMirror(b) {                       // 04.12 владелец: к
   finally { b.textContent = o; b.disabled = false; } }
 // лента уведомлений (как у владельца в консоли): свежие сверху, новые мигают + короткий звук
 const TIPW = { offlineTip: "чаевые вне эфира", videoUnlock: "купил видео", photoUnlock: "купил фото", privateTip: "чаевые в привате", private: "приват", spy: "подглядывал в привате", groupShow: "групповое шоу", ticketShow: "билет на шоу", subscription: "подписка", fanClub: "фан-клуб", tip: "" };
-function tipWhat(w) { w = (w || "").trim().replace(/^к его словам в эфире:\s*«([\s\S]*?)»?$/, "💬 $1"); if (/^💬\s*(notice:|(подписаться\s*)?(подарил|tipped|sent)\s+\d+|ты подписан)/i.test(w)) w = ""; if (!w) return ""; if (w.includes("👉")) return w; if (w in TIPW) return TIPW[w] || ""; if (/^(🔒|👀)/u.test(w)) return w; const a = act(w); return a ? w + " → " + a : w; }
+function tipWhat(w) { w = (w || "").trim().replace(/^к его словам в эфире:\s*«([\s\S]*?)»?$/, "💬 $1"); if (/^💬\s*(notice:|(подписаться\s*)?(подарил|tipped|sent)\s+\d+|ты подписан)/i.test(w)) w = ""; if (!w) return ""; if (w.includes("👉")) return w; if (w in TIPW) return TIPW[w] || ""; if (/^(🔒|👀)/u.test(w) || /·\s*\d+\s*мин$|^(подглядыван|запись|приват|эксклюзив|групп)/iu.test(w)) return w; const a = act(w); return a ? w + " → " + a : w; }
 let UNANS = {};   // 05.12 владелец: красный кружок — сколько чатов без ответа на площадке
 let FEEDSEEN = null, LASTFEED = [], LOCALTIPS = [], FEEDTYPED = 0;
 document.addEventListener("input", e => { if (e.target && e.target.closest && e.target.closest("#feed")) FEEDTYPED = Date.now(); }, true);
@@ -1698,7 +1698,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 227;
+const PANEL_V = 228;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
