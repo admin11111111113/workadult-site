@@ -16,6 +16,9 @@ async (a) => {
   // 06.12: Стрипчат в привате — общего чата нет, есть только поле привата «Приватное сообщение…» (ChatInput__private) — пишем туда
   if (!el && P === "sc") el = [...document.querySelectorAll(".model-chat-input textarea")].find(e => e.getClientRects().length && !e.disabled && !e.readOnly && /private/i.test(e.closest(".model-chat-input").className) && /приват|private/i.test(ph(e)));
   if (!el) return { ok: false, err: "не нашла поле чата на странице" };
+  // 06.12 владелец «приват начался, а цены не улетели»: на Чатуре текст попал в поле «Правила чата» и бот нажал «Обновить настройки» —
+  // правила комнаты сохранились нашим текстом. Поле внутри формы настроек/профиля — никогда не трогаем.
+  { const fm = el.closest("form"); if (fm && [...fm.querySelectorAll("button,input[type=submit]")].some(b => /настройк|settings|update|сохран|save/i.test((b.innerText || b.value || "")))) return { ok: false, err: "поле чата не найдено (нашлось поле настроек — не трогаю)" }; }
   el.focus();
   if (el.isContentEditable) { document.execCommand("selectAll", false); document.execCommand("insertText", false, text); }
   else { const set = Object.getOwnPropertyDescriptor(el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype, "value").set;
@@ -27,6 +30,9 @@ async (a) => {
   if (btn) btn.click();
   else for (const t of ["keydown", "keypress", "keyup"]) el.dispatchEvent(new KeyboardEvent(t, { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true }));
   await new Promise(r => setTimeout(r, 700));
-  const left = el.isContentEditable ? el.innerText.trim() : el.value.trim();
+  // 06.12 22:3x ремонтник: ManyVids очищает поле позже 0,7 с — текст в чате ушёл, а мы писали «не ушёл». Ждём очистки до ~3,5 с
+  const lf = () => (el.isContentEditable ? el.innerText : el.value).trim();
+  for (let i = 0; i < 14 && lf() && lf() === text.trim(); i++) await new Promise(r => setTimeout(r, 200));
+  const left = lf();
   return left && left === text.trim() ? { ok: false, err: "текст в поле, но не ушёл — нажми Enter на сайте" } : { ok: true };
 }
