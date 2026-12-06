@@ -1000,6 +1000,8 @@ function onExt(m) {
   if (m.type === "pm" && m.text) { PRIVMSG.push({ p: m.p, who: m.who || "", me: !!m.me, text: "✉ " + String(m.text).slice(0, 400), t: new Date().toTimeString().slice(0, 5) }); PRIVMSG.splice(0, PRIVMSG.length - 150);
     if (!m.me) { if (m.p !== PSEL || FT !== "priv") PUNREAD[m.p] = (PUNREAD[m.p] || 0) + 1; ding(); if (!PRIVLIVE[m.p]) admEv("✉ " + (NAME[m.p] || m.p) + " личка " + (m.who || "") + ": " + String(m.text).slice(0, 120)); }
     if (FT === "priv") privShowChat(); }
+  if (m.type === "chat" && m.text) { CHATBUF.push({ p: m.p, who: m.who || "", me: !!m.me, text: String(m.text).slice(0, 400), t: new Date().toTimeString().slice(0, 5), ts: Date.now() }); if (CHATBUF.length > 300) CHATBUF.splice(0, CHATBUF.length - 300); }   // 06.12 владелец «из привата Чатура долго доходят»: буфер её вкладки — при начале привата сразу показываем, не ждём хаб
+  if (m.type === "chat" && m.text && !PRIVLIVE[m.p] && HUBWHO[m.p] && (m.who || "").toLowerCase() === HUBWHO[m.p]) { HUBPV[m.p] = 1; privOn(m.p, true); }   // пишет тот, кто у хаба в привате — значит приват уже идёт
   if (m.type === "chat" && m.text && PRIVLIVE[m.p]) { PRIVMSG.push({ p: m.p, who: m.who || "", me: !!m.me, text: String(m.text).slice(0, 400), t: new Date().toTimeString().slice(0, 5) }); PRIVMSG.splice(0, PRIVMSG.length - 150); if (FT === "priv") privShowChat(); }
   if (m.type === "chat" && m.text) {
     const box = $("#chat-" + m.p) || $("#chat-cb"); box.insertAdjacentHTML("afterbegin", `<div class="chat"><b>${esc(m.who)}</b>: ${esc(m.text)}</div>`);
@@ -1158,6 +1160,10 @@ const PRIVIGN = {};
 function privEnd() { for (const k of Object.keys(PRIVLIVE)) if (PRIVLIVE[k]) { PRIVIGN[k] = 1; privOn(k, false); } admEv("🔓 сама закрыла приват кнопкой"); }   // 24.11 владелец: приват кончился, а панель не закрыла
 function privOn(p, on) {
   if (on && !(LIVE[p] && LIVE[p].on)) on = false;                    // 23.11: не в эфире на этой площадке — привата быть не может
+  if (on && !PRIVLIVE[p]) {                                          // 06.12: приват начался — сразу показать, что он уже написал (из буфера её вкладки), а не ждать круг через хаб
+    const key = m => m.p + "|" + (m.me ? 1 : 0) + "|" + (m.text || "").slice(0, 40), have = new Set(PRIVMSG.map(key)), w = HUBWHO[p] || "";
+    for (const x of CHATBUF) if (x.p === p && Date.now() - x.ts < 180000 && (!w || x.me || (x.who || "").toLowerCase() === w) && !have.has(key(x))) { PRIVMSG.push({ ...x }); have.add(key(x)); }
+  }
   PRIVLIVE[p] = on; if (on && PRIVREQ === p) privHide();            // 25.11: приват начался — окно запроса убираем
   PORDER = PORDER.filter(k => k !== p && PRIVLIVE[k]); if (on) { PORDER.push(p); if (!PSEL || !PRIVLIVE[PSEL]) PSEL = p; } else if (PSEL === p) PSEL = PORDER[0] || "";   // 23.11: два привата сразу — «Приват 1/2»
   const any = Object.keys(PRIVLIVE).filter(k => PRIVLIVE[k]);
@@ -1480,7 +1486,7 @@ async function hmAns(rep) {
   try { await fetch(HUB_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ w: "alicia-panel", msg: { id: m.id, reply } }) }); } catch (e) {}
 }
 // ── вкладки над лентой: все / кто что оплатил / приватный чат
-let FT = "ppl", PRIVMSG = [], PSAYDONE = new Set(JSON.parse(sessionStorage.psay || "[]"));
+let FT = "ppl", PRIVMSG = [], CHATBUF = [], HUBWHO = {}, PSAYDONE = new Set(JSON.parse(sessionStorage.psay || "[]"));
 setInterval(() => { sessionStorage.psay = JSON.stringify([...PSAYDONE].slice(-50)); }, 5000);
 function ftab(t) { if (!["priv", "ppl", "faq"].includes(t)) t = "ppl";              // 24.11: стены справа нет — её сообщения в ленте слева
   FT = t; ["priv", "wall", "ppl", "faq"].forEach(k => $("#ft-" + k).classList.toggle("sel", k === t));
@@ -1670,7 +1676,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 213;
+const PANEL_V = 214;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
@@ -1683,6 +1689,7 @@ const HUBOFF = {};
 function hubPriv(hp, msgs) {
   for (const k in hp) {
     const on = !!(hp[k] && hp[k].on);
+    HUBWHO[k] = on ? String((hp[k] && hp[k].who) || "").toLowerCase() : "";
     if (on && !PRIVLIVE[k] && !PRIVIGN[k]) { HUBPV[k] = 1; privOn(k, true); }
     else if (!on && HUBPV[k] && PRIVLIVE[k]) { delete HUBPV[k]; admEv("🔓 приват " + (PN4[k] || k) + " закрыт по данным хаба"); privOn(k, false); }
     // 26.11 владелец «приват закончился, а в панели висит»: открыла страница сайта, а «кончился» она не прислала — хаб 90 с подряд видит комнату без привата → закрываем
@@ -1851,7 +1858,7 @@ async function dlgBot() {
   $("#dlgst").textContent = j && j.ok ? ((j.ru || j.text) ? "🤖 бот пишет: «" + (j.ru || j.text) + "» — через ~10–30 сек появится тут" : "🤖 бот уже пишет ему — через ~30–60 сек сообщение появится тут") : "⚠ " + ((j && j.err) || "не вышло");
   admEv("🤖 попросила бота написать " + DLG.who); setTimeout(dlgLoad, 10000); setTimeout(dlgLoad, 30000);
 }
-async function hubLoop() { try { await hubSync(); } catch (e) {} setTimeout(hubLoop, TYPES.length ? 4000 : 10000); }   // 25.11: было 2/5 с — лимит Cloudflare; 05.12: ошибка не обрывает цикл
+async function hubLoop() { try { await hubSync(); } catch (e) {} setTimeout(hubLoop, TYPES.length ? 4000 : Object.values(PRIVLIVE).some(Boolean) ? 5000 : 10000); }   // 06.12: в привате связь с хабом чаще   // 25.11: было 2/5 с — лимит Cloudflare; 05.12: ошибка не обрывает цикл
 // 05.12 владелец «сам её панель обновляй, когда надо»: связь с хабом или отчёт молчат 2,5+ мин (сеть была, а панель встала) → панель перезагружается сама.
 // Не во время привата и загрузки кастома; набранный текст — не повод ждать дольше 6 мин.
 window.HUB_OK = window.ADM_OK = Date.now(); let SELFRL = 0;
