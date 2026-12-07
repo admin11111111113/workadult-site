@@ -1142,6 +1142,12 @@ async function rqRun(job, have, rq) {
   return rqPost(rq, v.ok ? { id: job.id, ok: 1, res: v.r } : { id: job.id, ok: 0, err: v.e });
 }
 let RQ_GEN = 0, RQ_BEAT = Date.now();
+/* 07.12 ремонтник (Главный №112 Ж8): «её браузер не ответил (взял задание)» 21:45 и 22:01 — ровно после деплоев v257/v258: панель
+   перезагружалась посреди задания, итог терялся. Теперь перед перезагрузкой (новая версия / команда хаба) новые задания не берём
+   и ждём, пока взятые вернут итог (не дольше 90 с). */
+let RQ_RUN = 0, RQ_TAKING = 0, RQ_DRAIN = 0;
+function rqGo(job, have, rq) { RQ_RUN++; Promise.resolve().then(() => rqRun(job, have, rq)).catch(() => {}).finally(() => { RQ_RUN--; }); }
+async function rqDrain() { RQ_DRAIN = Date.now(); const end = Date.now() + 90000; while ((RQ_RUN || RQ_TAKING) && Date.now() < end) await rqSleep(500); }
 async function rqLoop(gen) {
   /* 05.12 владелец «у неё ничего не спит, а связь теряется»: запрос задания к хабу висел без таймаута (обрыв туннеля/перезапуск хаба) —
      оба цикла застревали навсегда до F5. Теперь: таймаут 35 с на запрос + сторож перезапускает циклы, если они молчат >100 с. */
@@ -1149,18 +1155,20 @@ async function rqLoop(gen) {
     if (gen !== RQ_GEN) return;
     RQ_BEAT = Date.now();
     const rq = RQ_H;
-    if (HV < 2 || !port || !rq) { await rqSleep(3000); continue; }
+    if (HV < 2 || !port || !rq || RQ_DRAIN) { await rqSleep(RQ_DRAIN ? 1000 : 3000); continue; }
     const tabs = await call("api", { fn: "tabs.query", args: [{}] }), have = {};
     if (!Array.isArray(tabs)) { await rqSleep(5000); continue; }
     for (const t of tabs) if (!t.discarded) for (const [p, re] of RQ_RE) if (!have[p] && re.test(t.url || "")) have[p] = t.id;
     for (const t of tabs) if (!t.discarded) for (const [p, re] of SAY_RE) if (re.test(t.url || "")) have[p] = t.id;   // 25.11: страница эфира важнее (общий чат); личке всё равно какая вкладка
     let j; const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 35000);
+    RQ_TAKING++;
     try { j = await (await fetch(rq.url + "/rq/take?k=" + rq.k + "&hv=" + HV + "&tabs=" + Object.keys(have).join(","), { cache: "no-store", signal: ac.signal })).json(); }
-    catch (e) { clearTimeout(tm); await rqSleep(5000); continue; }
+    catch (e) { clearTimeout(tm); RQ_TAKING--; await rqSleep(5000); continue; }
     clearTimeout(tm);
-    if (gen !== RQ_GEN) { for (const job of j.jobs || []) rqRun(job, have, rq); return; }
+    for (const job of j.jobs || []) rqGo(job, have, rq);                 // параллельно, не ждём (и в старом поколении — взятое выполняем)
+    RQ_TAKING--;
+    if (gen !== RQ_GEN) return;
     if (j.err) { await rqSleep(5000); continue; }
-    for (const job of j.jobs || []) rqRun(job, have, rq);                // параллельно, не ждём
   }
 }
 function rqStart() { RQ_GEN++; RQ_BEAT = Date.now(); rqLoop(RQ_GEN); rqLoop(RQ_GEN); }
@@ -1349,7 +1357,7 @@ async function hubSync() {
   RQ_H = alive && h.rq && h.rq.url ? h.rq : null;
   feedShow(alive ? h.feed || [] : null);
   // 05.12 владелец: «сам перезагружай её страницу после изменений» — хаб/админ ставит rl, панель перезагружается (не в привате и не при загрузке кастома)
-  if (alive && h.rl && h.rl > +(localStorage.rlDone || 0) && !Object.values(PRIVLIVE).some(Boolean) && !Object.keys(CUP).length) { localStorage.rlDone = h.rl; admEv("🔄 панель перезагружена по команде"); try { await admSend(); } catch (e) {} location.reload(); return; }
+  if (alive && h.rl && h.rl > +(localStorage.rlDone || 0) && !Object.values(PRIVLIVE).some(Boolean) && !Object.keys(CUP).length) { localStorage.rlDone = h.rl; await rqDrain(); admEv("🔄 панель перезагружена по команде"); try { await admSend(); } catch (e) {} location.reload(); return; }   // 07.12 Ж8: сначала дождаться взятых заданий
   if (alive && h.unans) { UNANS = h.unans; }
   if (alive) { if (h.tipmenu) { TIPMENU = h.tipmenu; try { localStorage.tipmenu = JSON.stringify(TIPMENU); } catch (e) {} } CUSTS = h.customs || []; custRender(); typeShow((h.typing || []).filter(t => !TYPEDONE.has(t.id))); hmShow(h.msgs || []); } else typeShow([]);
   if (alive) faqBadge(h.faq_n || 0, Object.values(h.live_on || {}).some(Boolean));
@@ -1787,12 +1795,12 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 258;
+const PANEL_V = 259;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
     const busy = Object.values(PRIVLIVE).some(Boolean) || TYPES.length || PAIDQ.length || [...document.querySelectorAll("input,textarea")].some(i => i.value && i.type !== "file" && (i === document.activeElement || Date.now() - (window.LASTKEY || 0) < 120000)) || Object.keys(CUP).length;   // 05.12: забытый текст в поле больше не держит обновление навсегда
-    if (v > PANEL_V && !busy) { admEv("🔄 панель обновилась сама до v" + v); await admSend(); location.reload(); } } catch (e) {}
+    if (v > PANEL_V && !busy && !RQ_DRAIN) { await rqDrain(); admEv("🔄 панель обновилась сама до v" + v); await admSend(); location.reload(); } } catch (e) {}
 }, 60000);
 // ── 25.11 владелец «пишет привата нет, а он есть на Чатуре»: её вкладка приват Чатура не ловит — берём то, что видит бот (списания/статус комнаты)
 const HUBPV = {};
