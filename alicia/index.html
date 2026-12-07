@@ -1787,7 +1787,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 254;
+const PANEL_V = 255;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
@@ -1913,6 +1913,11 @@ function audDraw(j) {
           <div style="width:${bk}%;background:#5c5;display:flex;align-items:center;justify-content:center">${bk >= 4 ? bk + "%" : ""}</div>
           <div style="width:${wr}%;background:#e9a23b;display:flex;align-items:center;justify-content:center">${wr >= 6 ? wr + "%" : ""}</div>
           <div style="width:${rest}%;background:#555;color:#ddd;display:flex;align-items:center;justify-content:center">${rest >= 6 ? rest + "%" : ""}</div></div>
+        <div style="font-size:14px;line-height:1.45;margin:4px 0 8px;color:#ddd">${(() => { const rest = w.gone - w.wrote, hs2 = Object.entries(w.hist || {}), y = hs2.length > 1 ? hs2[hs2.length - 2][1] : null;
+          return `Ушли ${w.gone} платящих (давали от 100 tk и молчат больше месяца). Бот уже написал ${w.wrote} из них, вернулись и снова платят — ${w.back}.` +
+            (y ? ` За сутки: написал ещё ${Math.max(0, w.wrote - y.wrote)}, вернулось ${Math.max(0, w.back - y.back)}.` : "") +
+            (rest > 0 ? ` Осталось написать ${rest} — бот пишет до 40 в день, это примерно ${Math.ceil(rest / 40)} дн.` : " Написал всем.") +
+            ` Чаще всего возвращаются те, кто ушёл недавно.`; })()}</div>
         <div style="font-size:13px;display:flex;gap:14px;flex-wrap:wrap"><span><b style="color:#5c5">■</b> вернули ${bk}% (${w.back})</span><span><b style="color:#e9a23b">■</b> написали, ждём ${wr}% (${w.wrote - w.back})</span><span><b style="color:#888">■</b> ещё не писали ${rest}% (${w.gone - w.wrote})</span></div>
         ${hs.length > 1 ? `<div style="display:flex;align-items:flex-end;gap:3px;height:46px;margin-top:10px">${hs.map(([d, v]) => `<div title="${d}: вернули ${v.back}, написали ${v.wrote}" style="flex:1;background:#5c5;min-height:2px;height:${Math.round(v.back / mx * 100)}%;border-radius:2px 2px 0 0"></div>`).join("")}</div><div style="font-size:11px;color:#9aa">вернули по дням (обновляется каждый день)</div>` : `<div style="font-size:11px;color:#9aa;margin-top:6px">график по дням появится с завтрашнего дня</div>`}</div>`; }
     h += sec("💬 Как ты общаешься (бот это перенял)", r.voice) + sec("💰 Твой прайс", r.menu) + lst("✅ Что делаешь", r.agrees) + lst("⛔ Чего не делаешь", r.no);
