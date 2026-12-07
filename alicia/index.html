@@ -119,7 +119,7 @@ input{font:inherit;padding:8px;border-radius:8px;border:1px solid #444;backgroun
    <input id="toadmt" placeholder="написать админу…" maxlength="1000" onkeydown="if(event.key==='Enter')toAdm()" style="flex:1;min-width:0;padding:8px 10px;border-radius:9px;border:0;background:#2b2b2b;color:#fff;font-size:15px">
    <button onclick="toAdm()" style="background:#4a6fb3;color:#fff">Отправить</button></div>
 </div>
- <div class="col"><b>💬 Подсказки</b><div id="paidq"></div><div id="typing"></div><div id="hint" style="display:none"></div>
+ <div class="col"><b>💬 Подсказки</b><div id="vipq"></div><div id="paidq"></div><div id="typing"></div><div id="hint" style="display:none"></div>
   <b>💰 Донаты и сообщения <small style="color:#889;font-weight:400">— кто сколько дал, кто что хочет, что пишут в чатах, что бот кому написал, сообщения админа · свежее сверху</small></b>
   <div class="box" id="feed" style="flex:1;min-height:0"></div>
   <div id="dlgw" style="flex:1;min-height:0;display:none;flex-direction:column;gap:6px"><div style="display:flex;gap:8px;align-items:center"><button onclick="dlgClose()">← Назад</button><b id="dlgh" style="font-size:18px"></b></div>
@@ -1380,6 +1380,7 @@ async function hubSync() {
     window.TKPV = { ...(pv || {}), ...cur }; }   // пропавший на миг ключ помним прежним; новый эфир/день — счёт с нуля
   if (alive) for (const c of h.rchat || []) if (!RCHSEEN.has(c.id)) { RCHSEEN.add(c.id);    // чат её комнат, который хаб видит сам (как зритель)
     if (!/^_?(skitlstrynka|bad_secret|analqueenka)_?$/i.test(String(c.who || "").trim()) && !WALLMSG.some(x => !x.me && x.p === c.p && x.who === c.who && x.text === c.text)) wallAdd({ ...c, fromHub: 1 }); }
+  if (alive) vipIn(h.vipin);
   if (alive) { HUBPPL = h.ppl || []; GWH = {}; for (const r of HUBPPL) if (r.wh && r.wh.k === "кит") GWH[r.p] = 1; glow(); MHBM = h.mhb || {}; MVV = h.mvv || {}; pplShow(); for (const x of h.rsay || []) if (!RSAYDONE.has(x.id)) { RSAYDONE.add(x.id); /* хаб сам кладёт текст на сервер (/say), страница эфира забирает */
       // 24.11: что бот (или админ) написал в общий чат — тоже в ленту
       const d = x.at ? new Date(x.at * 1000) : new Date();
@@ -1759,6 +1760,17 @@ async function c2cGo(i) {
   call("openTab", { url: "https://rf.bongamodels.com/", prefix: "https://rf.bongamodels.com/", focus: true });
   admEv("📷 C2C: подключилась к камере " + x.who); paidOk(i);
 }
+// 08.12 владелец: зашёл тот, кто платил ей очень много → карточка, пищит, пока не нажмёт «Прочитала»; потом остаётся строкой в ленте
+let VIPQ = [], VIPBEEP = 0; const VIPSEEN = new Set(JSON.parse(localStorage.getItem("vipseen") || "[]"));
+function vipShow() {
+  $("#vipq").innerHTML = VIPQ.map((x, i) => `<div class="pq" style="border-color:#4fc3f7"><span class="tk">🐳</span><div class="tx"><b>${esc(x.who)}</b> (${esc(PN4[x.p] || x.p)})<div class="do">${esc(x.text)}</div></div><button onclick="vipOk(${i})">👀 Прочитала</button></div>`).join("");
+}
+function vipOk(i) { const x = VIPQ.splice(i, 1)[0]; if (x) admEv("👀 прочитала: зашёл " + x.who); vipShow(); }
+function vipIn(list) {
+  for (const x of list || []) if (x && x.id && !VIPSEEN.has(x.id)) { VIPSEEN.add(x.id); VIPQ.push(x); ding(); VIPBEEP = Date.now(); }
+  localStorage.setItem("vipseen", JSON.stringify([...VIPSEEN].slice(-100))); vipShow();
+}
+setInterval(() => { if (VIPQ.length && Date.now() - VIPBEEP > 12000) { ding(); VIPBEEP = Date.now(); } }, 3000);   // пищит, пока не нажмёт «Прочитала»
 function paidOk(i) { const x = PAIDQ.splice(i, 1)[0]; if (x) admEv("✅ нажала OK: " + x.who + " — " + x.what); paidShow(); }
 setInterval(() => { if (PAIDQ.length && Date.now() - PAIDBEEP > 12000) { ding(); PAIDBEEP = Date.now(); } }, 3000);   // пищит, пока не нажмёт OK
 // ── «В комнате — с токенами»: кто писал в чате эфира (её страницы) + что знает бот (траты, писал ли он уже) — с кнопкой «написать»
@@ -1795,7 +1807,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 261;
+const PANEL_V = 262;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
