@@ -219,7 +219,7 @@ async function srvSave() {
 let HUBURL = "";
 // 25.11 владелец: вторая модель — выбор модели; у каждой свой хаб (свой адрес в alicia-link /url?m=)
 // 25.11 владелец: у каждой модели своя ссылка — workadult.pro/alicia/admin/ и workadult.pro/kate/admin/ (один и тот же файл, модель — по адресу)
-const MODELS = [{"k": "alicia", "site": "alicia", "ru": "Алисии", "name": "Алисия", "hub": "https://alicia-hub.workadult.pro"}, {"k": "cherry", "site": "kate", "ru": "Кейт", "name": "Кейт", "hub": "https://kate-hub.workadult.pro"}, {"k": "test", "site": "test", "ru": "Теста", "name": "Теста", "hub": "https://test-hub.workadult.pro"}];   // ➕ Новая модель: список пишет D:\alicia_hub\tools\mk_model.py
+const MODELS = [{"k": "alicia", "site": "alicia", "ru": "Алисии", "name": "Алисия", "hub": "https://alicia-hub.workadult.pro"}, {"k": "cherry", "site": "kate", "ru": "Кейт", "name": "Кейт", "hub": "https://kate-hub.workadult.pro"}];   // ➕ Новая модель: список пишет D:\alicia_hub\tools\mk_model.py
 const MPATH = Object.fromEntries(MODELS.map(m => [m.k, "/" + m.site + "/admin/"]));
 const MDL = () => (MODELS.find(m => location.pathname.startsWith("/" + m.site + "/")) || MODELS[0]).k;
 const HUBH = () => (MODELS.find(m => m.k === MDL()) || MODELS[0]).hub;   // 07.12: прямой адрес хаба модели (туннель kate-pc)
