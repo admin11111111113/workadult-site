@@ -1795,7 +1795,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 259;
+const PANEL_V = 260;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
@@ -2022,6 +2022,63 @@ async function pfSave() {
   const j = await audPost({ op: "prof_save", answers }); if (!j || !j.ok) { $("#pfm").textContent = "⚠️ не сохранилось — попробуй ещё раз"; return; }
   PFD = j.prof; pfDraw(); $("#pfm").textContent = "✅ сохранено"; admEv("👤 поменяла профиль");
   clearInterval(PFT); let n = 0; PFT = setInterval(async () => { const k = await audPost({ op: "prof_get" }); if (k && k.prof) { PFD.plats = k.prof.plats; const s = $("#pfst"); if (s) s.innerHTML = pfStat(); } if (++n > 30) clearInterval(PFT); }, 10000); }
+// 07.12 владелец: мастер «🚀 Начало» — первый вход новой модели. Шаги с галочками, которые зеленеют сами. У Алисии и Кейт не показывается (model.json onboarded).
+let ONB = null, ONBT = 0;
+const ONB_LOGIN_RE = /login|signin|sign-in|auth|register|signup|join/i;
+const ONB_PN = { cb: "Чатур", sc: "Стрип", bc: "Бонга", mv: "ManyVids", c4: "Cam4", lf: "LoyalFans" };
+async function onbInit() { const j = await audPost({ op: "onb_get" }); if (!j || !j.ok) return setTimeout(onbInit, 30000); ONB = j;
+  if (!j.onboarded) { if (!$("#onbpl")) $("#topr").insertAdjacentHTML("afterbegin", `<div class="pl mini" id="onbpl" style="cursor:pointer;background:#2e9e4f" onclick="onbOpen()">🚀 Начало</div>`);
+    if (!sessionStorage.onbShown) { sessionStorage.onbShown = 1; onbOpen(); } } }
+async function onbTabs() {
+  const out = {}; if (HV < 2 || !port) return out;
+  let tabs = []; try { tabs = await call("api", { fn: "tabs.query", args: [{}] }); } catch (e) {}
+  for (const t of Array.isArray(tabs) ? tabs : []) for (const [p, re] of RQ_RE) if (re.test(t.url || "")) { const login = ONB_LOGIN_RE.test((t.url || "").replace(/^https:\/\/[^/]+/, "")); if (!out[p] || !login) out[p] = login ? "login" : "ok"; }
+  return out;
+}
+async function onbDraw() {
+  const b = $("#onbb"); if (!b || !ONB) return;
+  const o = ONB.onb || {}, tk = o.ticks || {}, plats = (ONB.plats || ["cb", "sc", "bc"]).filter(p => ONB_PN[p]);
+  const ext = /\bok\b/.test($("#d-ext").className), obs = /\bok\b/.test($("#d-obs").className), lov = $("#d-lov") && /\bok\b/.test($("#d-lov").className);
+  const tabs = await onbTabs(), pin = plats.every(p => tabs[p] === "ok");
+  const rd = (UPDS || []).find(u => /RustDesk/i.test(u.name || "")) || {};
+  const st = (ok, t, body) => `<div style="background:${ok ? "#173d22" : "#262626"};border:2px solid ${ok ? "#2e9e4f" : "#3a3a3a"};border-radius:12px;padding:10px 12px;margin:8px 0">
+    <div style="font-weight:800;font-size:16px">${ok ? "✅" : "⬜"} ${t}</div><div style="font-size:14px;color:#ccc;margin-top:4px">${body}</div></div>`;
+  const rad = (v, t) => `<label style="display:block;margin:4px 0;cursor:pointer"><input type="radio" name="onbst" value="${v}" ${o.stream === v ? "checked" : ""} onchange="onbSet({stream:'${v}'})"> ${t}</label>`;
+  let h = `<div style="color:#bbb;font-size:14px;margin-bottom:4px">Пройди по шагам — галочки зеленеют сами. Застряла — жми «🛠 Помощь», напиши, что не получается (можно скрин).</div>`;
+  h += st(!!o.consent_at, "Согласие", o.consent_at ? "Спасибо, согласие записано " + esc(o.consent_at) + "." :
+    `<label style="cursor:pointer"><input type="checkbox" id="onbcons"> Мне есть 18 лет. Я согласна, что мои эфиры, фото и видео показываются и продаются на подключённых площадках, а бот общается с фанами от моего имени.</label>
+     <div><button style="margin-top:6px;background:#2e9e4f;color:#fff" onclick="if($('#onbcons').checked)onbSet({consent:true});else alert('Поставь галочку, если согласна')">Согласна</button></div>`);
+  h += st(!!o.stream, "Как ты будешь стримить?", rad("pc", "💻 Компьютер + вебкамера") + rad("pcphone", "💻 Компьютер + телефон как камера") + rad("phone", "📱 Только телефон") +
+    (o.stream === "pcphone" ? `<div style="margin-top:6px">Ставь телефон задней камерой к себе (она лучше). На телефон и компьютер поставь приложение-вебкамеру (например, Iriun Webcam или DroidCam) — в OBS телефон появится как обычная камера.</div>` : "") +
+    (o.stream === "phone" ? `<div style="margin-top:6px;color:#ffb36b">Честно: без компьютера бот на сайтах не работает (ему нужен Chrome с «Помощником»). Можно стримить с телефона на наш сервер, а «компьютер» тебе сделаем в облаке — нажми «🛠 Помощь» и напиши «скажи админу: только телефон».</div>` : ""));
+  h += st(ext, "Chrome и «Помощник»", ext ? "Помощник на связи." : `Поставь «Помощник» по инструкции: <a href="helper.html" target="_blank" style="color:#6cf">как поставить</a>. Когда он заработает, вверху у «Помощник» станет зелёная точка.`);
+  h += st(obs, "OBS (программа для эфира)", obs ? "OBS подключён к панели." : `Скачай OBS в «⬇️ Обновления», открой. В OBS: Сервис → Настройки сервера WebSocket → включить сервер → «Показать данные подключения» → скопируй пароль в окошко «Подключение OBS» здесь в панели.`);
+  h += st(lov || tk.nolov, "Игрушка Lovense", lov ? "Игрушка на связи." : (tk.nolov ? "Без игрушки — ок, можно подключить потом." :
+    `Поставь «Lovense Connect» и «Lovense Cam Extension» из «⬇️ Обновления», включи игрушку. <button style="margin-left:6px;background:#333" onclick="onbSet({tick:'nolov'})">У меня нет игрушки</button>`));
+  h += st(!!tk.rustdesk, "RustDesk — чтобы админ мог помочь с твоего компьютера", tk.rustdesk ? "Готово." :
+    `${esc(rd.note || "Скачай RustDesk в «⬇️ Обновления» и установи.")} ${rd.url ? `<a href="${esc(rd.url)}" target="_blank" style="color:#6cf">скачать</a>` : ""}<div><button style="margin-top:6px;background:#2e9e4f;color:#fff" onclick="onbSet({tick:'rustdesk'})">Поставила</button></div>`);
+  h += st(pin, "Вход на площадки", plats.map(p => `${tabs[p] === "ok" ? "🟢" : (tabs[p] === "login" ? "🟡 открыта, но не вошла —" : "⚪ открой и войди —")} ${ONB_PN[p]}`).join("<br>") +
+    (pin ? "" : `<div style="margin-top:4px">Открой в этом же Chrome вкладки площадок и войди под своим логином. Вкладки не закрывай — бот работает через них.</div>`));
+  const ready = !!o.consent_at && !!o.stream && ext && pin;
+  h += `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button style="background:#5a3d8a;color:#fff" onclick="audOpen()">📊 Оценка профиля (о себе, прайс, профиль)</button>
+    <button style="background:#333" onclick="techOpen()">🛠 Помощь</button>
+    <button ${ready ? "" : "disabled"} style="background:#2e9e4f;color:#fff;font-weight:700" onclick="onbSet({finish:true})" title="${ready ? "" : "сначала согласие, как стримишь, Помощник и входы на площадки"}">✅ Всё готово</button></div>`;
+  b.innerHTML = h;
+}
+async function onbSet(x) { const j = await audPost({ op: "onb_set", ...x }); if (j && j.ok) ONB = j;
+  if (x.finish && j && j.onboarded) { $("#onbbox").style.display = "none"; clearInterval(ONBT); const p = $("#onbpl"); if (p) p.remove(); admEv("🚀 прошла «Начало»"); return; }
+  onbDraw(); }
+function onbOpen() {
+  let o = $("#onbbox");
+  if (!o) { o = document.createElement("div"); o.id = "onbbox"; o.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9998;display:flex;align-items:center;justify-content:center";
+    o.onclick = e => { if (e.target === o) { o.style.display = "none"; clearInterval(ONBT); } };
+    o.innerHTML = `<div style="background:#1b1b1b;color:#fff;border-radius:14px;padding:16px;width:min(680px,95vw);max-height:90vh;display:flex;flex-direction:column">
+      <div style="display:flex;align-items:center"><b style="font-size:19px;flex:1">🚀 Начало</b><button onclick="$('#onbbox').style.display='none';clearInterval(ONBT)">✕</button></div>
+      <div id="onbb" style="overflow:auto;flex:1;font-size:15px;line-height:1.4">⏳…</div></div>`;
+    document.body.appendChild(o); }
+  o.style.display = "flex"; onbDraw(); clearInterval(ONBT); ONBT = setInterval(() => { if (!(document.activeElement && document.activeElement.closest && document.activeElement.closest("#onbb"))) onbDraw(); }, 5000);
+}
+setTimeout(onbInit, 6000);
 // 07.12 владелец: поломку техник чинит сразу — когда починил, ответ приходит сюда в «Помощь» (+ всплывашка)
 async function techDonePoll() {
   try { const first = !localStorage.techda;
