@@ -1779,7 +1779,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 248;
+const PANEL_V = 249;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
@@ -1887,24 +1887,26 @@ function audLi(a) { return (a || []).map(x => `<li style="margin:3px 0">${esc(St
 function audDraw(j) {
   const b = $("#audb"); if (!b) return;
   if (!j) { b.innerHTML = `<div style="color:#f99">Нет связи с ботом — попробуй через минуту.</div>`; return; }
-  const r = j.rep, f = (r && r.facts) || {};
+  if (document.activeElement && document.activeElement.closest && document.activeElement.closest("#audab")) return;   // она пишет анкету — не перерисовываем
+  const r = j.rep, f = (r && r.facts) || {}, ab = j.about || {};
   let h = `<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><button onclick="audStart()" ${j.run ? "disabled" : ""} style="background:#5a3d8a;color:#fff;font-weight:700;padding:10px 16px">${j.run ? "⏳ проверяю…" : (r ? "🔄 Проверить заново" : "🔍 Проверить мой профиль")}</button>
-    <span style="color:#9aa;font-size:13px">${j.run ? esc(j.step || "") : (r ? "отчёт от " + esc(r.at || "") : "бот изучит твою манеру общения, прайс, платящих и заработок — займёт 5–15 минут")}</span></div>`;
-  if (j.run || (!r && (j.steps || []).length)) h += `<div style="background:#111;border-radius:10px;padding:8px;font-size:14px;margin-bottom:10px">${(j.steps || []).map(x => `<div>${esc(x)}</div>`).join("")}${j.run ? `<div style="color:#9aa">⏳ ${esc(j.step || "")}</div>` : ""}</div>`;
+    <span style="color:#9aa;font-size:13px">${j.run ? esc(j.step || "") : (r ? "от " + esc(r.at || "") : "бот изучит твою манеру, меню и платящих — 5–15 минут")}</span></div>`;
+  if (j.run) h += `<div style="background:#111;border-radius:10px;padding:8px;font-size:14px;margin-bottom:10px">${(j.steps || []).map(x => `<div>${esc(x)}</div>`).join("")}<div style="color:#9aa">⏳ ${esc(j.step || "")}</div></div>`;
   if (r) {
+    const tile = (v, t, c) => `<div style="background:#2b2b2b;border-radius:10px;padding:8px 12px"><div style="font-size:22px;font-weight:800;${c ? "color:" + c : ""}">${v ?? "?"}</div><div style="font-size:12px;color:#9aa">${t}</div></div>`;
     const sec = (t, x) => x ? `<div style="margin:10px 0"><b>${t}</b><div style="margin-top:4px;white-space:pre-wrap">${esc(String(x))}</div></div>` : "";
     const lst = (t, a) => (a && a.length) ? `<div style="margin:10px 0"><b>${t}</b><ul style="margin:4px 0 0 18px;padding:0">${audLi(a)}</ul></div>` : "";
-    h += `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
-      <div style="background:#2b2b2b;border-radius:10px;padding:8px 12px"><div style="font-size:26px;font-weight:800">${esc(String(r.score ?? "?"))}/10</div><div style="font-size:12px;color:#9aa">оценка</div></div>
-      <div style="background:#2b2b2b;border-radius:10px;padding:8px 12px"><div style="font-size:22px;font-weight:800">${f.payers ?? "?"}</div><div style="font-size:12px;color:#9aa">платили всего</div></div>
-      <div style="background:#2b2b2b;border-radius:10px;padding:8px 12px"><div style="font-size:22px;font-weight:800;color:#5c5">${f.active30 ?? "?"}</div><div style="font-size:12px;color:#9aa">платили за месяц</div></div>
-      <div style="background:#2b2b2b;border-radius:10px;padding:8px 12px"><div style="font-size:22px;font-weight:800;color:#e77">${f.gone ?? "?"}</div><div style="font-size:12px;color:#9aa">ушли</div></div></div>
-      <div style="color:#bbb;font-size:14px">${esc(r.score_why || "")}</div>`;
-    h += sec("💬 Как ты общаешься (бот это перенял)", r.voice) + sec("💰 Твой прайс", r.menu) + lst("✅ На что согласна", r.agrees) + lst("⛔ Чего не делаешь", r.no) +
-      sec("👥 Твои платящие", r.payers) + sec("⏱ Эфир", r.earn) + lst("💵 План: как заработать больше", r.plan_earn) + lst("🚀 План продвижения", r.plan_promo);
+    h += `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">${tile(f.back, "вернули мемберов", "#5c5")}${tile(f.vids, "продано видео")}${tile(f.payers, "платили тебе всего")}${tile(f.live30 != null ? Math.round(f.live30 / 60) + " ч" : "?", "в эфире за 30 дней")}</div>`;
+    h += sec("💬 Как ты общаешься (бот это перенял)", r.voice) + sec("💰 Твой прайс", r.menu) + lst("✅ Что делаешь", r.agrees) + lst("⛔ Чего не делаешь", r.no);
   }
+  h += `<div id="audab" style="margin-top:14px;background:#222;border-radius:10px;padding:10px"><b>📝 О себе</b> <span style="color:#9aa;font-size:13px">— это бот будет знать и рассказывать фанам</span>` +
+    (j.about_q || []).map(([k, t]) => `<div style="margin-top:8px"><div style="font-size:13px;color:#bbb">${esc(t)}</div><textarea data-k="${k}" style="width:100%;box-sizing:border-box;min-height:38px;padding:6px 8px;border-radius:8px;border:0;background:#2b2b2b;color:#fff;font-size:14px">${esc(ab[k] || "")}</textarea></div>`).join("") +
+    `<div style="margin-top:8px;display:flex;gap:8px;align-items:center"><button onclick="audAbout()" style="background:#2e9e4f;color:#fff;font-weight:700">💾 Сохранить</button><span id="audabm" style="color:#9aa;font-size:13px">${ab.at ? "сохранено " + esc(ab.at) : ""}</span></div></div>`;
   b.innerHTML = h;
 }
+async function audAbout() { const about = {}; document.querySelectorAll("#audab textarea[data-k]").forEach(t => about[t.dataset.k] = t.value);
+  const j = await (async () => { try { return await (await fetch(AUD_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ w: "alicia-panel", op: "about_save", about }) })).json(); } catch (e) { return null; } })();
+  $("#audabm").textContent = j && j.ok ? "✅ сохранено — бот уже знает" : "⚠️ не сохранилось, попробуй ещё раз"; }
 async function audOpen() {
   let o = $("#audbox");
   if (!o) { o = document.createElement("div"); o.id = "audbox"; o.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center";
