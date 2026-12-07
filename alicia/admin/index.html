@@ -30,6 +30,20 @@ html.light{background:#fff}html.light body{background:#ecedf3}html.light body>*:
  <table style="border-collapse:collapse;width:100%;max-width:1100px"><thead><tr style="color:#99a;text-align:left"><th style="padding:4px">Вкл</th><th style="padding:4px">Площадка</th><th style="padding:4px">Адрес сервера (rtmp:// или rtmps://)</th><th style="padding:4px">Ключ потока</th><th></th></tr></thead><tbody id="srvt"></tbody></table>
  <div style="margin-top:10px;display:flex;gap:8px;align-items:center"><button onclick="srvAdd()" style="background:#3d3d3d;color:#fff;border:0;border-radius:8px;padding:7px 14px">＋ площадка</button><button onclick="srvSave()" style="background:#1f9d55;color:#fff;border:0;border-radius:8px;padding:7px 18px;font-weight:600">💾 Сохранить и отправить на сервер</button><span id="srvmsg" style="color:#aab"></span></div>
  <div style="color:#889;font-size:12px;margin-top:10px;max-width:1100px">Ключ показывается скрытым. Чтобы поменять — сотри и вставь новый целиком; если поле не трогать, останется старый. Новые настройки применяются со следующего запуска эфира в OBS. Сервер считает трафик (вход+выход), лимит 3000 ГБ в месяц — при 100% хостер выключает сервер до 1-го числа.</div>
+ <!-- 07.12 владелец: ссылка на скачивание RustDesk и как настроить — тут же, у сервера -->
+ <h3 style="margin:22px 0 6px">🖥 Удалённый доступ к ПК модели (RustDesk)</h3>
+ <div style="background:#1d1d1d;border-radius:10px;padding:10px 12px;max-width:1100px;line-height:1.7">
+  <b>1. Скачать</b> (Windows): <a href="https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-x86_64.exe" target="_blank" style="color:#9fbaff">RustDesk 1.5.4 — установщик .exe</a>
+  · новые версии: <a href="https://github.com/rustdesk/rustdesk/releases/latest" target="_blank" style="color:#9fbaff">страница загрузок</a> (файл <i>rustdesk-…-x86_64.exe</i>). Ставить на оба ПК — твой и модели.<br>
+  <b>2. Настроить</b> (на обоих ПК одинаково): ⋮ рядом с ID → <b>Сеть</b> → <b>ID/Relay сервер</b> → разблокировать → вписать:<br>
+  &nbsp;&nbsp;ID-сервер: <code style="user-select:all;background:#000;padding:2px 6px;border-radius:5px">104.168.226.125</code>
+  &nbsp; Relay-сервер: <code style="user-select:all;background:#000;padding:2px 6px;border-radius:5px">104.168.226.125</code>
+  &nbsp; API-сервер: <i>пусто</i><br>
+  &nbsp;&nbsp;Key: <code style="user-select:all;background:#000;padding:2px 6px;border-radius:5px">4UVbjqnuUMfb8CmWXwmL19AjR59mmofJT4HGWozxEVY=</code> → OK. Внизу окна должно стать «Готово» (зелёная точка).<br>
+  <b>3. На ПК модели</b>: Безопасность → <b>Постоянный пароль</b> — задать (чтобы ей не нажимать «принять» каждый раз); ID и пароль записать себе.<br>
+  <b>4. Подключиться</b>: на своём ПК вписать её ID → «Подключиться» → её пароль.<br>
+  <span style="color:#889;font-size:12px">Связь идёт через наш сервер в Лос-Анджелесе: задержка ~0.4 с — это расстояние, не поломка. Если «ошибка подключения» — проверь, что у обоих стоит Key выше и у неё ПК не уснул / есть интернет.</span>
+ </div>
 </div>
 <div id="herv">
 <div id="top">
