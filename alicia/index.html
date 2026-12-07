@@ -1254,8 +1254,12 @@ function feedShow(l, force) {
     const paidAct = x.kind === "tip" && +x.tk >= 10 && !/^I want you/i.test(x.text || "") && tw && /→|👉|^🎯/.test(tw) && (/^🎯/.test(tw) || !NOACT.test(tw + " " + (x.text || "")));   // 05.12 владелец: простые чаевые/вибрация/подписка — делать нечего, не выделять
     const cls = /^(🤖|📨|✍️|✉️)/.test(x.text) ? "bot" : game && (x.kind === "tip" || x.kind === "pay") ? "game" : paidAct ? "paidact" : x.kind === "pay" || x.kind === "whale" ? "pay" : x.kind === "tip" ? "tipx" : x.kind === "ask" ? "ask" : "";
     const lab = cls === "game" ? `<span class="badge bg-game">🎰 ВЫИГРАЛ — СДЕЛАЙ</span>` : cls === "paidact" ? `<span class="badge bg-paid">✅ ОПЛАЧЕНО</span>` : cls === "ask" ? `<span class="badge bg-ask">🙏 просит · не оплачено</span>` : /купил[аи]? (видео|фото)|video ?unlock|photo ?unlock|bought .*video/i.test(tw + " " + (x.text || "")) ? `<span class="badge bg-vid">🎬 ${/фото|photo/i.test(tw + " " + (x.text || "")) ? "КУПИЛ ФОТО" : "КУПИЛ ВИДЕО"}</span>` : "";   // 05.12 владелец: купленное видео — пометка, не вся строка
-    return `<div class="nf ${cls} ${FEEDSEEN && !seen.has(x.id) ? "newx" : ""}">${x.kind === "tip" ? `<span class="tkn">${n > 1 ? n + "× " : ""}${+x.tk || 0} tk</span>` : ""}${lab}<span class="pf pf-${esc(x.p)}">${esc(PNAME[x.p] || x.p)}</span><span class="wh" data-p="${esc(x.p)}" data-who="${esc(x.who)}" title="открыть переписку / написать">${esc(x.who)}</span>` +
-      `<span class="tx" title="${esc(x.text)}">${esc(x.kind === "tip" ? tw : feedRu(x.text))}</span><span class="tm">${esc((x.t || "").slice(11, 16))}</span></div>`; };
+    // 07.12 владелец: порядок — площадка, токены, «КУПИЛ ВИДЕО», ник; слова «купил видео» второй раз не писать
+    const buy = /купил[аи]? (видео|фото)|video ?unlock|photo ?unlock|bought .*video/i.test(tw + " " + (x.text || "")) && cls !== "game";
+    const lab2 = buy ? `<span class="badge bg-vid">🎬 ${/фото|photo/i.test(tw + " " + (x.text || "")) ? "КУПИЛ ФОТО" : "КУПИЛ ВИДЕО"}</span>` : lab;
+    const txt = x.kind === "tip" ? (buy ? tw.replace(/^🎯\s*/, "").replace(/(🎬\s*)?купил[аи]? (видео|фото)\s*/i, "").replace(/^«(.*)»$/, "$1").trim() : tw) : feedRu(x.text);
+    return `<div class="nf ${cls} ${FEEDSEEN && !seen.has(x.id) ? "newx" : ""}"><span class="pf pf-${esc(x.p)}">${esc(PNAME[x.p] || x.p)}</span>${x.kind === "tip" ? `<span class="tkn">${n > 1 ? n + "× " : ""}${+x.tk || 0} tk</span>` : ""}${lab2}<span class="wh" data-p="${esc(x.p)}" data-who="${esc(x.who)}" title="открыть переписку / написать">${esc(x.who)}</span>` +
+      `<span class="tx" title="${esc(x.text)}">${esc(txt)}</span><span class="tm">${esc((x.t || "").slice(11, 16))}</span></div>`; };
   if (FT === "pay") l = l.filter(x => x.kind === "tip" || x.kind === "pay");
   // 05.12 владелец: «что он просит — всем похуй, бот сам разводит; видно только оплаты, и если зашёл кит — подсказывать»
   l = l.filter(x => x.kind === "tip" || x.kind === "pay" || (/^(🎯|🔥)/.test(x.text || "") && !/поставил цель/.test(x.text || "")) || /выигр|won\b|winner|jackpot|джекпот/i.test(x.text || ""));
@@ -1726,7 +1730,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 238;
+const PANEL_V = 239;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
