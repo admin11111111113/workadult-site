@@ -1787,7 +1787,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 257;
+const PANEL_V = 258;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
@@ -1980,7 +1980,40 @@ async function prSave() {
   PRC = j.price; prDraw(); $("#prm").textContent = "✅ сохранено"; admEv("💰 поменяла прайс");
   clearInterval(PRT); let n = 0; PRT = setInterval(async () => { const k = await audPost({ op: "price_get" }); if (k && k.price) { PRC.plats = k.price.plats; const s = $("#prst"); if (s) s.innerHTML = prStat(); }
     if (++n > 40 || !Object.values((PRC && PRC.plats) || {}).some(s => s.st === "run" || (s.st === "wait" && /записываю/.test(s.msg || "")))) clearInterval(PRT); }, 8000); }
-async function pfLoad() { const b = $("#audpf"); if (b) b.innerHTML = `<div style="color:#9aa">Профиль скоро будет здесь.</div>`; }
+async function pfLoad(refresh) { const b = $("#audpf"); if (b && !PFD) b.innerHTML = "⏳ читаю твои профили на сайтах…";
+  const j = await audPost({ op: "prof_get", refresh: refresh ? 1 : 0 }); PFD = j && j.prof; pfDraw(); }
+function pfStat() { return Object.values((PFD && PFD.plats) || {}).map(s => `<span style="background:#2b2b2b;border-radius:8px;padding:3px 8px;margin:0 6px 4px 0;display:inline-block">${esc(s.name)}: ${esc(s.msg || "")}</span>`).join(""); }
+function pfDraw() {
+  const b = $("#audpf"); if (!b) return;
+  if (!PFD) { b.innerHTML = `<div style="color:#f99">Нет связи с ботом — попробуй через минуту.</div>`; return; }
+  if (document.activeElement && document.activeElement.closest && document.activeElement.closest("#pfq")) { const s = $("#pfst"); if (s) s.innerHTML = pfStat(); return; }
+  const chip = "display:inline-flex;align-items:center;gap:4px;background:#2b2b2b;border-radius:16px;padding:4px 10px;margin:3px 4px 3px 0;cursor:pointer;font-size:14px";
+  let g0 = "", h = "";
+  for (const q of PFD.q || []) {
+    if (q.g !== g0) { g0 = q.g; h += `<div style="margin:12px 0 4px;font-weight:700;color:#e9a23b">${esc(g0)}</div>`; }
+    h += `<div class="pfq" data-id="${esc(q.id)}" data-t="${q.t}" style="margin:6px 0"><div style="font-size:14px;color:#ccc;margin-bottom:2px">${esc(q.q)}</div>`;
+    if (q.t === "text") h += `<textarea style="width:100%;box-sizing:border-box;min-height:36px;padding:6px 8px;border-radius:8px;border:0;background:#2b2b2b;color:#fff;font-size:14px">${esc(q.v || "")}</textarea>`;
+    else { const v = q.t === "many" ? (q.v || []).map(String) : [String(q.v ?? "")];
+      h += (q.o || []).map(([k, l]) => `<label style="${chip}"><input type="${q.t === "many" ? "checkbox" : "radio"}" name="pf_${esc(q.id)}" value="${esc(String(k))}" ${v.includes(String(k)) ? "checked" : ""}>${esc(l || k)}</label>`).join(""); }
+    h += `</div>`;
+  }
+  const cb = PFD.cb || {}, cbr = [["Имя", cb.real_name], ["Где", cb.location], ["Языки", cb.languages], ["Интересуют", (cb.interested_in || []).join(", ")], ["Фигура", cb.body_type], ["Тату/пирсинг", cb.body_decorations]].filter(x => x[1]);
+  b.innerHTML = `<div style="color:#bbb;font-size:13px;margin-bottom:6px">Отметь, что про тебя правда. Бот сам заполнит профили на сайтах (когда ты не в эфире) и будет знать это в разговорах. Сейчас отмечено так, как уже стоит на сайтах.</div>
+    <div id="pfst" style="margin-bottom:6px">${pfStat()}</div><div id="pfq">${h}</div>
+    ${cbr.length ? `<div style="margin:12px 0 4px;font-weight:700;color:#e9a23b">Чатур (там бот пока только смотрит)</div><div style="font-size:14px;color:#ccc">${cbr.map(([a, v]) => `${esc(a)}: ${esc(String(v))}`).join("<br>")}</div>` : ""}
+    <div style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button onclick="pfSave()" style="background:#2e9e4f;color:#fff;font-weight:700">💾 Сохранить</button><button onclick="pfLoad(1)" style="background:#333">🔄 Перечитать с сайтов</button><span id="pfm" style="color:#9aa;font-size:13px">${PFD.at ? "прочитано " + esc(PFD.at) : ""}</span></div>
+    <div style="font-size:12px;color:#888;margin-top:6px">«📝 О себе» во вкладке «📊 Оценка» — там можно рассказать о себе своими словами.</div>`;
+}
+async function pfSave() {
+  const answers = {};
+  document.querySelectorAll("#pfq .pfq").forEach(d => { const t = d.dataset.t, id = d.dataset.id;
+    if (t === "text") answers[id] = d.querySelector("textarea").value.trim();
+    else if (t === "many") answers[id] = [...d.querySelectorAll("input:checked")].map(x => x.value);
+    else { const x = d.querySelector("input:checked"); if (x) answers[id] = x.value; } });
+  $("#pfm").textContent = "⏳ сохраняю…"; document.activeElement && document.activeElement.blur && document.activeElement.blur();
+  const j = await audPost({ op: "prof_save", answers }); if (!j || !j.ok) { $("#pfm").textContent = "⚠️ не сохранилось — попробуй ещё раз"; return; }
+  PFD = j.prof; pfDraw(); $("#pfm").textContent = "✅ сохранено"; admEv("👤 поменяла профиль");
+  clearInterval(PFT); let n = 0; PFT = setInterval(async () => { const k = await audPost({ op: "prof_get" }); if (k && k.prof) { PFD.plats = k.prof.plats; const s = $("#pfst"); if (s) s.innerHTML = pfStat(); } if (++n > 30) clearInterval(PFT); }, 10000); }
 // 07.12 владелец: поломку техник чинит сразу — когда починил, ответ приходит сюда в «Помощь» (+ всплывашка)
 async function techDonePoll() {
   try { const first = !localStorage.techda;
