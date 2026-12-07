@@ -1779,7 +1779,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 249;
+const PANEL_V = 250;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
@@ -1896,7 +1896,7 @@ function audDraw(j) {
     const tile = (v, t, c) => `<div style="background:#2b2b2b;border-radius:10px;padding:8px 12px"><div style="font-size:22px;font-weight:800;${c ? "color:" + c : ""}">${v ?? "?"}</div><div style="font-size:12px;color:#9aa">${t}</div></div>`;
     const sec = (t, x) => x ? `<div style="margin:10px 0"><b>${t}</b><div style="margin-top:4px;white-space:pre-wrap">${esc(String(x))}</div></div>` : "";
     const lst = (t, a) => (a && a.length) ? `<div style="margin:10px 0"><b>${t}</b><ul style="margin:4px 0 0 18px;padding:0">${audLi(a)}</ul></div>` : "";
-    h += `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">${tile(f.back, "вернули мемберов", "#5c5")}${tile(f.vids, "продано видео")}${tile(f.payers, "платили тебе всего")}${tile(f.live30 != null ? Math.round(f.live30 / 60) + " ч" : "?", "в эфире за 30 дней")}</div>`;
+    h += `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">${tile(f.waste, "отсеяли без денег", "#e9a23b")}${tile(f.saved_h != null ? "~" + f.saved_h + " ч" : "?", "сэкономил тебе бот (" + (f.botmsg ?? "?") + " ответов)", "#6cf")}${tile(f.back, "вернули мемберов", "#5c5")}${tile(f.vids, "продано видео")}${tile(f.payers, "платили тебе всего")}${tile(f.live30 != null ? Math.round(f.live30 / 60) + " ч" : "?", "в эфире за 30 дней")}</div>`;
     h += sec("💬 Как ты общаешься (бот это перенял)", r.voice) + sec("💰 Твой прайс", r.menu) + lst("✅ Что делаешь", r.agrees) + lst("⛔ Чего не делаешь", r.no);
   }
   h += `<div id="audab" style="margin-top:14px;background:#222;border-radius:10px;padding:10px"><b>📝 О себе</b> <span style="color:#9aa;font-size:13px">— это бот будет знать и рассказывать фанам</span>` +
