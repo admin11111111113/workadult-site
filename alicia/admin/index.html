@@ -18,7 +18,7 @@ body{height:100vh;display:flex;flex-direction:column}#tabs{display:flex;gap:6px;
 #tabs button{border-radius:8px 8px 0 0;background:#2b2b2b;color:#fff;padding:8px 18px}#tabs button.sel{background:#e0363c}
 #hubv{flex:1;min-height:0;display:flex}#hubf{flex:1;border:0;background:#262626}#herv{flex:1;overflow:auto;display:none}
 html.light{background:#fff}html.light body{background:#ecedf3}html.light body>*:not(#lbv):not(#hubv):not(#ctv):not(#tabs){filter:invert(1) hue-rotate(180deg)}html.light body>*:not(#lbv):not(#hubv):not(#ctv):not(#tabs) img,html.light body>*:not(#lbv):not(#hubv):not(#ctv):not(#tabs) video{filter:invert(1) hue-rotate(180deg)}html.light #lbf{background:#f4f5f8!important}#thb{font:inherit;font-size:13px;font-weight:600;border:1px solid #555;border-radius:10px;padding:6px 12px;cursor:pointer;background:#3d3d3d;color:#fff;white-space:nowrap}#thb{display:none!important}</style></head><body>
-<div id="tabs"><select id="mdl" onchange="mdlSet(this.value)" style="border-radius:8px;padding:6px 8px;background:#2b2b2b;color:#fff;border:0;align-self:center;margin-right:4px"><option value="alicia">👩 Алисия</option><option value="cherry">👩 Кейт</option></select><button id="tb-hub" class="sel" onclick="tab('hub')">🖥 Консоль Алисии</button><button id="tb-ct" onclick="tab('ct')">🎬 Консоль ManyVids</button><button id="tb-lb" onclick="tab('lb')">📸 Фото и видео</button><button id="tb-srv" onclick="tab('srv')" style="display:flex;align-items:center;gap:8px">📡 Сервер <span id="srvbat" title="сколько трафика осталось на месяц" style="display:none;align-items:center;gap:4px;font-size:12px"><span style="position:relative;display:inline-block;width:30px;height:13px;border:2px solid #ddd;border-radius:3px;box-sizing:border-box"><span id="srvbatf" style="position:absolute;left:1px;top:1px;bottom:1px;width:0;background:#2ecc71;border-radius:1px"></span><span style="position:absolute;right:-5px;top:2px;width:3px;height:5px;background:#ddd;border-radius:0 1px 1px 0"></span></span><span id="srvbatt"></span></span></button><button id="tb-her" style="display:none" onclick="tab('her')"></button>
+<div id="tabs"><select id="mdl" onchange="mdlSet(this.value)" style="border-radius:8px;padding:6px 8px;background:#2b2b2b;color:#fff;border:0;align-self:center;margin-right:4px"><option value="alicia">👩 Алисия</option><option value="cherry">👩 Кейт</option></select><button id="tb-hub" class="sel" onclick="tab('hub')">🖥 Консоль Алисии</button><button id="tb-ct" onclick="tab('ct')">🎬 Консоль ManyVids</button><button id="tb-lb" onclick="tab('lb')">📸 Фото и видео</button><button id="tb-srv" onclick="tab('srv')" style="display:flex;align-items:center;gap:8px">📡 Сервер <span id="srvbat" title="сколько трафика осталось на месяц" style="display:none;align-items:center;gap:4px;font-size:12px"><span style="position:relative;display:inline-block;width:30px;height:13px;border:2px solid #ddd;border-radius:3px;box-sizing:border-box"><span id="srvbatf" style="position:absolute;left:1px;top:1px;bottom:1px;width:0;background:#2ecc71;border-radius:1px"></span><span style="position:absolute;right:-5px;top:2px;width:3px;height:5px;background:#ddd;border-radius:0 1px 1px 0"></span></span><span id="srvbatt"></span></span></button><button id="tb-priv" onclick="privPick(event)" title="сколько времени она была в привате (Chaturbate + Stripchat) — нажми, выбери период">🔒 Приваты <b id="privv">…</b> <small id="privl" style="opacity:.75"></small> ▾</button><button id="tb-her" style="display:none" onclick="tab('her')"></button>
  <span id="hubmsg" style="color:#889;font-size:13px;align-self:center;margin-left:8px"></span><span style="margin-left:auto;align-self:center;display:flex;gap:6px;align-items:center"><button onclick="document.getElementById('hubf').contentWindow.postMessage({open_keys:1},'*')" style="align-self:center;font-size:12px;padding:3px 8px;border-radius:7px;background:#3a3a3a;color:#ffd76a;border:0;min-height:0;line-height:1.2" title="ключи ИИ (Gemini / Groq)">🔑 ИИ</button><button id="thb" onclick="thSet(localStorage.theme==='dark')"></button></span></div>
 <div id="hubv"><iframe id="hubf" name="hubf"></iframe></div>
 <div id="ctv" style="flex:1;min-height:0;display:none"><iframe id="ctf" style="flex:1;border:0;background:#262626;width:100%;height:100%"></iframe></div>
@@ -127,6 +127,33 @@ function srvBat(s) {
 }
 async function srvBatTick() { if (MDL() !== "alicia" || !localStorage.admk) return; try { const s = await srvReq("?st=1"); if (s.ok) srvBat(s); } catch (e) {} }
 setTimeout(srvBatTick, 3000); setInterval(srvBatTick, 5 * 60000);
+// 07.12 владелец: справа от «Сервер» — сколько времени она была в привате за 1/2/3 недели и месяц (CB + SC, пересечения склеены)
+const PRIVL = { 7: "за неделю", 14: "за 2 недели", 21: "за 3 недели", 30: "за месяц" };
+let PRIVD = null;
+const privFmt = m => { m = m || 0; const h = Math.floor(m / 60); return h ? `${h} ч ${m % 60} мин` : `${m} мин`; };
+function privDraw() {
+  const d = +(localStorage.privd || 7), r = PRIVD && PRIVD[String(d)];
+  $("#privl").textContent = PRIVL[d];
+  if (!r) { $("#privv").textContent = "—"; return; }
+  $("#privv").textContent = privFmt(r.min);
+  const nm = { cb: "Chaturbate", sc: "Stripchat" };
+  $("#tb-priv").title = `с ${r.since}: ${r.n} приват(ов), всего ${privFmt(r.min)}\n` + Object.entries(r.by || {}).map(([p, x]) => `${nm[p] || p}: ${privFmt(x.min)} (${x.n})`).join("\n") + "\nсчёт с 21.11 — раньше данных нет";
+}
+async function privLoad() {
+  if (!localStorage.admk) return;
+  const host = MDL() === "cherry" ? "https://kate-hub.workadult.pro" : "https://alicia-hub.workadult.pro";
+  try { const r = await fetch(host + "/lk/priv_time", { headers: { "x-k": localStorage.admk }, cache: "no-store" }); PRIVD = r.ok ? await r.json() : null; } catch (e) { PRIVD = null; }
+  privDraw();
+}
+function privPick(ev) {
+  ev.stopPropagation();
+  let m = $("#privm");
+  if (!m) { m = document.createElement("div"); m.id = "privm"; m.style.cssText = "position:fixed;z-index:60;background:#2b2b2b;border:1px solid #555;border-radius:10px;padding:4px;box-shadow:0 8px 30px #000a"; document.body.appendChild(m);
+    document.addEventListener("click", e => { if (!m.contains(e.target)) m.style.display = "none"; }); }
+  m.innerHTML = Object.entries(PRIVL).map(([d, l]) => { const r = PRIVD && PRIVD[d]; return `<div onclick="localStorage.privd=${d};privDraw();$('#privm').style.display='none'" style="padding:7px 12px;cursor:pointer;border-radius:7px;white-space:nowrap;${+(localStorage.privd || 7) == d ? "background:#444" : ""}">${l} — <b>${r ? privFmt(r.min) : "—"}</b>${r ? ` <small style="opacity:.7">(${r.n})</small>` : ""}</div>`; }).join("");
+  const b = ev.currentTarget.getBoundingClientRect(); m.style.left = b.left + "px"; m.style.top = (b.bottom + 4) + "px"; m.style.display = "block";
+}
+setTimeout(privLoad, 2500); setInterval(privLoad, 5 * 60000);
 function srvAdd() { SRVT.push({ id: "", name: "", url: "", key: "", on: true }); srvDraw(); }
 async function srvSave() {
   $("#srvmsg").textContent = "⏳ отправляю на сервер…";
@@ -147,7 +174,7 @@ function mdlUrl() {}
 const MDLRU = { alicia: "Алисии", cherry: "Кейт" };
 function mdlUi() { mdlUrl(); $("#mdl").value = MDL(); $("#tb-hub").textContent = "🖥 Консоль " + MDLRU[MDL()]; $("#tb-ct").style.display = "";   // 25.11: у Кейт тоже ManyVids
   }
-function mdlSet(k) { if (k !== MDL() && MPATH[k]) { location.href = MPATH[k]; return; } localStorage.mdl = k; HUBURL = ""; for (const i of ["#ctf", "#lbf"]) $(i).removeAttribute("src"); $("#hubf").src = "about:blank"; mdlUi(); tab("hub"); hubOpen(); }
+function mdlSet(k) { if (k !== MDL() && MPATH[k]) { location.href = MPATH[k]; return; } localStorage.mdl = k; HUBURL = ""; for (const i of ["#ctf", "#lbf"]) $(i).removeAttribute("src"); $("#hubf").src = "about:blank"; mdlUi(); tab("hub"); hubOpen(); privLoad(); }
 addEventListener("message", e => { if (e.data && e.data.hub_model && MDLRU[e.data.hub_model]) mdlSet(e.data.hub_model); });
 // цифра новых кастомов на кнопке вкладки — присылает консоль хаба из iframe
 addEventListener("message", e => { if (e.data && typeof e.data.alicia_customs === "number") { const n = e.data.alicia_customs, b = $("#tb-ct");
