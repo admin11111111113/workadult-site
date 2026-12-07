@@ -842,12 +842,22 @@ let TABS_DONE = 0;
 const PLAT_RE = /bongamodels\.com|chaturbate\.com|mywebcamroom\.com|stripchat\.com|manyvids\.com|cam4\.com|my\.club|lf-mirror\.videorils\.workers\.dev/;   // 04.12 владелец: Fansly из закреплённых убрать, Cam4 добавить
 const domOf = u => (String(u || "").match(PLAT_RE) || [""])[0];
 const KNOWN_TABS = { "manyvids.com": "https://www.manyvids.com/", "my.club": "https://my.club/" };
+// 07.12 владелец «у неё 4 вкладки ManyVids — оставь одну»: рабочие вкладки заданий (MV Activity, бот CB, меню Бонги) НЕ закрепляем и не запоминаем —
+// раньше ensureTabs закреплял их, а закреплённую рабочая логика не брала и открывала новую → копились. ManyVids держим ОДНУ.
+const JOBU_RE = /^https:\/\/(www\.manyvids\.com\/Activity\/|chaturbate\.com\/(v2apps|photo_videos)\/|([^/]*\.)?bongamodels\.com\/chatbots\/)/;
+const isJobTab = t => JOBU_RE.test(t.url || "") || (window.__rqpg && t.id === window.__rqpg);
 async function ensureTabs() {
   let tabs = [];
   try { tabs = (await call("api", { fn: "tabs.query", args: [{}] })) || []; } catch (e) { return; }
   // 1) её текущие вкладки площадок — закрепить (чтобы Chrome сам их восстанавливал) и запомнить
   const cur = {};
-  for (const t of tabs) { const d = domOf(t.url); if (!d) continue; cur[d] = (t.url || "").split("#")[0];
+  const mvT = tabs.filter(t => /^https:\/\/www\.manyvids\.com\//.test(t.url || ""));         // ManyVids — одна вкладка
+  if (mvT.length > 1) {
+    const keep = mvT.find(t => !isJobTab(t) && /\/live\/cam\//.test(t.url || "")) || mvT.find(t => !isJobTab(t) && t.pinned) || mvT.find(t => !isJobTab(t)) || mvT[0];
+    for (const t of mvT) if (t.id !== keep.id && !(window.__rqpg && t.id === window.__rqpg && RQPG_BUSY)) { try { await call("api", { fn: "tabs.remove", args: [t.id] }); } catch (e) {} }
+    tabs = tabs.filter(t => !mvT.includes(t) || t.id === keep.id);
+  }
+  for (const t of tabs) { const d = domOf(t.url); if (!d || isJobTab(t)) continue; cur[d] = (t.url || "").split("#")[0];
     if (!t.pinned) { try { await call("api", { fn: "tabs.update", args: [t.id, { pinned: true }] }); } catch (e) {} } }
   let saved = {}; try { saved = JSON.parse((await call("get", { key: "savedTabs" })) || "{}"); } catch (e) {}
   Object.assign(saved, cur);                                   // текущие перезаписывают сохранённые
@@ -1074,17 +1084,22 @@ async function rqCbBot(job, rq) {
 // переходят в ней на нужную страницу; лишние такие же вкладки (сироты прошлых заданий) закрываем.
 let RQPG_TAB = +(localStorage.rqpgTab || 0) || null, RQPG_Q = Promise.resolve();
 async function rqPgTab(url) {
-  if (RQPG_TAB) { let t = null; try { t = await call("api", { fn: "tabs.get", args: [RQPG_TAB] }); } catch (e) {} if (!t || t.error || !t.id || t.pinned) RQPG_TAB = null; }
+  if (RQPG_TAB) { let t = null; try { t = await call("api", { fn: "tabs.get", args: [RQPG_TAB] }); } catch (e) {} if (!t || t.error || !t.id) RQPG_TAB = null;
+    else if (t.pinned) { try { await call("api", { fn: "tabs.update", args: [RQPG_TAB, { pinned: false }] }); } catch (e) {} } }
   const all = await call("api", { fn: "tabs.query", args: [{}] }), tabs = Array.isArray(all) ? all : [];
-  const JOBU = /^https:\/\/(www\.manyvids\.com\/Activity\/|chaturbate\.com\/(v2apps|photo_videos)\/|([^/]*\.)?bongamodels\.com\/chatbots\/)/;
-  const orph = tabs.filter(t => !t.pinned && !t.active && JOBU.test(t.url || "") && t.id !== RQPG_TAB);
+  const orph = tabs.filter(t => !t.active && JOBU_RE.test(t.url || "") && t.id !== RQPG_TAB);   // 07.12: и закреплённые сироты тоже
   if (!RQPG_TAB && orph.length) RQPG_TAB = orph.shift().id;                       // сирота прошлых заданий — берём её рабочей
   for (const t of orph) call("api", { fn: "tabs.remove", args: [t.id] });         // остальные такие же — закрываем
   let upd = null; if (RQPG_TAB) { try { upd = await call("api", { fn: "tabs.update", args: [RQPG_TAB, { url }] }); } catch (e) {} if (!upd || upd.error) RQPG_TAB = null; }
   if (!RQPG_TAB) { const n = await call("api", { fn: "tabs.create", args: [{ url, active: false }] }); RQPG_TAB = n && n.id; }
-  localStorage.rqpgTab = RQPG_TAB || ""; return RQPG_TAB;
+  localStorage.rqpgTab = RQPG_TAB || ""; window.__rqpg = RQPG_TAB; return RQPG_TAB;
 }
-function rqPage(job, rq) { const p = RQPG_Q.then(() => rqPage1(job, rq)); RQPG_Q = p.catch(() => {}); return p; }
+// 07.12: задания кончились — через 30 с рабочую вкладку закрываем (чтобы не висела лишняя вкладка ManyVids)
+var RQPG_BUSY = 0, RQPG_CLOSE = 0;   // var: ensureTabs читает раньше объявления
+function rqPgDone() { clearTimeout(RQPG_CLOSE); RQPG_CLOSE = setTimeout(() => { if (RQPG_BUSY || !RQPG_TAB) return;
+  const id = RQPG_TAB; RQPG_TAB = null; window.__rqpg = null; localStorage.rqpgTab = ""; call("api", { fn: "tabs.remove", args: [id] }); }, 30000); }
+function rqPage(job, rq) { RQPG_BUSY++; clearTimeout(RQPG_CLOSE);
+  const p = RQPG_Q.then(() => rqPage1(job, rq)).finally(() => { RQPG_BUSY--; if (!RQPG_BUSY) rqPgDone(); }); RQPG_Q = p.catch(() => {}); return p; }
 async function rqPage1(job, rq) {                                  /* 05.12 владелец «всё к ней»: открыть страницу у неё в фоне, выполнить код (во всех фреймах) */
   try {
     const id = await rqPgTab(job.fx.url);
@@ -1755,7 +1770,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 245;
+const PANEL_V = 246;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
