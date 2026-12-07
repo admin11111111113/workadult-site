@@ -68,7 +68,7 @@ input{font:inherit;padding:8px;border-radius:8px;border:1px solid #444;backgroun
  <div class="pl site" style="display:none"><span class="dot" id="d-fs"></span>Fansly<small id="s-fs">через OBS</small><small id="t-fs"></small><label class="au"><input type="checkbox" id="a-fs" onchange="autoSet('fs',this.checked)"> авто</label></div>
  <div class="pl site" style="padding-right:112px"><span class="dot" id="d-lf"></span>LoyalFans<small id="s-lf">эфир с сайта</small><small id="t-lf"></small><label class="au"><input type="checkbox" id="a-lf" onchange="autoSet('lf',this.checked)"> авто</label><button class="pzb" id="lf-mir" style="right:68px;background:#3a3f4b;border-color:#777" onclick="lfMirror(this)" title="LoyalFans: запросить новое зеркало-вход (если перестало пускать)">🪞</button><button class="pzb tg off" id="go-lf" onclick="siteGoLive('lf')" title="LoyalFans: включить / выключить эфир"></button></div>
  <span style="margin-left:auto"></span>
- <div id="topr"> <div class="pl mini"><span class="dot" id="d-obs"></span>OBS<small id="s-obs">…</small></div> <div class="pl mini"><span class="dot" id="d-ext"></span>Помощник<small id="s-ext">…</small></div> <div class="pl mini" id="custpl" style="cursor:pointer" onclick="custOpen()" title="Видео на заказ">🎬 Кастом <span id="custn"></span><small id="custs">нет заказов</small></div> <div class="pl mini" style="cursor:pointer;background:#1f5f3a" onclick="techOpen()" title="Что-то не работает на ПК или в панели? Спроси — помощник подскажет (можно со скрином)">🛠 Помощь<small>если не работает</small></div> <div class="pl mini" style="cursor:pointer" onclick="updOpen()" title="Скачать обновления">⬇️ Обновления<small id="s-upd">скачать</small></div> <div class="pl mini" style="cursor:pointer" onclick="libOpen()" title="Её фото и видео — бот продаёт и дарит">📸 Фото и видео<small>загрузить</small></div> <div class="pl mini" style="cursor:pointer;background:#2b3f6e" onclick="verOpen()" title="Только для верификации — никуда не уходит">🔒 Верификация<small>фото и видео</small></div></div> <button id="thb" onclick="thSet(localStorage.theme==='dark')"></button>
+ <div id="topr"> <div class="pl mini"><span class="dot" id="d-obs"></span>OBS<small id="s-obs">…</small></div> <div class="pl mini"><span class="dot" id="d-ext"></span>Помощник<small id="s-ext">…</small></div> <div class="pl mini" id="custpl" style="cursor:pointer" onclick="custOpen()" title="Видео на заказ">🎬 Кастом <span id="custn"></span><small id="custs">нет заказов</small></div> <div class="pl mini" style="cursor:pointer;background:#5a3d8a" onclick="audOpen()" title="Бот проверит твой профиль: манеру общения, прайс, платящих, заработок — и даст план">📊 Оценка<small id="s-aud">профиля</small></div> <div class="pl mini" style="cursor:pointer;background:#1f5f3a" onclick="techOpen()" title="Что-то не работает на ПК или в панели? Спроси — помощник подскажет (можно со скрином)">🛠 Помощь<small>если не работает</small></div> <div class="pl mini" style="cursor:pointer" onclick="updOpen()" title="Скачать обновления">⬇️ Обновления<small id="s-upd">скачать</small></div> <div class="pl mini" style="cursor:pointer" onclick="libOpen()" title="Её фото и видео — бот продаёт и дарит">📸 Фото и видео<small>загрузить</small></div> <div class="pl mini" style="cursor:pointer;background:#2b3f6e" onclick="verOpen()" title="Только для верификации — никуда не уходит">🔒 Верификация<small>фото и видео</small></div></div> <button id="thb" onclick="thSet(localStorage.theme==='dark')"></button>
 </div>
 <div id="hmv" style="position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:60">
  <div style="background:#2b2b2b;border:4px solid #4aa3ff;border-radius:18px;padding:22px 26px;max-width:600px;width:92%;box-shadow:0 0 40px #4aa3ff88">
@@ -1755,7 +1755,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 244;
+const PANEL_V = 245;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
@@ -1855,6 +1855,46 @@ async function techSend() {
   catch (e) { a = "Нет связи с помощником — попробуй через минуту или напиши админу в «✉️ Админу»."; }
   TECHH = TECHH.filter(m => !m.wait); TECHH.push({ me: 0, t: a }); techSave(); techDraw(); $("#techb").disabled = false; $("#techq").focus();
 }
+// 07.12 владелец: «📊 Оценка профиля» — нажала, бот сам изучает её (манера, прайс, на что согласна, платящие, заработок) и показывает отчёт с планом
+const AUD_URL = "https://alicia-hub.workadult.pro/lk/audit";
+let AUDT = 0;
+async function audCall(op) { try { return await (await fetch(AUD_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ w: "alicia-panel", op }) })).json(); } catch (e) { return null; } }
+function audLi(a) { return (a || []).map(x => `<li style="margin:3px 0">${esc(String(x))}</li>`).join(""); }
+function audDraw(j) {
+  const b = $("#audb"); if (!b) return;
+  if (!j) { b.innerHTML = `<div style="color:#f99">Нет связи с ботом — попробуй через минуту.</div>`; return; }
+  const r = j.rep, f = (r && r.facts) || {};
+  let h = `<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><button onclick="audStart()" ${j.run ? "disabled" : ""} style="background:#5a3d8a;color:#fff;font-weight:700;padding:10px 16px">${j.run ? "⏳ проверяю…" : (r ? "🔄 Проверить заново" : "🔍 Проверить мой профиль")}</button>
+    <span style="color:#9aa;font-size:13px">${j.run ? esc(j.step || "") : (r ? "отчёт от " + esc(r.at || "") : "бот изучит твою манеру общения, прайс, платящих и заработок — займёт 5–15 минут")}</span></div>`;
+  if (j.run || (!r && (j.steps || []).length)) h += `<div style="background:#111;border-radius:10px;padding:8px;font-size:14px;margin-bottom:10px">${(j.steps || []).map(x => `<div>${esc(x)}</div>`).join("")}${j.run ? `<div style="color:#9aa">⏳ ${esc(j.step || "")}</div>` : ""}</div>`;
+  if (r) {
+    const sec = (t, x) => x ? `<div style="margin:10px 0"><b>${t}</b><div style="margin-top:4px;white-space:pre-wrap">${esc(String(x))}</div></div>` : "";
+    const lst = (t, a) => (a && a.length) ? `<div style="margin:10px 0"><b>${t}</b><ul style="margin:4px 0 0 18px;padding:0">${audLi(a)}</ul></div>` : "";
+    h += `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+      <div style="background:#2b2b2b;border-radius:10px;padding:8px 12px"><div style="font-size:26px;font-weight:800">${esc(String(r.score ?? "?"))}/10</div><div style="font-size:12px;color:#9aa">оценка</div></div>
+      <div style="background:#2b2b2b;border-radius:10px;padding:8px 12px"><div style="font-size:22px;font-weight:800">${f.payers ?? "?"}</div><div style="font-size:12px;color:#9aa">платили всего</div></div>
+      <div style="background:#2b2b2b;border-radius:10px;padding:8px 12px"><div style="font-size:22px;font-weight:800;color:#5c5">${f.active30 ?? "?"}</div><div style="font-size:12px;color:#9aa">платили за месяц</div></div>
+      <div style="background:#2b2b2b;border-radius:10px;padding:8px 12px"><div style="font-size:22px;font-weight:800;color:#e77">${f.gone ?? "?"}</div><div style="font-size:12px;color:#9aa">ушли</div></div>
+      <div style="background:#2b2b2b;border-radius:10px;padding:8px 12px"><div style="font-size:22px;font-weight:800">$${f.usd30 ?? "?"}</div><div style="font-size:12px;color:#9aa">за 30 дней</div></div></div>
+      <div style="color:#bbb;font-size:14px">${esc(r.score_why || "")}</div>`;
+    h += sec("💬 Как ты общаешься (бот это перенял)", r.voice) + sec("💰 Твой прайс", r.menu) + lst("✅ На что согласна", r.agrees) + lst("⛔ Чего не делаешь", r.no) +
+      sec("👥 Твои платящие", r.payers) + sec("📈 Заработок", r.earn) + lst("💵 План: как заработать больше", r.plan_earn) + lst("🚀 План продвижения", r.plan_promo);
+  }
+  b.innerHTML = h;
+}
+async function audOpen() {
+  let o = $("#audbox");
+  if (!o) { o = document.createElement("div"); o.id = "audbox"; o.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center";
+    o.onclick = e => { if (e.target === o) { o.style.display = "none"; clearInterval(AUDT); } };
+    o.innerHTML = `<div style="background:#1b1b1b;color:#fff;border-radius:14px;padding:16px;width:min(760px,95vw);height:min(820px,90vh);display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;align-items:center"><b style="font-size:18px;flex:1">📊 Оценка профиля</b><button onclick="$('#audbox').style.display='none';clearInterval(AUDT)">✕</button></div>
+      <div id="audb" style="flex:1;overflow:auto;font-size:15px;line-height:1.4">⏳…</div></div>`;
+    document.body.appendChild(o); }
+  o.style.display = "flex"; const j = await audCall("get"); audDraw(j);
+  clearInterval(AUDT); AUDT = setInterval(async () => { const j = await audCall("get"); audDraw(j); if (j && !j.run) clearInterval(AUDT); }, 5000);
+}
+async function audStart() { const j = await audCall("start"); audDraw(j); admEv("📊 запустила оценку профиля");
+  clearInterval(AUDT); AUDT = setInterval(async () => { const j = await audCall("get"); audDraw(j); if (j && !j.run) clearInterval(AUDT); }, 5000); }
 // 07.12 владелец: поломку техник чинит сразу — когда починил, ответ приходит сюда в «Помощь» (+ всплывашка)
 async function techDonePoll() {
   try { const first = !localStorage.techda;
