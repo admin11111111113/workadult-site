@@ -68,7 +68,7 @@ input{font:inherit;padding:8px;border-radius:8px;border:1px solid #444;backgroun
  <div class="pl site" style="display:none"><span class="dot" id="d-fs"></span>Fansly<small id="s-fs">через OBS</small><small id="t-fs"></small><label class="au"><input type="checkbox" id="a-fs" onchange="autoSet('fs',this.checked)"> авто</label></div>
  <div class="pl site" style="padding-right:112px"><span class="dot" id="d-lf"></span>LoyalFans<small id="s-lf">эфир с сайта</small><small id="t-lf"></small><label class="au"><input type="checkbox" id="a-lf" onchange="autoSet('lf',this.checked)"> авто</label><button class="pzb" id="lf-mir" style="right:68px;background:#3a3f4b;border-color:#777" onclick="lfMirror(this)" title="LoyalFans: запросить новое зеркало-вход (если перестало пускать)">🪞</button><button class="pzb tg off" id="go-lf" onclick="siteGoLive('lf')" title="LoyalFans: включить / выключить эфир"></button></div>
  <span style="margin-left:auto"></span>
- <div id="topr"> <div class="pl mini"><span class="dot" id="d-obs"></span>OBS<small id="s-obs">…</small></div> <div class="pl mini"><span class="dot" id="d-ext"></span>Помощник<small id="s-ext">…</small></div> <div class="pl mini" id="custpl" style="cursor:pointer" onclick="custOpen()" title="Видео на заказ">🎬 Кастом <span id="custn"></span><small id="custs">нет заказов</small></div> <div class="pl mini" style="cursor:pointer" onclick="updOpen()" title="Скачать обновления">⬇️ Обновления<small id="s-upd">скачать</small></div> <div class="pl mini" style="cursor:pointer" onclick="libOpen()" title="Её фото и видео — бот продаёт и дарит">📸 Фото и видео<small>загрузить</small></div> <div class="pl mini" style="cursor:pointer;background:#2b3f6e" onclick="verOpen()" title="Только для верификации — никуда не уходит">🔒 Верификация<small>фото и видео</small></div></div> <button id="thb" onclick="thSet(localStorage.theme==='dark')"></button>
+ <div id="topr"> <div class="pl mini"><span class="dot" id="d-obs"></span>OBS<small id="s-obs">…</small></div> <div class="pl mini"><span class="dot" id="d-ext"></span>Помощник<small id="s-ext">…</small></div> <div class="pl mini" id="custpl" style="cursor:pointer" onclick="custOpen()" title="Видео на заказ">🎬 Кастом <span id="custn"></span><small id="custs">нет заказов</small></div> <div class="pl mini" style="cursor:pointer;background:#1f5f3a" onclick="techOpen()" title="Что-то не работает на ПК или в панели? Спроси — помощник подскажет (можно со скрином)">🛠 Помощь<small>если не работает</small></div> <div class="pl mini" style="cursor:pointer" onclick="updOpen()" title="Скачать обновления">⬇️ Обновления<small id="s-upd">скачать</small></div> <div class="pl mini" style="cursor:pointer" onclick="libOpen()" title="Её фото и видео — бот продаёт и дарит">📸 Фото и видео<small>загрузить</small></div> <div class="pl mini" style="cursor:pointer;background:#2b3f6e" onclick="verOpen()" title="Только для верификации — никуда не уходит">🔒 Верификация<small>фото и видео</small></div></div> <button id="thb" onclick="thSet(localStorage.theme==='dark')"></button>
 </div>
 <div id="hmv" style="position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:60">
  <div style="background:#2b2b2b;border:4px solid #4aa3ff;border-radius:18px;padding:22px 26px;max-width:600px;width:92%;box-shadow:0 0 40px #4aa3ff88">
@@ -1730,7 +1730,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 239;
+const PANEL_V = 240;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
@@ -1779,6 +1779,57 @@ async function toAdm() { const i = $("#toadmt"), t = (i.value || "").trim(); if 
     i.value = ""; hmLog("hn" + Date.now(), t, "rep"); wallShow(true); admEv("✉️ написала админу: " + t); hint("✅ Отправила админу");
   } catch (e) { hint("⚠️ Не отправилось — нет связи с ботом, попробуй ещё раз"); }
   i.disabled = false; i.focus(); }
+// 07.12 владелец: техпомощник — отвечает про панель, программы, OBS, фото/видео, RustDesk; видит скрин; токены/выплаты — к админу
+let TECHH = []; try { TECHH = JSON.parse(localStorage.techh || "[]"); } catch (e) {}
+let TECHIMG = "";
+const TECH_URL = "https://alicia-hub.workadult.pro/lk/tech";
+function techSave() { TECHH = TECHH.slice(-30); try { localStorage.techh = JSON.stringify(TECHH); } catch (e) {} }
+function techDraw() {
+  const l = $("#techl"); if (!l) return;
+  l.innerHTML = (TECHH.length ? "" : `<div style="color:#9aa;padding:8px">Напиши, что не работает или что непонятно: OBS, панель, помощник, игрушка, как загрузить фото и видео, RustDesk… Можно приложить скрин 📎 или вставить его (Ctrl+V).<br><br>Про токены, выплаты и фанов — это к админу (✉️ Админу).</div>`) +
+    TECHH.map(m => `<div style="margin:6px 0;display:flex;${m.me ? "justify-content:flex-end" : ""}"><div style="max-width:85%;white-space:pre-wrap;border-radius:12px;padding:8px 11px;font-size:15px;background:${m.me ? "#2c4a7a" : "#2b2b2b"}">${m.img ? "🖼 скрин<br>" : ""}${esc(m.t || "")}</div></div>`).join("");
+  l.scrollTop = l.scrollHeight;
+}
+function techOpen() {
+  let o = $("#techbox");
+  if (!o) { o = document.createElement("div"); o.id = "techbox"; o.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center";
+    o.onclick = e => { if (e.target === o) o.style.display = "none"; };
+    o.innerHTML = `<div style="background:#1b1b1b;color:#fff;border-radius:14px;padding:16px;width:min(620px,94vw);height:min(720px,88vh);display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;align-items:center;gap:8px"><b style="font-size:18px;flex:1">🛠 Помощь — если что-то не работает</b><button onclick="TECHH=[];techSave();techDraw()" title="начать заново" style="background:#3d3d3d;color:#fff">очистить</button><button onclick="$('#techbox').style.display='none'">✕</button></div>
+      <div id="techl" style="flex:1;overflow:auto;background:#111;border-radius:10px;padding:8px"></div>
+      <div id="techimgp" style="display:none;align-items:center;gap:8px;font-size:13px;color:#9aa"><img id="techimgi" style="height:54px;border-radius:6px"> скрин приложен <button onclick="TECHIMG='';$('#techimgp').style.display='none'" style="background:#3d3d3d;color:#fff;padding:2px 8px">убрать</button></div>
+      <div style="display:flex;gap:8px;align-items:flex-end">
+        <label title="приложить скрин" style="cursor:pointer;font-size:26px;padding:0 4px">📎<input type="file" accept="image/*" style="display:none" onchange="techFile(this.files[0]);this.value=''"></label>
+        <textarea id="techq" placeholder="что не работает? (можно вставить скрин Ctrl+V)" style="flex:1;min-height:52px;max-height:140px;padding:8px 10px;border-radius:9px;border:0;background:#2b2b2b;color:#fff;font-size:15px" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();techSend()}"></textarea>
+        <button id="techb" onclick="techSend()" style="background:#2e9e4f;color:#fff;font-weight:700;padding:12px 16px">Спросить</button></div></div>`;
+    document.body.appendChild(o);
+    $("#techq").addEventListener("paste", e => { const it = [...(e.clipboardData || {}).items || []].find(i => i.type.startsWith("image/")); if (it) { e.preventDefault(); techFile(it.getAsFile()); } });
+  }
+  o.style.display = "flex"; techDraw(); setTimeout(() => $("#techq").focus(), 50);
+}
+function techFile(f) {
+  if (!f || !f.type.startsWith("image/")) return;
+  const im = new Image(), u = URL.createObjectURL(f);
+  im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement("canvas");
+    c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+    TECHIMG = c.toDataURL("image/jpeg", 0.82); URL.revokeObjectURL(u); $("#techimgi").src = TECHIMG; $("#techimgp").style.display = "flex"; };
+  im.src = u;
+}
+async function techSend() {
+  const qi = $("#techq"), q = (qi.value || "").trim(), img = TECHIMG; if (!q && !img) { qi.focus(); return; }
+  const hist = TECHH.slice(-6).map(m => ({ me: m.me, t: m.t }));
+  TECHH.push({ me: 1, t: q, img: !!img }); TECHH.push({ me: 0, t: "⏳ думаю…", wait: 1 }); techDraw();
+  qi.value = ""; TECHIMG = ""; $("#techimgp").style.display = "none"; $("#techb").disabled = true;
+  admEv("🛠 спросила помощника: " + q.slice(0, 200) + (img ? " (+скрин)" : ""));
+  let a = "";
+  try { const r = await fetch(TECH_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ w: "alicia-panel", q, img, hist }) });
+    let j = await r.json();
+    for (let i = 0; j.pending && i < 60; i++) { await new Promise(z => setTimeout(z, 4000));   // со скрином думает дольше — спрашиваем результат
+      try { j = await (await fetch(TECH_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ w: "alicia-panel", job: j.pending }) })).json(); } catch (e) {} }
+    a = j.answer || ("Не получилось: " + (j.err || r.status) + ". Попробуй ещё раз или напиши админу."); }
+  catch (e) { a = "Нет связи с помощником — попробуй через минуту или напиши админу в «✉️ Админу»."; }
+  TECHH = TECHH.filter(m => !m.wait); TECHH.push({ me: 0, t: a }); techSave(); techDraw(); $("#techb").disabled = false; $("#techq").focus();
+}
 async function rdOpen() { if (!RD) return; const id = (RD.url.match(/alicia-rd=([0-9a-f]+)/) || [])[1], url = id ? "https://www.reddit.com/#alicia-rd=" + id : RD.url;
   if (port) try {
     const tabs = await call("api", { fn: "tabs.query", args: [{}] });
