@@ -1067,7 +1067,15 @@ if (window.chrome && chrome.runtime && chrome.runtime.connect) ext(); else dot("
 let RQ_H = null;
 const RQ_RE = [["sc", /^https:\/\/([^/]*\.)?(stripchat\.com|mywebcamroom\.com)\//], ["mv", /^https:\/\/www\.manyvids\.com\//], ["fs", /^https:\/\/fansly\.com\//], ["mc", /^https:\/\/my\.club\//], ["cb", /^https:\/\/([^/]*\.)?chaturbate\.com\//], ["bc", /^https:\/\/([^/]*\.)?bongamodels\.com\//], ["mhb", /^https:\/\/d\.modelshelperbot\.com\//], ["lov", /^https:\/\/rugextension\.lovense\.com\//], ["rd", /^https:\/\/(www|old|new)\.reddit\.com\//], ["lf", /^https:\/\/lf-mirror\.videorils\.workers\.dev\//], ["c4", /^https:\/\/[^/]*cam4\.com\//]];   /* 28.11: верификация в разделах Reddit — её вкладка reddit (вход только у неё) */   /* 26.11: настройки Lovense (Chatbox-переводчик) */   /* 24.11: mhb — проверка трат зрителя по нику (её вход в MHB) */   // cb/bc — только оплаты (отчёты API)
 const rqSleep = ms => new Promise(r => setTimeout(r, ms));
-function rqPost(rq, d) { return fetch(rq.url + "/rq/res?k=" + rq.k, { method: "POST", body: JSON.stringify(d) }).catch(() => {}); }
+/* 07.12 ремонтник (Ж8): итог задания уходил одним запросом без повтора — обрыв туннеля в эту секунду = итог потерян, хаб ждал 20–30 с
+   («её браузер не ответил (взял задание)»). Теперь до 4 попыток (через 1, 3, 6 с) и таймаут 15 с; повтор безвреден — хаб берёт первый итог. */
+async function rqPost(rq, d) {
+  const b = JSON.stringify(d);
+  for (const w of [0, 1000, 3000, 6000]) {
+    if (w) await rqSleep(w);
+    try { const r = await fetch(rq.url + "/rq/res?k=" + rq.k, { method: "POST", body: b, signal: AbortSignal.timeout(15000) }); if (r.ok || r.status === 403 || r.status === 400) return; } catch (e) {}
+  }
+}
 const CBBOT_U = "https://chaturbate.com/v2apps/apps/f5d265d2-Dream-Bot---";   /* 05.12 владелец: Dream Bot Чатура включает ЕЁ браузер (не ПК владельца) */
 const CBBOT_JS = "(async(on)=>{if(location.host!=='directory-v3-live.cb.dev')return null;const S=ms=>new Promise(r=>setTimeout(r,ms));const f=t=>[...document.querySelectorAll('button')].find(b=>b.innerText.trim()===t);" +
   "for(let i=0;i<25&&!f('Start Bot')&&!f('Stop Bot');i++)await S(1000);if(!f('Start Bot')&&!f('Stop Bot'))return {err:'нет кнопки бота',btn:[...document.querySelectorAll('button')].map(b=>b.innerText.trim()).filter(Boolean).slice(0,25),u:location.href.slice(0,120)};const run=!!f('Stop Bot');if(run===on)return {running:run,was:1};" +
@@ -1779,7 +1787,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 253;
+const PANEL_V = 254;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
