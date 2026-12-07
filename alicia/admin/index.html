@@ -133,7 +133,7 @@ let PRIVD = null;
 const privFmt = m => { m = m || 0; const h = Math.floor(m / 60); return h ? `${h} ч ${m % 60} мин` : `${m} мин`; };
 // 07.12 владелец: батарейка как у сервера — заполняется зелёным по мере часов в эфире за месяц (с 1-го) до цели. Обязательной нормы часов у CB/SC/Bonga нет
 // (официально не нашли), 160 ч = полная занятость 40 ч/нед — цель по умолчанию, меняется в меню
-const liveGoal = () => +(localStorage.livegoal || 160);
+const liveGoal = () => 160;   // 07.12 владелец: цель фиксированная, менять нельзя
 // 07.12 владелец: новая модель вышла в середине месяца — в первом месяце цель пропорционально оставшимся дням (вышла 16-го из 31 → 160×16/31 ≈ 83 ч)
 const liveStart = () => MDL() === "alicia" ? "2026-12-01" : ((PRIVD && PRIVD.first) || "");   // Алисия: ноябрь не в счёт
 function monthGoal(ym) {
@@ -170,7 +170,7 @@ function privPick(ev) {
   if (!m) { m = document.createElement("div"); m.id = "privm"; m.style.cssText = "position:fixed;z-index:60;background:#2b2b2b;border:1px solid #555;border-radius:10px;padding:4px;box-shadow:0 8px 30px #000a"; document.body.appendChild(m);
     document.addEventListener("click", e => { if (!m.contains(e.target)) m.style.display = "none"; }); }
   const MN = ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"], g = liveGoal();   // 07.12 владелец: просто по месяцам «сколько из скольки»
-  m.innerHTML = ((PRIVD && PRIVD.months) || []).filter(x => x.m >= liveStart().slice(0, 7)).map(x => { const [y, mm] = x.m.split("-"), mg = monthGoal(x.m), pc = Math.floor(x.min / 60 / mg * 100); return `<div style="padding:7px 12px;white-space:nowrap">${MN[+mm - 1]} ${y} — <b>${Math.floor(x.min / 60)} из ${mg} ч</b> <small style="opacity:.7">(${pc}%)</small></div>`; }).join("") + `<div onclick="liveGoalSet()" style="padding:7px 12px;cursor:pointer;border-radius:7px;opacity:.8;border-top:1px solid #444;margin-top:4px">🎯 цель на месяц: ${g} ч — изменить</div>`;
+  m.innerHTML = ((PRIVD && PRIVD.months) || []).filter(x => x.m >= liveStart().slice(0, 7)).map(x => { const [y, mm] = x.m.split("-"), mg = monthGoal(x.m), pc = Math.floor(x.min / 60 / mg * 100); return `<div style="padding:7px 12px;white-space:nowrap">${MN[+mm - 1]} ${y} — <b>${Math.floor(x.min / 60)} из ${mg} ч</b> <small style="opacity:.7">(${pc}%)</small></div>`; }).join("");
   const b = ev.currentTarget.getBoundingClientRect(); m.style.left = b.left + "px"; m.style.top = (b.bottom + 4) + "px"; m.style.display = "block";
 }
 setTimeout(privLoad, 2500); setInterval(privLoad, 5 * 60000);
