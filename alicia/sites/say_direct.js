@@ -7,7 +7,7 @@ async (a) => {
   const ph = e => (e.placeholder || "") + (e.getAttribute("aria-label") || "") + (e.getAttribute("data-placeholder") || "");
   let el = [...document.querySelectorAll("textarea,input[type=text],input:not([type]),[contenteditable=true],[contenteditable='']")]
     .filter(e => e.getClientRects().length && !e.disabled && !e.readOnly && !/search|поиск|tìm|приват|private|личн/i.test(ph(e) + (e.name || ""))
-      && e.type !== "password" && !/password|rules|subject|topic|descr|title|bio|price|goal/i.test(e.name || "")   // 06.12 20:5x: на cb видны поля настроек (password_for_cam, chat_rules) — текст уходил туда
+      && e.type !== "password" && !/password|rules|subject|topic|descr|title|bio|price|goal|token|minute|member/i.test(e.name || "") && !/feedback/i.test(e.className || "")   /* 07.12 аудит: в консоли Бонги видны поля цен (voyeurChatTokensPerMinute, groupChatMinMembers) и «отзыв» */   // 06.12 20:5x: на cb видны поля настроек (password_for_cam, chat_rules) — текст уходил туда
       && (P !== "sc" || !!e.closest(".model-chat-public")) && !((l => l && l !== document.documentElement && l !== document.body)(e.closest("[class*=lvs-]")))
       && !e.closest("[class*=messenger i],[class*=conversation i],[class*=private-message i],[class*=pm-chat i],[class*=dialog i],[class*=popup i],[class*=float i],[class*=modal i],[role=dialog],.bm_im_float_dialog,[class*=bm_im]"))
     .sort((x, y) => (SAYIN.test(ph(y)) ? 1 : 0) - (SAYIN.test(ph(x)) ? 1 : 0) || y.getBoundingClientRect().bottom - x.getBoundingClientRect().bottom)[0];

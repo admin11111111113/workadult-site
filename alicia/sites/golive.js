@@ -340,6 +340,7 @@
   const SAYIN = /message|сообщ|chat|чат|type|напиши|say|tin nhắn|comment|write/i;
   const chatInput = () => [...document.querySelectorAll("textarea,input[type=text],input:not([type]),[contenteditable=true],[contenteditable='']")]
     .filter(e => e.getClientRects().length && !e.disabled && !e.readOnly && !/search|поиск|tìm|приват|private|личн/i.test((e.placeholder || "") + (e.getAttribute("aria-label") || "") + (e.getAttribute("data-placeholder") || "") + (e.name || ""))
+      && e.type !== "password" && !/password|rules|subject|topic|descr|title|bio|price|goal|token|minute|member/i.test(e.name || "") && !/feedback/i.test(e.className || "")   // 07.12 аудит: поля цен консоли Бонги / «отзыв» — не чат
       // 24.11 владелец «ебанутый бот»: ответ из общего чата ушёл в личку dante_7 (открыто окошко лички) → на Стрипе ТОЛЬКО поле общего чата эфира; и не чат Lovense (lvs-…)
       && (P !== "sc" || !!e.closest(".model-chat-public"))
       // 25.11 владелец «чувак про ATM спрашивает, а бот про переодевание»: на Чатуре личка — вкладка MESSAGES в той же панели; только поле вкладки ЧАТ
