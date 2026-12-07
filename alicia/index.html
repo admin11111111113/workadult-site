@@ -583,14 +583,25 @@ async function siteGoLive(p) {
 setInterval(async () => { if (GOBUSY.lf) return; try { const r = await goExec("lf", { read: true }, 15000); if (r && r.ok) liveSet("lf", "tab", !!r.on, r.st || ""); } catch (e) {} }, 8000);
 setTimeout(() => { goUi("mv"); goUi("lf"); }, 0);
 setInterval(() => { if (ok) siteOut("__none__").catch(() => {}); }, 60000); setTimeout(() => { if (ok) siteOut("__none__").catch(() => {}); }, 8000);
+// 07.12 Ремонтник: «нажимаю Эфир — ничего не происходит»: до первой подсказки шло ожидание sitesGo("pre") (скрипты сайтов +
+// до 4 вызовов помощника по 15 с), а ошибка внутри глоталась молча. Теперь: подсказка сразу, повторное нажатие не плодит запуск,
+// подготовка сайтов не дольше 25 с (OBS стартует всё равно), любая ошибка — видимой подсказкой и в журнал техника.
+let GOLIVE_T = 0;
 async function goLive() {
+  if (Date.now() - GOLIVE_T < 90000) return hint("⏳ Эфир уже запускаю — подожди немного, нажимать ещё раз не нужно");
+  GOLIVE_T = Date.now();
+  try { await goLive1(); } catch (e) { hint("⚠️ Эфир: ошибка в панели — " + esc(String(e && e.message || e)).slice(0, 200) + "<br>Нажми «▶ Эфир» ещё раз; если опять — запусти трансляцию прямо в OBS («Начать трансляцию»), сайты панель включит сама"); admEv("⛔ goLive: " + String(e && e.stack || e).slice(0, 300)); }
+  finally { GOLIVE_T = 0; }
+}
+async function goLive1() {
   GOING = Date.now();
-  call("openTab", { url: LOV_PAGE, prefix: "https://rugextension.lovense.com/", pinned: true });
   if (!ok) return hint("⚠️ OBS не подключён — запусти OBS и подожди, пока вверху OBS станет зелёным");
+  hint("⏳ Нажала «Эфир» — готовлю сайты…" + (port ? "" : "<br>⚠ Помощник (расширение) не на связи — сайты сама не включу, только OBS. Открой Chrome с панелью или включи «Alicia Helper» в расширениях"));
+  call("openTab", { url: LOV_PAGE, prefix: "https://rugextension.lovense.com/", pinned: true });
   // Порядок важен для Bonga: сначала на сайте «Начать трансляцию» (откроется консоль), ПОТОМ OBS (вывод bonga
   // стартует вместе с ним — галочка синхр. запуска), и через ~35 сек второе «Начать трансляцию» в консоли.
   GOLOG.length = 0;
-  await sitesGo("pre");
+  await Promise.race([sitesGo("pre").catch(e => admEv("⛔ sitesGo pre: " + String(e && e.message || e).slice(0, 200))), new Promise(z => setTimeout(z, 25000))]);
   hint("⏳ Готовлю сайты (Bonga — «Начать трансляцию»)… через 12 сек запущу OBS");
   await new Promise(z => setTimeout(z, 12000));
   hint("⏳ Запускаю OBS…");
@@ -1730,7 +1741,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 241;
+const PANEL_V = 242;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
