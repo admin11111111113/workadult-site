@@ -354,8 +354,14 @@
       if (ct && !ct.classList.contains("active")) { back = document.querySelector("#ChatTabContainer .chat-tab-handle.active"); ct.click(); await new Promise(r => setTimeout(r, 500)); } }
     try { return await say0(text); } finally { if (back) { await new Promise(r => setTimeout(r, 300)); back.click(); } }
   }
+  // 07.12 аудит: запасной путь (через сервер) отставал от say_direct.js — не знал новое поле Чатура (.chat-input-field) и поле привата Стрипа
+  // («не нашла поле чата» 05.12 22:26–22:38 ×9, 06.12 22:18), не ждал очистки поля MV (писал «не ушёл» → хаб слал повтор → дубль у фана).
+  const sayInput = () => chatInput()
+    || (P === "cb" ? [...document.querySelectorAll(".chat-input-field[contenteditable],.chat-input-form [contenteditable]")].find(e => e.getClientRects().length) : null)
+    || (P === "sc" ? [...document.querySelectorAll(".model-chat-input textarea")].find(e => e.getClientRects().length && !e.disabled && !e.readOnly && /private/i.test(e.closest(".model-chat-input").className) && /приват|private/i.test((e.placeholder || "") + (e.getAttribute("aria-label") || ""))) : null);
   async function say0(text) {
-    const el = chatInput(); if (!el) return "не нашла поле чата на странице";
+    const el = sayInput(); if (!el) return "не нашла поле чата на странице";
+    { const fm = el.closest("form"); if (fm && [...fm.querySelectorAll("button,input[type=submit]")].some(b => /настройк|settings|update|сохран|save/i.test(b.innerText || b.value || ""))) return "поле чата не найдено (нашлось поле настроек — не трогаю)"; }
     el.focus();
     if (el.isContentEditable) { document.execCommand("selectAll", false); document.execCommand("insertText", false, text); }
     else { const set = Object.getOwnPropertyDescriptor(el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype, "value").set;
@@ -367,12 +373,14 @@
     if (btn) btn.click();
     else for (const t of ["keydown", "keypress", "keyup"]) el.dispatchEvent(new KeyboardEvent(t, { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true }));
     await new Promise(r => setTimeout(r, 700));
-    const left = el.isContentEditable ? el.innerText.trim() : el.value.trim();
+    const lf = () => (el.isContentEditable ? el.innerText : el.value).trim();
+    for (let i = 0; i < 14 && lf() && lf() === text.trim(); i++) await new Promise(r => setTimeout(r, 200));   // как say_direct: MV чистит поле позже 0,7 с
+    const left = lf();
     return left && left === text.trim() ? "текст в поле, но не ушёл — нажми Enter на сайте" : "";
   }
   setInterval(async () => {
     // куда писать: CB /b/, SC — страница эфира или её комната, Bonga — консоль, MV — страница live
-    if (!(P === "bc" ? /^\/console/.test(location.pathname) : P === "sc" ? /broadcast|skitlstrynka/i.test(location.pathname) : mine()) || !chatInput()) return;
+    if (!(P === "bc" ? /^\/console/.test(location.pathname) : P === "sc" ? /broadcast|skitlstrynka/i.test(location.pathname) : mine()) || !sayInput()) return;
     let c = await send({ type: "poll", ch: "say-" + P });           // помощник 1.1
     if (!(c && c.text) && Date.now() - (window.__sayW || 0) > 45000) try { window.__sayW = Date.now(); c = await (await fetch("https://alicia-hub.workadult.pro/lk/say?p=" + P, { cache: "no-store" })).json(); } catch (e) { c = null; }   // помощник 1.0 — с сервера напрямую
     if (c && c.text) { const err = await say(c.text); send({ type: "saidres", p: P, id: c.id, ok: !err, err }); try { fetch("https://alicia-hub.workadult.pro/lk/say?res=1", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: c.id, ok: !err, err: err || "" }) }); } catch (e) {} }

@@ -924,6 +924,12 @@ async function lovLink() {
 const JUNK = /(undefined\s*)?-?\s*(При поддержке|Powered by|Supported by)\s*Chatbox|^\s*undefined\s*$/gi;
 function onExt(m) {
   if ((m.type === "chat" || m.type === "pm") && m.text) { m.text = String(m.text).replace(JUNK, "").trim(); if (!m.text) return; }
+  if (m.type === "chat" && m.p === "cb" && /^\d{1,2}$/.test(String(m.who || "").trim())) {   // 07.12 аудит: старый cb.js во вкладке — время «10:21 PM ник: …» давало ник «10» (бот отвечал «@10 …»)
+    const t = String(m.text || "").replace(/^\d{2}(?::\d{2})?\s*(?:[AaPp]\.?[Mm]\.?)?\s+/, ""); let k;
+    if ((k = /^(\S+)\s+tipped\s+(\d+)\s+tokens?(?:\s*--\s*(.+))?$/i.exec(t))) m = { type: "tip", p: "cb", who: k[1], tk: +k[2], what: (k[3] || "").trim() };
+    else if ((k = /^([\w.\-]{2,40})\s*:\s*(.+)$/.exec(t)) && !/^\d+$/.test(k[1])) { m.who = k[1]; m.text = k[2].slice(0, 300); }
+    else return;
+  }
   if (m.type === "clinkres") {
     call("push", { ch: "badge", cmd: { type: "clink", url: m.url, err: m.err, min: m.min } });
     hint(m.url ? `🔗 Ссылка на ${m.min} мин: <b>${esc(m.url)}</b> — отправь мемберу` : "🔗 " + esc(m.err || "не вышло"));
@@ -1267,7 +1273,7 @@ let HUBAT = 0, HUBLP = false, ADMT = 0;
 function admSoon() { if (!ADMT) ADMT = setTimeout(() => { ADMT = 0; admSend(); }, 700); }
 async function hubSync() {
   let j; HUBLP = false; try { j = await (await fetch(HUB_URL + (HUBAT ? "?w=" + HUBAT : ""), { cache: "no-store", signal: AbortSignal.timeout(30000) })).json(); HUBLP = !!j.lp; if (j.hub && j.hub.at) HUBAT = j.hub.at; window.HUB_OK = Date.now(); } catch (e) { return; }   // 05.12: без таймаута зависший запрос навсегда останавливал связь с хабом
-  const h = j.hub, alive = h && j.now - h.at < 60000;
+  const h = j.hub || {}, alive = !!h.at && j.now - h.at < 60000;   // 07.12 аудит: hub=null (хаб только что стартовал) — h.fsv падал TypeError
   if (h.fsv) FSV = h.fsv;
   if (h.c4v) C4V = h.c4v;
   RQ_H = alive && h.rq && h.rq.url ? h.rq : null;
@@ -1572,7 +1578,8 @@ async function roomSay(p, who, ru, his, bot, out0) {
     // 24.11 владелец: общий чат Стрипа/Чатура/MV — всегда по-английски; Бонга — по-русски
     const body = out0 || (p === "bc" || !hasRu(ru) ? ru : await tr(ru, "en"));
   x.out = "@" + who + " " + body; RSAYDONE.add(x.id);
-  await sayQ(p, x.id, x.out); WSAY[x.id] = x; wallShow(true);
+  WSAY[x.id] = x;                                                   // 07.12 аудит: WSAY ставили ПОСЛЕ отправки — итог «ушло» терялся, через 8 с ложное «страница не ответила» (и ошибка Ремонтнику)
+  await sayQ(p, x.id, x.out); if (x.st === "⏳" && RSAID[x.id]) x.st = RSAID[x.id] === "ok" ? "✅" : "⚠ " + RSAID[x.id]; wallShow(true);
   admEv((bot ? "🤖 бот ответил в чат " : "🧱 ответила в чат ") + who + ": " + ru);
   setTimeout(() => { if (x.st === "⏳") { x.st = "⚠ страница сайта не ответила"; wallShow(true); panErr("ответ в чат " + (PN_ERR[x.p] || x.p || ""), "страница сайта не ответила за 8 с"); } }, 8000);
 }
@@ -1708,7 +1715,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 231;
+const PANEL_V = 232;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
