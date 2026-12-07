@@ -1755,7 +1755,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 243;
+const PANEL_V = 244;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
@@ -1855,6 +1855,17 @@ async function techSend() {
   catch (e) { a = "Нет связи с помощником — попробуй через минуту или напиши админу в «✉️ Админу»."; }
   TECHH = TECHH.filter(m => !m.wait); TECHH.push({ me: 0, t: a }); techSave(); techDraw(); $("#techb").disabled = false; $("#techq").focus();
 }
+// 07.12 владелец: поломку техник чинит сразу — когда починил, ответ приходит сюда в «Помощь» (+ всплывашка)
+async function techDonePoll() {
+  try { const first = !localStorage.techda;
+    const j = await (await fetch(TECH_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ w: "alicia-panel", done_after: localStorage.techda || "9" }) })).json();
+    if (!j || !j.ok) return;
+    if (!first) for (const x of j.done || []) { TECHH.push({ me: 0, t: "🛠 Техник: " + x.text }); hint("🛠 Техник: " + x.text); }
+    if ((j.done || []).length) { techSave(); techDraw(); }
+    localStorage.techda = ((j.done || []).slice(-1)[0] || {}).t || localStorage.techda || j.now;
+  } catch (e) {}
+}
+setInterval(techDonePoll, 60000); setTimeout(techDonePoll, 8000);
 async function rdOpen() { if (!RD) return; const id = (RD.url.match(/alicia-rd=([0-9a-f]+)/) || [])[1], url = id ? "https://www.reddit.com/#alicia-rd=" + id : RD.url;
   if (port) try {
     const tabs = await call("api", { fn: "tabs.query", args: [{}] });
