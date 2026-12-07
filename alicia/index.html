@@ -1770,7 +1770,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 246;
+const PANEL_V = 247;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
@@ -1889,11 +1889,10 @@ function audDraw(j) {
       <div style="background:#2b2b2b;border-radius:10px;padding:8px 12px"><div style="font-size:26px;font-weight:800">${esc(String(r.score ?? "?"))}/10</div><div style="font-size:12px;color:#9aa">оценка</div></div>
       <div style="background:#2b2b2b;border-radius:10px;padding:8px 12px"><div style="font-size:22px;font-weight:800">${f.payers ?? "?"}</div><div style="font-size:12px;color:#9aa">платили всего</div></div>
       <div style="background:#2b2b2b;border-radius:10px;padding:8px 12px"><div style="font-size:22px;font-weight:800;color:#5c5">${f.active30 ?? "?"}</div><div style="font-size:12px;color:#9aa">платили за месяц</div></div>
-      <div style="background:#2b2b2b;border-radius:10px;padding:8px 12px"><div style="font-size:22px;font-weight:800;color:#e77">${f.gone ?? "?"}</div><div style="font-size:12px;color:#9aa">ушли</div></div>
-      <div style="background:#2b2b2b;border-radius:10px;padding:8px 12px"><div style="font-size:22px;font-weight:800">$${f.usd30 ?? "?"}</div><div style="font-size:12px;color:#9aa">за 30 дней</div></div></div>
+      <div style="background:#2b2b2b;border-radius:10px;padding:8px 12px"><div style="font-size:22px;font-weight:800;color:#e77">${f.gone ?? "?"}</div><div style="font-size:12px;color:#9aa">ушли</div></div></div>
       <div style="color:#bbb;font-size:14px">${esc(r.score_why || "")}</div>`;
     h += sec("💬 Как ты общаешься (бот это перенял)", r.voice) + sec("💰 Твой прайс", r.menu) + lst("✅ На что согласна", r.agrees) + lst("⛔ Чего не делаешь", r.no) +
-      sec("👥 Твои платящие", r.payers) + sec("📈 Заработок", r.earn) + lst("💵 План: как заработать больше", r.plan_earn) + lst("🚀 План продвижения", r.plan_promo);
+      sec("👥 Твои платящие", r.payers) + sec("⏱ Эфир", r.earn) + lst("💵 План: как заработать больше", r.plan_earn) + lst("🚀 План продвижения", r.plan_promo);
   }
   b.innerHTML = h;
 }
