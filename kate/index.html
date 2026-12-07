@@ -1795,7 +1795,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 260;
+const PANEL_V = 261;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
@@ -2005,10 +2005,8 @@ function pfDraw() {
       h += (q.o || []).map(([k, l]) => `<label style="${chip}"><input type="${q.t === "many" ? "checkbox" : "radio"}" name="pf_${esc(q.id)}" value="${esc(String(k))}" ${v.includes(String(k)) ? "checked" : ""}>${esc(l || k)}</label>`).join(""); }
     h += `</div>`;
   }
-  const cb = PFD.cb || {}, cbr = [["Имя", cb.real_name], ["Где", cb.location], ["Языки", cb.languages], ["Интересуют", (cb.interested_in || []).join(", ")], ["Фигура", cb.body_type], ["Тату/пирсинг", cb.body_decorations]].filter(x => x[1]);
   b.innerHTML = `<div style="color:#bbb;font-size:13px;margin-bottom:6px">Отметь, что про тебя правда. Бот сам заполнит профили на сайтах (когда ты не в эфире) и будет знать это в разговорах. Сейчас отмечено так, как уже стоит на сайтах.</div>
     <div id="pfst" style="margin-bottom:6px">${pfStat()}</div><div id="pfq">${h}</div>
-    ${cbr.length ? `<div style="margin:12px 0 4px;font-weight:700;color:#e9a23b">Чатур (там бот пока только смотрит)</div><div style="font-size:14px;color:#ccc">${cbr.map(([a, v]) => `${esc(a)}: ${esc(String(v))}`).join("<br>")}</div>` : ""}
     <div style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button onclick="pfSave()" style="background:#2e9e4f;color:#fff;font-weight:700">💾 Сохранить</button><button onclick="pfLoad(1)" style="background:#333">🔄 Перечитать с сайтов</button><span id="pfm" style="color:#9aa;font-size:13px">${PFD.at ? "прочитано " + esc(PFD.at) : ""}</span></div>
     <div style="font-size:12px;color:#888;margin-top:6px">«📝 О себе» во вкладке «📊 Оценка» — там можно рассказать о себе своими словами.</div>`;
 }
