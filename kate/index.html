@@ -1787,7 +1787,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 256;
+const PANEL_V = 257;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
@@ -1936,13 +1936,51 @@ async function audOpen() {
     o.onclick = e => { if (e.target === o) { o.style.display = "none"; clearInterval(AUDT); } };
     o.innerHTML = `<div style="background:#1b1b1b;color:#fff;border-radius:14px;padding:16px;width:min(760px,95vw);height:min(820px,90vh);display:flex;flex-direction:column;gap:8px">
       <div style="display:flex;align-items:center"><b style="font-size:18px;flex:1">📊 Оценка профиля</b><button onclick="$('#audbox').style.display='none';clearInterval(AUDT)">✕</button></div>
-      <div id="audb" style="flex:1;overflow:auto;font-size:15px;line-height:1.4">⏳…</div></div>`;
+      <div id="audtabs" style="display:flex;gap:6px"><button data-t="b" onclick="audTab('b')">📊 Оценка</button><button data-t="pr" onclick="audTab('pr')">💰 Прайс</button><button data-t="pf" onclick="audTab('pf')">👤 Профиль</button></div>
+      <div id="audb" style="flex:1;overflow:auto;font-size:15px;line-height:1.4">⏳…</div>
+      <div id="audpr" style="flex:1;overflow:auto;font-size:15px;line-height:1.4;display:none">⏳…</div>
+      <div id="audpf" style="flex:1;overflow:auto;font-size:15px;line-height:1.4;display:none">⏳…</div></div>`;
     document.body.appendChild(o); }
-  o.style.display = "flex"; const j = await audCall("get"); audDraw(j);
+  o.style.display = "flex"; audTab(AUDTAB); const j = await audCall("get"); audDraw(j);
   clearInterval(AUDT); AUDT = setInterval(async () => { const j = await audCall("get"); audDraw(j); if (j && !j.run) clearInterval(AUDT); }, 5000);
 }
 async function audStart() { const j = await audCall("start"); audDraw(j); admEv("📊 запустила оценку профиля");
   clearInterval(AUDT); AUDT = setInterval(async () => { const j = await audCall("get"); audDraw(j); if (j && !j.run) clearInterval(AUDT); }, 5000); }
+// 07.12 владелец: «💰 Прайс» — галочками что делаешь + цена, «➕ Добавить» своё; сохранила → бот сам пишет меню на Стрип/Чатур/Бонгу (не в эфире).
+// «👤 Профиль» — вопросы с вариантами ответа; бот заполняет профили площадок.
+let AUDTAB = localStorage.audtab || "b", PRC = null, PRT = 0, PFD = null, PFT = 0;
+async function audPost(o) { try { return await (await fetch(AUD_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ w: "alicia-panel", ...o }) })).json(); } catch (e) { return null; } }
+function audTab(t) { AUDTAB = localStorage.audtab = t; for (const k of ["b", "pr", "pf"]) { const d = $("#aud" + k); if (d) d.style.display = k === t ? "" : "none"; }
+  document.querySelectorAll("#audtabs button").forEach(b => { b.style.background = b.dataset.t === t ? "#5a3d8a" : "#333"; b.style.color = "#fff"; });
+  if (t === "pr") prLoad(); if (t === "pf") pfLoad(); }
+async function prLoad() { const j = await audPost({ op: "price_get" }); PRC = j && j.price; prDraw(); }
+function prStat() { return Object.entries((PRC && PRC.plats) || {}).map(([p, s]) => `<span style="background:#2b2b2b;border-radius:8px;padding:3px 8px;margin:0 6px 4px 0;display:inline-block">${esc(s.name)}: ${esc(s.st === "ok" && s.msg === "без изменений" ? "✅ как на сайте" : (s.msg || ""))}</span>`).join(""); }
+function prDraw() {
+  const b = $("#audpr"); if (!b) return;
+  if (!PRC) { b.innerHTML = `<div style="color:#f99">Нет связи с ботом — попробуй через минуту.</div>`; return; }
+  if (document.activeElement && document.activeElement.closest && document.activeElement.closest("#prtab")) { const s = $("#prst"); if (s) s.innerHTML = prStat(); return; }
+  const hasBc = !!(PRC.plats || {}).bc, inp = "width:64px;padding:5px;border-radius:6px;border:0;background:#2b2b2b;color:#fff;font-size:14px;text-align:right";
+  const row = x => `<tr data-id="${esc(x.id || "")}"><td><input type="checkbox" ${x.on ? "checked" : ""} style="width:20px;height:20px"></td>
+    <td><input class="prw" value="${esc(x.what || "")}" placeholder="что делаешь" style="width:100%;box-sizing:border-box;padding:5px;border-radius:6px;border:0;background:#2b2b2b;color:#fff;font-size:14px">${x.ru && x.ru !== x.what ? `<div style="font-size:11px;color:#888">${esc(x.ru)}</div>` : ""}</td>
+    <td><input class="prt" inputmode="numeric" value="${x.tk ?? ""}" style="${inp}">${x.cbtk ? `<div style="font-size:11px;color:#888">Чатур ${x.cbtk}</div>` : ""}</td>
+    ${hasBc ? `<td><input class="prb" inputmode="numeric" value="${x.bc ?? ""}" style="${inp}"></td>` : ""}<td><button onclick="this.closest('tr').remove()" title="убрать" style="background:#333;padding:4px 8px">✕</button></td></tr>`;
+  b.innerHTML = `<div style="color:#bbb;font-size:13px;margin-bottom:6px">Галочка — делаешь. Цена в токенах. Пустая цена — на этой площадке пункта нет. Сохранишь — бот сам поменяет меню на сайтах (когда ты не в эфире).</div>
+    <div id="prst" style="margin-bottom:6px">${prStat()}</div>
+    <table id="prtab" style="width:100%;border-collapse:collapse"><tr style="font-size:12px;color:#9aa;text-align:left"><th></th><th>Что делаешь</th><th>Стрип и Чатур</th>${hasBc ? "<th>Бонга</th>" : ""}<th></th></tr>${(PRC.items || []).map(row).join("")}</table>
+    <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button onclick="prAdd()" style="background:#333">➕ Добавить</button><button onclick="prSave()" style="background:#2e9e4f;color:#fff;font-weight:700">💾 Сохранить</button><span id="prm" style="color:#9aa;font-size:13px"></span></div>`;
+}
+function prAdd() { const t = $("#prtab"); if (!t) return; const hasBc = !!(PRC.plats || {}).bc, inp = "width:64px;padding:5px;border-radius:6px;border:0;background:#2b2b2b;color:#fff;font-size:14px;text-align:right";
+  t.insertAdjacentHTML("beforeend", `<tr data-id=""><td><input type="checkbox" checked style="width:20px;height:20px"></td><td><input class="prw" placeholder="что делаешь (можно по-русски)" style="width:100%;box-sizing:border-box;padding:5px;border-radius:6px;border:0;background:#2b2b2b;color:#fff;font-size:14px"></td><td><input class="prt" inputmode="numeric" placeholder="tk" style="${inp}"></td>${hasBc ? `<td><input class="prb" inputmode="numeric" placeholder="tk" style="${inp}"></td>` : ""}<td><button onclick="this.closest('tr').remove()" style="background:#333;padding:4px 8px">✕</button></td></tr>`);
+  t.querySelector("tr:last-child .prw").focus(); }
+async function prSave() {
+  const items = [...document.querySelectorAll("#prtab tr[data-id]")].map(r => ({ id: r.dataset.id, on: r.querySelector("input[type=checkbox]").checked, what: r.querySelector(".prw").value.trim(),
+    tk: r.querySelector(".prt").value.trim(), bc: r.querySelector(".prb") ? r.querySelector(".prb").value.trim() : (PRC.items.find(x => x.id === r.dataset.id) || {}).bc })).filter(x => x.what);
+  $("#prm").textContent = "⏳ сохраняю…"; document.activeElement && document.activeElement.blur && document.activeElement.blur();
+  const j = await audPost({ op: "price_save", items }); if (!j || !j.ok) { $("#prm").textContent = "⚠️ не сохранилось — попробуй ещё раз"; return; }
+  PRC = j.price; prDraw(); $("#prm").textContent = "✅ сохранено"; admEv("💰 поменяла прайс");
+  clearInterval(PRT); let n = 0; PRT = setInterval(async () => { const k = await audPost({ op: "price_get" }); if (k && k.price) { PRC.plats = k.price.plats; const s = $("#prst"); if (s) s.innerHTML = prStat(); }
+    if (++n > 40 || !Object.values((PRC && PRC.plats) || {}).some(s => s.st === "run" || (s.st === "wait" && /записываю/.test(s.msg || "")))) clearInterval(PRT); }, 8000); }
+async function pfLoad() { const b = $("#audpf"); if (b) b.innerHTML = `<div style="color:#9aa">Профиль скоро будет здесь.</div>`; }
 // 07.12 владелец: поломку техник чинит сразу — когда починил, ответ приходит сюда в «Помощь» (+ всплывашка)
 async function techDonePoll() {
   try { const first = !localStorage.techda;
