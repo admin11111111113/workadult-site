@@ -1069,10 +1069,25 @@ async function rqCbBot(job, rq) {
   } catch (e) { return rqPost(rq, { id: job.id, ok: 0, err: String(e) }); }
   finally { if (made && id) call("api", { fn: "tabs.remove", args: [id] }); }
 }
-async function rqPage(job, rq) {                                  /* 05.12 владелец «всё к ней»: открыть страницу у неё в фоне, выполнить код (во всех фреймах), закрыть */
-  let id = null;
+// 07.12 владелец «ManyVids плодится вкладками — оставь одну»: раньше на каждое задание открывалась новая вкладка и закрывалась в конце;
+// панель перезагрузилась посреди задания — вкладка оставалась навсегда. Теперь ОДНА рабочая вкладка (не закреплённая), задания по очереди
+// переходят в ней на нужную страницу; лишние такие же вкладки (сироты прошлых заданий) закрываем.
+let RQPG_TAB = +(localStorage.rqpgTab || 0) || null, RQPG_Q = Promise.resolve();
+async function rqPgTab(url) {
+  if (RQPG_TAB) { let t = null; try { t = await call("api", { fn: "tabs.get", args: [RQPG_TAB] }); } catch (e) {} if (!t || t.error || !t.id || t.pinned) RQPG_TAB = null; }
+  const all = await call("api", { fn: "tabs.query", args: [{}] }), tabs = Array.isArray(all) ? all : [];
+  const JOBU = /^https:\/\/(www\.manyvids\.com\/Activity\/|chaturbate\.com\/(v2apps|photo_videos)\/|([^/]*\.)?bongamodels\.com\/chatbots\/)/;
+  const orph = tabs.filter(t => !t.pinned && !t.active && JOBU.test(t.url || "") && t.id !== RQPG_TAB);
+  if (!RQPG_TAB && orph.length) RQPG_TAB = orph.shift().id;                       // сирота прошлых заданий — берём её рабочей
+  for (const t of orph) call("api", { fn: "tabs.remove", args: [t.id] });         // остальные такие же — закрываем
+  let upd = null; if (RQPG_TAB) { try { upd = await call("api", { fn: "tabs.update", args: [RQPG_TAB, { url }] }); } catch (e) {} if (!upd || upd.error) RQPG_TAB = null; }
+  if (!RQPG_TAB) { const n = await call("api", { fn: "tabs.create", args: [{ url, active: false }] }); RQPG_TAB = n && n.id; }
+  localStorage.rqpgTab = RQPG_TAB || ""; return RQPG_TAB;
+}
+function rqPage(job, rq) { const p = RQPG_Q.then(() => rqPage1(job, rq)); RQPG_Q = p.catch(() => {}); return p; }
+async function rqPage1(job, rq) {                                  /* 05.12 владелец «всё к ней»: открыть страницу у неё в фоне, выполнить код (во всех фреймах) */
   try {
-    const n = await call("api", { fn: "tabs.create", args: [{ url: job.fx.url, active: false }] }); id = n && n.id;
+    const id = await rqPgTab(job.fx.url);
     if (!id) return rqPost(rq, { id: job.id, ok: 0, err: "не открылась страница" });
     await rqSleep(job.fx.wait || 8000);
     const r = await call("exec", { tab: id, world: "MAIN", allFrames: !!job.fx.frames, code: "(" + job.fx.code + ")(" + JSON.stringify(job.fx.arg ?? null) + ")" }, 80000);
@@ -1080,7 +1095,6 @@ async function rqPage(job, rq) {                                  /* 05.12 вл�
     if (v == null) return rqPost(rq, { id: job.id, ok: 0, err: (r && r.error) || (x && x.err) || "страница не ответила" });
     return rqPost(rq, { id: job.id, ok: 1, res: v });
   } catch (e) { return rqPost(rq, { id: job.id, ok: 0, err: String(e) }); }
-  finally { if (id) call("api", { fn: "tabs.remove", args: [id] }); }
 }
 async function rqRun(job, have, rq) {
   if (job.fx && job.fx.op === "cbbot") return rqCbBot(job, rq);
@@ -1741,7 +1755,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 242;
+const PANEL_V = 243;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
