@@ -1787,7 +1787,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 255;
+const PANEL_V = 256;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
@@ -1904,7 +1904,7 @@ function audDraw(j) {
     const tile = (v, t, c) => `<div style="background:#2b2b2b;border-radius:10px;padding:8px 12px"><div style="font-size:22px;font-weight:800;${c ? "color:" + c : ""}">${v ?? "?"}</div><div style="font-size:12px;color:#9aa">${t}</div></div>`;
     const sec = (t, x) => x ? `<div style="margin:10px 0"><b>${t}</b><div style="margin-top:4px;white-space:pre-wrap">${esc(String(x))}</div></div>` : "";
     const lst = (t, a) => (a && a.length) ? `<div style="margin:10px 0"><b>${t}</b><ul style="margin:4px 0 0 18px;padding:0">${audLi(a)}</ul></div>` : "";
-    h += `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">${tile(f.waste, "отсеяли без денег", "#e9a23b")}${tile(f.saved_h != null ? "~" + f.saved_h + " ч" : "?", "сэкономил тебе бот: ответил за тебя " + (f.botmsg ?? "?") + " раз" + (f.botinit ? ", ещё " + f.botinit + " написал сам (приветы, возвраты)" : ""), "#6cf")}${tile(f.vids, "продано видео")}${tile(f.live30 != null ? Math.round(f.live30 / 60) + " ч" : "?", "в эфире за 30 дней")}</div>`;
+    h += `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">${tile(f.waste, "отсеяли без денег", "#e9a23b")}${tile(f.saved_h != null ? "~" + f.saved_h + " ч" : "?", "сэкономил тебе бот: ответил за тебя " + (f.botmsg ?? "?") + " раз" + (f.botinit ? ", ещё " + f.botinit + " написал сам (приветы, возвраты)" : ""), "#6cf")}${tile(f.vids, "продано видео" + (f.vbuy ? " — " + f.vbuy + " покупателей, " + (f.vnew ?? 0) + " из них начали платить с видео" : ""))}${tile(f.live30 != null ? Math.round(f.live30 / 60) + " ч" : "?", "в эфире за 30 дней")}</div>`;
     const w = j.wb || {};
     if (w.gone) { const pc = n => Math.round(n / w.gone * 100), bk = pc(w.back), wr = pc(w.wrote) - bk, rest = 100 - bk - wr;
       const hs = Object.entries(w.hist || {}).slice(-14), mx = Math.max(1, ...hs.map(([, v]) => v.back));
