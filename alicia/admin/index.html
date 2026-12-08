@@ -267,18 +267,17 @@ function mnOpen() {
     const f = (id, t, ph) => `<label style="display:block;margin:6px 0"><div style="font-size:13px;color:#bbb">${t}</div><input id="${id}" placeholder="${ph || ""}" style="width:100%;box-sizing:border-box;padding:7px 9px;border-radius:8px;border:0;background:#2b2b2b;color:#fff;font-size:15px"></label>`;
     o.innerHTML = `<div style="background:#1b1b1b;color:#fff;border-radius:14px;padding:16px;width:min(520px,95vw);max-height:90vh;overflow:auto">
       <div style="display:flex;align-items:center"><b style="font-size:18px;flex:1">➕ Новая модель</b><button onclick="$('#mnbox').style.display='none'">✕</button></div>
-      ${f("mn_ru", "Имя по-русски", "Маша")}${f("mn_en", "Имя по-английски", "Masha")}${f("mn_key", "Ключ для ссылок (латиница, 2–12 букв)", "masha")}
-      ${f("mn_sc", "Ник на Стрипе", "")}${f("mn_cb", "Ник на Чатуре", "")}${f("mn_bc", "Ник на Бонге", "")}${f("mn_pw", "Пароль её панели", "")}
+      ${f("mn_en", "Имя по-английски", "Masha")}${f("mn_pw", "Пароль её панели", "")}
+      <div style="font-size:12px;color:#9aa;margin:4px 0">Ники на Стрипе, Чатуре и Бонге хаб возьмёт сам, когда она войдёт на площадки.</div>
       <div style="margin-top:10px;display:flex;gap:8px;align-items:center"><button id="mn_go" onclick="mnGo()" style="background:#2e9e4f;color:#fff;font-weight:700">💾 Создать</button><span id="mn_m" style="color:#9aa;font-size:13px"></span></div>
       <pre id="mn_log" style="white-space:pre-wrap;font-size:12px;color:#ccc;background:#111;border-radius:8px;padding:8px;margin-top:8px;display:none;max-height:260px;overflow:auto"></pre><div id="mn_links" style="margin-top:8px"></div></div>`;
     document.body.appendChild(o);
-    $("#mn_en").addEventListener("input", () => { const k = $("#mn_key"); if (!k.dataset.t) k.value = $("#mn_en").value.toLowerCase().replace(/[^a-z]/g, "").slice(0, 12); });
-    $("#mn_key").addEventListener("input", e => e.target.dataset.t = 1); }
+  }
   o.style.display = "flex";
 }
 async function mnGo() {
-  const d = { ru: $("#mn_ru").value.trim(), name: $("#mn_en").value.trim(), key: $("#mn_key").value.trim().toLowerCase(), sc: $("#mn_sc").value.trim(), cb: $("#mn_cb").value.trim(), bc: $("#mn_bc").value.trim(), pass: $("#mn_pw").value.trim() };
-  if (!d.ru || !d.name || !/^[a-z]{2,12}$/.test(d.key) || !d.sc || !d.cb || !d.bc || !d.pass) { $("#mn_m").textContent = "⚠ заполни всё (ключ — 2–12 латинских букв)"; return; }
+  const name = $("#mn_en").value.trim(), d = { name, ru: name, key: name.toLowerCase().replace(/[^a-z]/g, "").slice(0, 12), pass: $("#mn_pw").value.trim() };   // 08.12: только имя и пароль, ники хаб берёт сам
+  if (!/^[a-z]{2,12}$/.test(d.key) || !d.pass) { $("#mn_m").textContent = "⚠ нужны имя латиницей и пароль её панели"; return; }
   $("#mn_go").disabled = true; $("#mn_m").textContent = "⏳ создаю… (2–4 мин)"; $("#mn_log").style.display = "";
   let j = null; try { j = await (await fetch("https://alicia-hub.workadult.pro/lk/model_new", { method: "POST", headers: { "x-k": localStorage.admk, "content-type": "application/json" }, body: JSON.stringify(d) })).json(); } catch (e) {}
   if (!j || !j.job) { $("#mn_m").textContent = "⚠ " + ((j && j.err) || "хаб Алисии не ответил"); $("#mn_go").disabled = false; return; }
