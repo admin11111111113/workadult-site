@@ -277,13 +277,15 @@ function mnOpen() {
 }
 
 // 08.12 владелец: «в админке вкладку пароль от Алисии — чтоб я мог его менять сам и давать доступ, когда надо»
-const HPAPI = "https://alicia-hub.workadult.pro/lk/her_pass";
+const HPKATE = location.pathname.includes("/kate/"), HPNAME = HPKATE ? "Кейт" : "Алисии";
+const HPAPI = "https://" + (HPKATE ? "kate" : "alicia") + "-hub.workadult.pro/lk/her_pass";
+addEventListener("DOMContentLoaded", () => { const b = $("#tb-hp"); if (b) b.textContent = "🔑 Пароль " + HPNAME; });
 async function hpCall(qs) { try { return await (await fetch(HPAPI + (qs ? "?" + qs : ""), { headers: { "x-k": localStorage.admk }, cache: "no-store" })).json(); } catch (e) { return null; } }
 async function hpOpen() {
   let o = $("#hpbox");
   if (!o) { o = document.createElement("div"); o.id = "hpbox"; o.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center";
     o.innerHTML = `<div style="background:#1b1b1b;color:#fff;border-radius:14px;padding:16px;width:min(440px,95vw)">
-      <div style="display:flex;align-items:center"><b style="font-size:18px;flex:1">🔑 Пароль Алисии</b><button onclick="$('#hpbox').style.display='none'">✕</button></div>
+      <div style="display:flex;align-items:center"><b style="font-size:18px;flex:1">🔑 Пароль ${HPNAME}</b><button onclick="$('#hpbox').style.display='none'">✕</button></div>
       <div style="margin:10px 0 4px;color:#bbb;font-size:13px">Сейчас: <b id="hp_cur" style="color:#fff">…</b> · доступ: <b id="hp_st">…</b></div>
       <div style="display:flex;gap:8px;margin-top:8px"><input id="hp_new" placeholder="новый пароль (от 4 знаков)" style="flex:1;padding:8px 10px;border-radius:8px;border:0;background:#2b2b2b;color:#fff;font-size:15px">
       <button onclick="hpSave()" style="background:#2e9e4f;color:#fff;font-weight:700">Сменить</button></div>
@@ -300,8 +302,8 @@ function hpShow(j) {
   $("#hp_tg").textContent = j.open ? "🔒 Закрыть доступ" : "🔓 Открыть доступ"; $("#hp_tg").style.background = j.open ? "#a33" : "#2e9e4f";
 }
 async function hpSave() { const v = $("#hp_new").value.trim(); if (v.length < 4) { $("#hp_m").textContent = "⚠ пароль хотя бы 4 знака"; return; }
-  const j = await hpCall("pass=" + encodeURIComponent(v)); hpShow(j); if (j && j.ok) { $("#hp_new").value = ""; $("#hp_m").textContent = "✅ пароль сменён — скажи его Алисии"; } }
-async function hpOff() { if (!confirm("Убрать пароль? Панель будет открываться без него.")) return; const j = await hpCall("pass="); hpShow(j); if (j && j.ok) $("#hp_m").textContent = "✅ пароль убран"; }
+  const j = await hpCall("pass=" + encodeURIComponent(v)); hpShow(j); if (j && j.ok) { $("#hp_new").value = ""; $("#hp_m").textContent = "✅ пароль сменён — скажи его ей"; } }
+async function hpOff() { if (!confirm("Убрать пароль? Панель будет открываться без него.")) return; const j = await hpCall("pass=-"); hpShow(j); if (j && j.ok) $("#hp_m").textContent = "✅ пароль убран"; }
 async function hpToggle() { if (!HPST) return; const j = await hpCall("open=" + (HPST.open ? "0" : "1")); hpShow(j); if (j && j.ok) $("#hp_m").textContent = j.open ? "✅ доступ открыт" : "✅ доступ закрыт"; }
 async function mnGo() {
   const name = $("#mn_en").value.trim(), d = { name, ru: name, key: name.toLowerCase().replace(/[^a-z]/g, "").slice(0, 12), pass: $("#mn_pw").value.trim() };   // 08.12: только имя и пароль, ники хаб берёт сам

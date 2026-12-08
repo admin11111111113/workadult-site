@@ -139,6 +139,39 @@ input{font:inherit;padding:8px;border-radius:8px;border:1px solid #444;backgroun
 <div id="setup"><div><b>Подключение OBS</b><p style="color:#aab;font-size:14px">В OBS: Сервис → Настройки сервера WebSocket → включить сервер, нажать «Показать данные подключения», скопировать пароль сюда.</p>
  <input id="pw" type="password" placeholder="пароль WebSocket"><button onclick="savePw()">Подключить</button></div></div>
 <script>
+// 08.12 владелец: пароль её панели (меняет в админке «🔑 Пароль Алисии», может закрыть доступ). Ко всем запросам к хабу (/lk/) — заголовок x-hp.
+(function () {
+  const F0 = window.fetch.bind(window); let shown = false;
+  const HUBLK = () => (typeof HUB_URL === "string" ? HUB_URL.replace(/\/lk\/hub$/, "") : "https://kate-hub.workadult.pro");
+  function gate(closed) {
+    if (shown) return; shown = true;
+    const o = document.createElement("div"); o.id = "hpgate";
+    o.style.cssText = "position:fixed;inset:0;z-index:99999;background:#111;display:flex;align-items:center;justify-content:center;font-family:sans-serif";
+    o.innerHTML = closed ? '<div style="color:#fff;text-align:center;font-size:20px;padding:20px">🔒 Доступ к панели сейчас закрыт.<br><small style="color:#aaa">Напиши администратору.</small><br><br><button onclick="location.reload()" style="font-size:17px;padding:8px 18px;border-radius:9px;border:0">Обновить</button></div>'
+      : '<div style="background:#1b1b1b;color:#fff;border-radius:14px;padding:22px;width:min(360px,90vw);text-align:center"><div style="font-size:20px;margin-bottom:12px">🔑 Вход в панель</div>' +
+        '<input id="hpin" type="password" placeholder="пароль" style="width:100%;box-sizing:border-box;font-size:18px;padding:10px;border-radius:9px;border:0;background:#2b2b2b;color:#fff">' +
+        '<button id="hpgo" style="margin-top:12px;width:100%;font-size:18px;padding:10px;border-radius:9px;border:0;background:#2e9e4f;color:#fff;font-weight:700">Войти</button><div id="hpm" style="color:#e88;margin-top:8px;min-height:18px"></div></div>';
+    document.body.appendChild(o);
+    const go = async () => {
+      const v = (document.getElementById("hpin").value || "").trim(); if (!v) return;
+      let j = null; try { j = await (await F0(HUBLK() + "/lk/hp_check", { headers: { "x-hp": v }, cache: "no-store" })).json(); } catch (e) {}
+      if (j && j.ok) { localStorage.hp = v; location.reload(); } else document.getElementById("hpm").textContent = j && j.closed ? "доступ закрыт" : "неверный пароль";
+    };
+    const b = document.getElementById("hpgo"); if (b) { b.onclick = go; document.getElementById("hpin").onkeydown = e => { if (e.key === "Enter") go(); }; }
+  }
+  window.fetch = async function (u, o) {
+    const url = typeof u === "string" ? u : (u && u.url) || "";
+    if (/\/lk\//.test(url)) { o = Object.assign({}, o || {}); o.headers = Object.assign({}, o.headers || {}, { "x-hp": localStorage.hp || "" }); }
+    const r = await F0(u, o);
+    if (r.status === 403 && /\/lk\//.test(url)) { try { const j = await r.clone().json(); if (j && j.err === "hp") gate(!!j.closed); } catch (e) {} }
+    return r;
+  };
+  addEventListener("DOMContentLoaded", async () => {
+    try { const j = await (await F0(HUBLK() + "/lk/hp_check", { headers: { "x-hp": localStorage.hp || "" }, cache: "no-store" })).json(); if (j && !j.ok) gate(!!j.closed); } catch (e) {}
+  });
+})();
+</script>
+<script>
 var LVCOL={cb:{1:['#5ab4ff','голубой'],2:['#1f5fd6','синий'],3:['#a64dff','фиолетовый'],4:['#5b1a9e','тёмно-фиолет.']},sc:{1:['#c9a24b','лига'],2:['#2ecc71','зелёный'],3:['#d43cff','Ultimate']},bc:{1:['#999','токены'],2:['#e0b020','Gold'],3:['#8fa6b8','Platinum']},mv:{1:['#ff5aa0','пишет']}};
 function lvD(p,l){return (LVCOL[p]||{})[l]||null}
 var NKC={cb:{1:'#6699aa',2:'#000099',3:'#be6aff',4:'#804baa'},bc:{1:'#555',2:'#c08a00',3:'#5f7a8c'}},NKL={grey:'#a0a0a0',bronze:'#d38c4f',silver:'#a5b6c8',gold:'#f5b30f',platinum:'#7fd3d0',diamond:'#4fb8ff',royal:'#c178ff',legend:'#ff4f6b'},NKF={cb:'Verdana,Arial,sans-serif',bc:'Arial,sans-serif',sc:'Inter,Roboto,Arial,sans-serif',mv:'Roboto,Arial,sans-serif'},NKB={cb:'#fff',bc:'#fff',sc:'#2e2e2e',mv:'#2e2e2e'};
@@ -1807,7 +1840,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 262;
+const PANEL_V = 263;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
