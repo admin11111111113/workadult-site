@@ -1355,7 +1355,7 @@ async function lfMirror(b) {                       // 08.12 владелец: «
   finally { b.textContent = o; b.disabled = false; } }
 // лента уведомлений (как у владельца в консоли): свежие сверху, новые мигают + короткий звук
 const TIPW = { offlineTip: "чаевые вне эфира", videoUnlock: "купил видео", photoUnlock: "купил фото", privateTip: "чаевые в привате", private: "приват", spy: "подглядывал в привате", groupShow: "групповое шоу", ticketShow: "билет на шоу", subscription: "подписка", fanClub: "фан-клуб", tip: "" };
-function tipWhat(w) { w = (w || "").trim().replace(/^к его словам в эфире:\s*«([\s\S]*?)»?$/, "💬 $1"); if (/^💬\s*(notice:|(подписаться\s*)?(подарил|tipped|sent)\s+\d+|ты подписан)/i.test(w)) w = ""; if (!w) return ""; if (w.includes("👉")) return w; if (w in TIPW) return TIPW[w] || ""; if (/^(🔒|👀)/u.test(w) || /·\s*\d+\s*мин$|^(подглядыван|запись|приват|эксклюзив|групп)/iu.test(w)) return w; const a = act(w); return a ? w + " → " + a : w; }
+function tipWhat(w) { w = (w || "").trim().replace(/^к его словам в эфире:\s*«([\s\S]*?)»?$/, "💬 $1"); if (/^💬\s*(notice:|(подписаться\s*)?(подарил|tipped|sent)\s+\d+|ты подписан)/i.test(w) || /^💬\s*(присоединил\S* к|покинул\S*)\s.*приватн/i.test(w)) w = ""; if (!w) return ""; if (w.includes("👉")) return w; if (w in TIPW) return TIPW[w] || ""; if (/^(🔒|👀)/u.test(w) || /·\s*\d+\s*мин$|^(подглядыван|запись|приват|эксклюзив|групп)/iu.test(w)) return w; const a = act(w); return a ? w + " → " + a : w; }
 let UNANS = {};   // 05.12 владелец: красный кружок — сколько чатов без ответа на площадке
 let FEEDSEEN = null, LASTFEED = [], LOCALTIPS = [], FEEDTYPED = 0;
 document.addEventListener("input", e => { if (e.target && e.target.closest && e.target.closest("#feed")) FEEDTYPED = Date.now(); }, true);
@@ -1380,6 +1380,12 @@ function feedShow(l, force) {
   l = l.filter(x => ["cb", "sc", "bc", "mv", "lf", "c4"].includes(x.p) && !/^(⚠|💰 дал|🧐)/.test(x.text || "") && !/одобри/.test(x.text || ""));
   { const q = s => ((s || "").match(/«([^»]+)»/) || [])[1] || "", hi = new Set(l.filter(x => /^👋/.test(x.text || "")).map(x => q(x.text)).filter(Boolean));   // 24.11: «✉️ написала ему» с тем же текстом, что «👋 познакомилась», — дубль
     l = l.filter(x => !(/^(✉️|📨) написала ему/.test(x.text || "") && hi.has(q(x.text)))); }
+  // 08.12 владелец «по привату много уведомлений, а одной строкой не видно, сколько он был»: строка привата («🔒 … приват 19:38–19:45, 8 мин — закончен · 💝 чаевые +220 tk»)
+  // уже считает его чаевые — отдельные строки его чаевых за время привата и «🔥 хочет в приват» прячем в неё (оплаты по меню 🎯 оставляем — их надо сделать)
+  { const PV = l.filter(x => x.who && /^🔒 \S+ приват/.test(x.text || "")).map(x => { const d = String(x.t || "").slice(0, 10), m = /(\d\d:\d\d)[–-](\d\d:\d\d)/.exec(x.text || ""), g = /идёт с (\d\d:\d\d)/.exec(x.text || "");
+      const a = m ? m[1] : g ? g[1] : ""; return a ? { p: x.p, w: String(x.who).toLowerCase(), a: d + " " + a, b: d + " " + (m ? m[2] : new Date().toTimeString().slice(0, 5)) } : null; }).filter(Boolean);
+    const inPv = x => PV.some(v => v.p === x.p && v.w === String(x.who || "").toLowerCase() && String(x.t || "").slice(0, 16) >= v.a && String(x.t || "").slice(0, 16) <= v.b);
+    if (PV.length) l = l.filter(x => !(inPv(x) && ((x.kind === "tip" && !/^🎯/.test(x.text || "")) || /^🔥/.test(x.text || "")))); }
   const seen = new Set(FEEDSEEN || []), fresh = FEEDSEEN && l.some(x => !seen.has(x.id));
   if (FEEDSEEN) { const ph = l.filter(x => !seen.has(x.id) && /^🔥/.test(x.text || "") && Date.now() - new Date(String(x.t || "").replace(" ", "T")) < 600000 && LIVE[x.p] && LIVE[x.p].on).pop(); if (ph) hint(`<b class="nm" data-p="${esc(ph.p)}" data-who="${esc(ph.who)}" title="открыть переписку" style="text-decoration:underline">${esc(ph.who)}</b> <small>(${esc(PNAME[ph.p] || ph.p)})</small><br>${esc(ph.text)}`); }   // 23.11: приват-подсказки — крупно в «Подсказки»; 07.12 владелец: не в эфире — в приват не зовём, старые (>10 мин) не всплывают
   const WANTRE = /хочу|хочешь|покаж|можешь|сделай|сколько|цена|приват|пвт|кастом|видео|want|show|can you|could you|will you|how much|price|pvt|private|custom|video|let me see|do you do|please|плиз|пожалуйста/i;   // 05.12: как у владельца — из чатов только тот, кто с токенами и чего-то хочет
@@ -1914,7 +1920,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 275;
+const PANEL_V = 276;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
