@@ -1062,6 +1062,8 @@ function onExt(m) {
   if (m.type === "privreq") privShow(m.p, m.text);
   if (m.type === "privgone" && PRIVREQ === m.p) privHide();
   if (m.type === "private") SITEPV[m.p] = m.on ? Date.now() : 0;
+  if (m.type === "private" && !m.on && PRIVLIVE[m.p] && Date.now() - (PVACC[m.p] || 0) < 25000) return;   // 08.12: только что приняла — сайт ещё не обновил статус
+  if (m.type === "private" && m.on) delete PVACC[m.p];
   if (m.type === "private" && !!PRIVLIVE[m.p] === !!m.on) { if (!m.on) delete PRIVIGN[m.p]; return; }   // 06.12: сайты шлют состояние привата каждые 3–5 с — действуем только при смене
   if (m.type === "private") { if (!m.on && PRIVLIVE[m.p]) admEv("🔓 приват " + (PN4[m.p] || m.p) + " кончился — так говорит сам сайт с её компа"); if (!m.on) delete PRIVIGN[m.p]; if (!(m.on && PRIVIGN[m.p])) privOn(m.p, m.on); }   // PRIVIGN: она сама нажала «приват закончился» — старый сигнал «идёт» не слушаем, пока сайт не скажет «кончился»
   if (m.type === "probe") admEv("🔎 " + (NAME[m.p] || m.p) + " " + m.text);   // разведка — только в журнал владельца
@@ -1280,9 +1282,24 @@ async function privAns(act) {
   try { await fetch("https://kate-hub.workadult.pro/lk/pcmd?p=" + PRIVREQ, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ w: "alicia-panel", act }) }); }
   catch (e) { $("#privst").textContent = "⚠ нет связи — нажми на сайте"; return; }
   admEv(act === "accept" ? "🔒 приняла приват" : "🔒 отклонила приват"); setTimeout(privHide, 6000);
+  if (act === "accept") { const p = PRIVREQ; PVACC[p] = Date.now(); setTimeout(() => { if (!PRIVLIVE[p]) privOn(p, true); }, 1500); }   // 08.12 владелец «приват на Чатуре в панели через 30 с» — сразу после «Принять»
 }
-const PRIVIGN = {};
+const PRIVIGN = {}, PVACC = {};
+// 08.12 владелец: «кнопку закончить приват самой» — команда странице сайта (golive.js жмёт «Покинуть приватное шоу» и подтверждение)
+const PVSTOP = {};
+async function privStop(p) {
+  if (!PRIVLIVE[p] || !confirm("Закончить приват на " + (PN4[p] || p) + "?")) return;
+  PVSTOP[p] = Date.now(); privBarDraw();
+  try { await fetch("https://kate-hub.workadult.pro/lk/pcmd?p=" + p, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ w: "alicia-panel", act: "endpriv" }) }); }
+  catch (e) { delete PVSTOP[p]; privBarDraw(); admEv("⚠ нет связи — закончи приват на сайте"); return; }
+  admEv("⏹ заканчиваю приват на " + (PN4[p] || p) + "…");
+  setTimeout(() => { if (PVSTOP[p] && PRIVLIVE[p]) { delete PVSTOP[p]; privBarDraw(); admEv("⚠ " + (PN4[p] || p) + ": сайт не закончил приват за 15 с — нажми «Покинуть приватное шоу» на сайте"); } }, 15000);
+}
 function privEnd() { for (const k of Object.keys(PRIVLIVE)) if (PRIVLIVE[k]) { PRIVIGN[k] = 1; privOn(k, false); } admEv("🔓 сама закрыла приват кнопкой"); }   // 24.11 владелец: приват кончился, а панель не закрыла
+// 08.12 владелец: кнопка «закончить приват» самой — в красной полосе привата
+function privBarDraw() { const any = Object.keys(PRIVLIVE).filter(k => PRIVLIVE[k]);
+  $("#privbar").style.display = any.length ? "block" : "none"; $("#privbar").innerHTML = "🔒 ИДЁТ ПРИВАТ — " + PORDER.map((k, i) => (PORDER.length > 1 ? (i + 1) + ") " : "") + PN4[k]).join(", ") + " · его сообщения и ответ — во вкладке «🔒 Приват» " +
+    PORDER.map(k => `<button style="margin-left:10px;font-size:16px;padding:6px 14px;background:#fff;color:#c0182c;font-weight:800;border-radius:8px" ${PVSTOP[k] ? "disabled" : ""} onclick="privStop('${k}')">${PVSTOP[k] ? "⏳ заканчиваю…" : "⏹ Закончить приват" + (PORDER.length > 1 ? " " + (PN4[k] || k) : "")}</button>`).join(""); }
 function privOn(p, on) {
   if (on && !(LIVE[p] && LIVE[p].on)) on = false;                    // 23.11: не в эфире на этой площадке — привата быть не может
   if (on && !PRIVLIVE[p]) {                                          // 06.12: приват начался — сразу показать, что он уже написал (из буфера её вкладки), а не ждать круг через хаб
@@ -1297,7 +1314,8 @@ function privOn(p, on) {
   if (on && !wasPv && PVHELLO[p] && Date.now() - (PVHSENT[_pk] || 0) > (_pw ? 600000 : 90000)) { PVHSENT[_pk] = Date.now(); PVHSENT[p] = Date.now(); sessionStorage.pvh = JSON.stringify(PVHSENT); setTimeout(() => privSay(PVHELLO[p], p, 1), 300); }   // 06.12 владелец: «приват включился — расценки человеку сразу», не ждём круг через хаб            // 25.11: приват начался — окно запроса убираем
   PORDER = PORDER.filter(k => k !== p && PRIVLIVE[k]); if (on) { PORDER.push(p); if (!PSEL || !PRIVLIVE[PSEL]) PSEL = p; } else if (PSEL === p) PSEL = PORDER[0] || "";   // 23.11: два привата сразу — «Приват 1/2»
   const any = Object.keys(PRIVLIVE).filter(k => PRIVLIVE[k]);
-  $("#privbar").style.display = any.length ? "block" : "none"; $("#privbar").innerHTML = "🔒 ИДЁТ ПРИВАТ — " + PORDER.map((k, i) => (PORDER.length > 1 ? (i + 1) + ") " : "") + PN4[k]).join(", ") + " · его сообщения и ответ — во вкладке «🔒 Приват» ";   // 26.11 владелец: «самому надо знать, когда закончится» — кнопку убрали, конец привата берём с сайта/хаба
+  if (!on) delete PVSTOP[p];
+  privBarDraw();   // 26.11 владелец: «самому надо знать, когда закончится» — кнопку убрали, конец привата берём с сайта/хаба
   for (const k in PN4) { const b = $("#chat-" + k); if (b) b.style.outline = PRIVLIVE[k] ? "3px solid #e8364f" : ""; }
   $("#ft-priv").classList.toggle("live", any.length > 0); $("#ft-priv").textContent = any.length ? "🔒 Приват — идёт!" : "🔒 Приват";
   if (on && FT !== "priv") ftab("priv"); if (!any.length && FT === "priv") ftab("ppl"); if (FT === "priv") privShowChat();
@@ -1854,7 +1872,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 265;
+const PANEL_V = 266;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);

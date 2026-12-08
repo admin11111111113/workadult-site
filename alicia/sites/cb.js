@@ -47,11 +47,16 @@
   send({ type: "login", p: "cb", ok: !/login|auth/.test(location.pathname) });
   // видит ли Chaturbate эфир: room_status offline / public / private / away …
   const room = (location.pathname.match(/^\/b\/([^/]+)/) || [])[1] || "_skitlstrynka_";
-  let PV = null;                                                     // приват: room_status = private / group (22.11)
+  let PV = null, PVAPI = false, PVDOM = false, PVT = 0;              // приват: room_status = private / group (22.11)
+  // 08.12 владелец «приват на Чатуре появляется в панели через 30 с»: статус API отстаёт — смотрим и на кнопку «Покинуть приватное шоу»
+  // в её панели трансляции (видна только во время привата), раз в 1 с; при смене — в панель сразу
+  const pvBtn = () => [...document.querySelectorAll(".BroadcasterPanel a, .BroadcasterPanel button, .broadcasterPanel a, .broadcasterPanel button")].find(b => /покинуть приватное шоу|leave private show|end private show/i.test(b.innerText || "") && b.getBoundingClientRect().width > 0);
+  function pvSend(force) { const pv = PVAPI || PVDOM; if (force || pv !== PV || Date.now() - PVT > 5000) { PV = pv; PVT = Date.now(); send({ type: "private", p: "cb", on: pv }); } }
   async function live() {
-    try { const d = await (await fetch(`/api/chatvideocontext/${room}/`, { credentials: "include" })).json();
+    try { const d = await (await fetch(`/api/chatvideocontext/${room}/`, { credentials: "include", cache: "no-store" })).json();
       send({ type: "live", p: "cb", on: !!d.room_status && d.room_status !== "offline", st: d.room_status || "" });
-      const pv = /private|group/i.test(d.room_status || ""); PV = pv; send({ type: "private", p: "cb", on: pv });   /* 06.12: каждые 5 с, не только при смене — панель после перезагрузки узнаёт про приват сразу */ } catch (e) {}
+      PVAPI = /private|group/i.test(d.room_status || ""); pvSend(); } catch (e) {}
   }
-  live(); setInterval(live, 5000);
+  live(); setInterval(live, 2000);
+  setInterval(() => { PVDOM = !!pvBtn(); pvSend(); }, 1000);
 })();

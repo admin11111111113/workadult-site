@@ -94,6 +94,21 @@
         if (c && (c.act === "accept" || c.act === "decline")) { /* 24.11: c2c/lovstop не = «отклонить» */ const b = c.act === "accept" ? REQ.acc : REQ.dec; if (b) { b.click(); log((c.act === "accept" ? "приняла" : "отклонила") + " приват"); } else log("кнопки «Отклонить» нет — откажи на сайте"); } } catch (e) {}
     } else if (REQ) { REQ = null; send({ type: "privgone", p: P }); }
   }, 2000);
+  // 08.12 владелец: «кнопку закончить приват самой» — её кнопка в панели → тут жмём кнопку сайта «Покинуть приватное шоу / End private» и окно подтверждения.
+  // Опрос команды только пока такая кнопка видна на странице (то есть идёт приват).
+  const PEND = /^(покинуть приватное шоу|leave private show|end private show|end private|stop private|закончить приват|завершить приват|остановить приват|выйти из привата|leave private|kết thúc riêng tư)$/i;   // общие «end show / stop» НЕ берём — это конец всей трансляции
+  const PCONF = /^(да|yes|ok|ок|подтвердить|confirm|покинуть|покинуть приватное шоу|leave|leave private show|end private|end private show|закончить|закончить приват|завершить приват)$/i;
+  const pvEndBtn = () => [...document.querySelectorAll("button,a,[role=button]")].find(b => { const t = (b.innerText || b.textContent || "").replace(/\s+/g, " ").trim(); return t.length < 40 && PEND.test(t) && vis(b) && !b.closest("[class*=msg-list], [class*=message-list], .js-chat_msg, [class*=chat-message i], [class*=messages-list i]"); });
+  setInterval(async () => {
+    const b = pvEndBtn(); if (!b) return;
+    try { const c = await (await fetch(PCMD + "&a=endpriv", { cache: "no-store" })).json();
+      if (!c || c.act !== "endpriv") return;
+      b.click(); log("заканчиваю приват — нажала «" + (b.innerText || "").trim() + "»");
+      for (let i = 0; i < 8; i++) { await new Promise(r => setTimeout(r, 400));
+        const ok = [...document.querySelectorAll("[role=dialog] button, [class*=modal i] button, [class*=Modal] button, [class*=dialog i] button, [class*=popup i] button, [class*=Modal] a, [class*=modal i] a")].find(x => vis(x) && PCONF.test((x.innerText || "").replace(/\s+/g, " ").trim()));
+        if (ok) { ok.click(); log("приват: подтвердила «" + (ok.innerText || "").trim() + "»"); break; } }
+    } catch (e) {}
+  }, 1500);
   // идёт ли приват сейчас (по надписям на странице)
   const PRIVON = /(private show (is )?(in progress|started|active)|you are in (a )?private|in private show|приват(ное шоу|ный чат)? (идёт|начал|начато|активн)|завершить приват|закончить приват|end private|stop private|đang (show )?riêng tư)/i;
   let PON = null;
