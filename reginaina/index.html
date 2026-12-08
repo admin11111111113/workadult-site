@@ -600,7 +600,7 @@ setTimeout(relayPzSync, 4000); setInterval(relayPzSync, 30000);
 // 30.11 владелец: «кнопку эфира включить/отключить на LoyalFans и такую же на ManyVids — как у Стрипа/Бонги/Чатура, но просто вкл/выкл».
 // Жмём кнопку эфира на ЕЁ странице сайта: LoyalFans — зеркало lf-mirror…/broadcast («Начать эфир»/«Остановить»), ManyVids — /live/cam/-nomv- («Go Live»/конец эфира).
 // Эфир включается только её нажатием тут — хаб сам эфир не запускает.
-const GOL = { lf: { n: "LoyalFans", re: /^https:\/\/lf-mirror\.videorils\.workers\.dev\/broadcast/, url: "https://lf-mirror.videorils.workers.dev/broadcast", pre: "https://lf-mirror.videorils.workers.dev/" },
+const GOL = { lf: { n: "LoyalFans", re: /^https:\/\/(lf-mirror\.videorils\.workers\.dev|www\.loyalfans\.com)\/broadcast/, url: "https://lf-mirror.videorils.workers.dev/broadcast", pre: "https://lf-mirror.videorils.workers.dev/" },   // 09.12: в облачном режиме — настоящий www.loyalfans.com на сервере (cxSet меняет url/pre)
   mv: { n: "ManyVids", re: /^https:\/\/www\.manyvids\.com\/live\/cam\//i, url: "https://www.manyvids.com/live/cam/-nomv-", pre: "https://www.manyvids.com/live" } };
 const GOBUSY = {};
 const GO_JS = `async (a) => {
@@ -889,7 +889,7 @@ function callLocal(op, data = {}, tmo = 15000) { return new Promise(r => { if (!
 // Вкладки площадок живут на облачном ПК; её панель видит их как свои (id «c123»): команды → хаб → Помощник на сервере, сообщения скриптов площадок ← оттуда же.
 // Её Chrome остаётся для панели, OBS, Lovense; её вкладки площадок в облачном режиме панель не трогает (их можно закрыть).
 let CX_ON = false, CX_SEQ = 0, CX_RUN = 0;
-const CX_SITE = /^https:\/\/([^/]*\.)?(chaturbate\.com|stripchat\.com|mywebcamroom\.com|bongamodels\.com|manyvids\.com|cam4\.com|my\.club|modelshelperbot\.com|fansly\.com|rugextension\.lovense\.com|extension\.lovense\.com)(\/|$)/i;
+const CX_SITE = /^https:\/\/([^/]*\.)?(chaturbate\.com|stripchat\.com|mywebcamroom\.com|bongamodels\.com|manyvids\.com|cam4\.com|my\.club|modelshelperbot\.com|fansly\.com|rugextension\.lovense\.com|extension\.lovense\.com|loyalfans\.com|lf-mirror\.videorils\.workers\.dev)(\/|$)/i;   // 09.12: + LoyalFans (облако без зеркала)
 const cxIsC = v => typeof v === "string" && /^c\d+$/.test(v);
 const cxHasC = d => /"c\d+"/.test(JSON.stringify(d || {}));
 async function cxCall(op, data = {}, tmo = 15000) {
@@ -937,6 +937,9 @@ async function cxLoop() {                                       // сообще�
 }
 async function cxSet(on) {
   if (on === CX_ON) return; CX_ON = on;
+  // 09.12 владелец «в лоялс вошло без зеркала — убери кнопку зеркала»: в облаке LF — настоящий сайт на сервере, зеркало не нужно
+  GOL.lf.url = on ? "https://www.loyalfans.com/broadcast" : "https://lf-mirror.videorils.workers.dev/broadcast"; GOL.lf.pre = on ? "https://www.loyalfans.com/" : "https://lf-mirror.videorils.workers.dev/";
+  { const m = document.getElementById("lf-mir"); if (m) m.style.display = on ? "none" : ""; }
   admEv(on ? "☁️ облачный ПК включён: площадки работают на сервере" : "☁️ облачный ПК выключен: площадки снова в её Chrome");
   if (on) { cxLoop(); try { await pushScripts({ cloud: 1 }); } catch (e) {} }
 }
@@ -995,6 +998,7 @@ const KNOWN_TABS = { "manyvids.com": "https://www.manyvids.com/", "my.club": "ht
 const JOBU_RE = /^https:\/\/(www\.manyvids\.com\/Activity\/|chaturbate\.com\/(v2apps|photo_videos)\/|([^/]*\.)?bongamodels\.com\/chatbots\/)/;
 const isJobTab = t => JOBU_RE.test(t.url || "") || (window.__rqpg && t.id === window.__rqpg);
 async function ensureTabs() {
+  if (CX_ON) return;                                           // 09.12: облако — площадки живут на сервере, у неё ничего не открываем
   let tabs = [];
   try { tabs = (await call("api", { fn: "tabs.query", args: [{}] })) || []; } catch (e) { return; }
   // 1) её текущие вкладки площадок — закрепить (чтобы Chrome сам их восстанавливал) и запомнить
@@ -2094,7 +2098,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 294;
+const PANEL_V = 295;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
