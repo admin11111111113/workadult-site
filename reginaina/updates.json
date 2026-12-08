@@ -1,0 +1,129 @@
+{
+"items": [
+{
+"id": "helper",
+"name": "Помощник (расширение Chrome)",
+"ver": "2.1",
+"url": "helper.zip",
+"help": "helper.html",
+"note": "2.1 — сам включает эфир Cam4 у тебя в Chrome. Обновить: скачай → распакуй с заменой в C:\\reginainaHelper → chrome://extensions → круглая стрелка у reginaina Helper."
+},
+{
+"id": "stream_ready",
+"name": "Подготовка к эфиру (запускать перед стримом)",
+"ver": "1.0",
+"url": "stream_ready.zip",
+"note": "Чистит временные файлы, закрывает Steam и Epic Games, выключает SysMain (чтобы диск не фризил), открывает Монитор ресурсов и запускает OBS с высоким приоритетом. Распакуй на рабочий стол → двойной клик по «Подготовка к эфиру.bat» → на вопрос Windows нажми «Да». Если Windows покажет синее окно «Защитник» — «Подробнее» → «Выполнить в любом случае». Работает, если OBS стоит по обычному пути."
+},
+{
+"id": "rustdesk",
+"name": "RustDesk (удалённый доступ — админ помогает с твоего ПК)",
+"ver": "1.5.4",
+"url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.4/rustdesk-1.5.4-x86_64.exe",
+"help": "https://github.com/rustdesk/rustdesk/releases/latest",
+"note": "Скачай → открой → «Установить». Потом настрой: ⋮ рядом с ID → Сеть → ID/Relay сервер → разблокировать → ID-сервер: 104.168.226.125, Relay-сервер: 104.168.226.125, Key: 4UVbjqnuUMfb8CmWXwmL19AjR59mmofJT4HGWozxEVY= → OK (внизу должно стать «Готово»). Потом: Настройки → Безопасность → «Разблокировать» → «Использовать постоянный пароль» → «Установить постоянный пароль» → впиши пароль QAZxsw123 (два раза) → OK. Свой ID скажи админу."
+},
+{
+"id": "brb",
+"name": "Заставка #BRB «Скоро вернусь» (для перерыва в эфире)",
+"ver": "1.0",
+"url": "brb.jpg",
+"note": "Когда отходишь — показываешь её вместо камеры. В OBS: сделай отдельную сцену «Перерыв» → «Источники» → «+» → «Изображение» → этот файл → растяни на весь экран. Отошла — переключилась на сцену «Перерыв», вернулась — обратно."
+},
+{
+"id": "dmca",
+"name": "Значок © DMCA «Защищено» (картинка для эфира)",
+"ver": "1.0",
+"url": "dmca_badge.png",
+"note": "Отпугивает тех, кто записывает и сливает эфиры. В OBS: «Источники» → «+» → «Изображение» → выбери этот файл → уменьши и поставь в угол кадра."
+},
+{
+"id": "obs",
+"name": "OBS Studio (программа для эфира)",
+"ver": "33.0.3",
+"url": "https://github.com/obsproject/obs-studio/releases/download/33.0.3/OBS-Studio-33.0.3-Windows-x64-Installer.exe",
+"help": "https://obsproject.com/download",
+"note": "Если OBS уже стоит — просто установи поверх, все сцены и настройки сохранятся. Перед установкой закрой OBS."
+},
+{
+"id": "obs_multi",
+"name": "Множественный вывод (плагин OBS — эфир сразу на несколько сайтов)",
+"ver": "0.7.4.5",
+"url": "https://github.com/sorayuki/obs-multi-rtmp/releases/download/0.7.4.5/obs-multi-rtmp-0.7.4.5-windows-x64-Installer.exe",
+"help": "https://github.com/sorayuki/obs-multi-rtmp/releases",
+"note": "Ставить ПОСЛЕ OBS. Закрой OBS → установи → открой OBS: справа появится панель «Множественный вывод». Настройки площадок сохраняются."
+},
+{
+"id": "chrome",
+"name": "Google Chrome (браузер)",
+"ver": "свежий",
+"url": "https://dl.google.com/chrome/install/ChromeStandaloneSetup64.exe",
+"help": "https://www.google.com/chrome/",
+"note": "Полный установщик Chrome (64-бит). Если Chrome уже стоит — он обновится, закладки и вход на сайты сохранятся."
+},
+{
+"id": "tg",
+"name": "Telegram для ПК",
+"ver": "7.4.7",
+"url": "https://telegram.org/dl/desktop/win64",
+"help": "https://desktop.telegram.org/",
+"note": "Скачай → открой → «Установить». Потом войди по номеру телефона или QR-кодом с телефона (Телеграм на телефоне → Настройки → Устройства → Подключить устройство)."
+},
+{
+"id": "shine",
+"name": "Shine Browser (браузер для моделей)",
+"ver": "07.03.2026",
+"url": "https://ru.imshinemodel.com/browser/download/shine/ShineBrowser_win_x86_64.exe",
+"help": "https://ru.imshinemodel.com/browser/",
+"note": "Стримы и чаты с разных сайтов в одном окне, встроенный обход блокировок. Скачай (~170 МБ) → открой → «Установить» → войди своим логином ShineModel."
+},
+{
+"id": "splitcam",
+"name": "SplitCam (камера для нескольких программ сразу)",
+"ver": "02.11.2026",
+"url": "https://splitcam.com/win-download/SplitCamSetup_x64.msi",
+"help": "https://splitcam.com/download",
+"note": "Скачай (файл большой, ~500 МБ) → открой → «Установить»."
+},
+{
+"id": "klite",
+"name": "K-Lite Codec Pack Mega (кодеки — чтобы любые видео открывались)",
+"ver": "20.2.0",
+"url": "https://files2.codecguide.com/K-Lite_Codec_Pack_2020_Mega.exe",
+"help": "https://codecguide.com/download_k-lite_codec_pack_mega.htm",
+"note": "Скачай → открой → везде «Next» (ничего не меняй) → «Install»."
+},
+{
+"id": "winrar",
+"name": "WinRAR (открывать архивы ZIP/RAR)",
+"ver": "7.23",
+"url": "https://www.rarlab.com/rar/winrar-x64-723.exe",
+"help": "https://www.rarlab.com/download.htm",
+"note": "Скачай → открой → «Install» → «OK» → «Done». Потом архив: правой кнопкой → «Извлечь в текущую папку»."
+},
+{
+"id": "lov_connect",
+"name": "Lovense Connect (программа на ПК)",
+"ver": "2.5.2.1",
+"url": "https://www.lovense.com/files/apps/connect/Lovense_Connect.exe?v=2.5.2.1",
+"help": "https://www.lovense.com/cam-model/download",
+"note": "Через неё подключаются игрушки к компьютеру (USB-адаптер Lovense в ноутбуке). Должна быть запущена во время эфира. Скачай → открой файл → «Установить»."
+},
+{
+"id": "lov_ext",
+"name": "Lovense Cam Extension (расширение Chrome)",
+"ver": "31.6.9",
+"url": "https://www.lovense.com/files/apps/cam/lovense_cam.zip?v=v3",
+"help": "https://www.lovense.com/cam-model/extension",
+"note": "Связывает игрушку с Чатуром/Стрипом/Бонгой (чаевые → вибрация). Архив распакуй в C:\\LovenseCam → в Chrome открой chrome://extensions → справа вверху «Режим разработчика» → «Загрузить распакованное» → выбери папку C:\\LovenseCam. Если уже стоит старое — сначала удали его там же."
+},
+{
+"id": "lov_obs",
+"name": "Lovense OBS Toolset (для OBS, Windows 64-бит)",
+"ver": "2.5.2",
+"url": "https://www.lovense.com/files/apps/cam/obs/Lovense_OBS_Toolset_x64.exe?v=2.5.2",
+"help": "https://www.lovense.com/cam-model/extension",
+"note": "Показывает на экране эфира меню чаевых и уровни вибрации. Закрой OBS → установи → открой OBS снова."
+}
+]
+}
