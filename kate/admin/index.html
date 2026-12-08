@@ -91,8 +91,8 @@ async function load(clear) {
   { const f = (st.live || {}).fs || {}; dot("fs", on ? !!f.on : null, on ? (f.on ? "в эфире" : "не в эфире") : ""); }   // 26.11 владелец: «и у меня добавь Fansly»
   { const c = (st.live || {}).c4 || {}, v = st.c4v || {}, tk = (st.etk || {}).c4 || 0;   // 04.12 владелец: «сделай мне кам4 в мою панель»
     dot("c4", on ? !!c.on : null, on ? (c.on ? "в эфире" + (v.n != null ? " · 👀 " + v.n : "") + (v.priv ? " · 🔒 приват" : "") : "не в эфире") + " · 💰 " + tk + " tk" + (v.who ? " от " + v.who : "") : ""); }
-  { const f = (st.live || {}).lf || {}, us = +((st.etk || {}).lf || 0);   // 08.12 владелец: «LoyalFans — и у меня проверь»
-    dot("lf", on ? !!f.on : null, on ? (f.on ? "в эфире" : "не в эфире") + " · 💰 $" + us.toFixed(2).replace(/\.00$/, "") + (f.on ? " за эфир" : " сегодня") : ""); }
+  { const f = (st.live || {}).lf || {}, e = st.etk || {}, tk = u => Math.round((+u || 0) * 20);   // 08.12 владелец: «не долларами, а токенами на всех площадках» ($1 = 20 tk)
+    dot("lf", on ? !!f.on : null, on ? (f.on ? "в эфире · 💰 " + tk(e.lf) + " tk за эфир · " : "не в эфире · 💰 ") + tk(e.lfd != null ? e.lfd : e.lf) + " tk сегодня" : ""); }
   $("#s-tot").textContent = ((st.tot || {}).cb || 0) + ((st.tot || {}).sc || 0) + " tk";
   if (!localStorage.noImg) $("#shot").src = st.shot || "";
   $("#stream").textContent = st.stream || ""; $("#hint").textContent = st.hint || "";
