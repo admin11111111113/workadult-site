@@ -210,11 +210,43 @@ window.addEventListener("error", ev => panErr("JS панели", String(ev.messa
 window.addEventListener("unhandledrejection", ev => { const r = ev.reason; const t = String((r && (r.message || r)) || ""); if (!/abort|timeout|Failed to fetch|NetworkError|Load failed/i.test(t)) panErr("JS панели (promise)", t.slice(0, 200)); });
 // 24.11 владелец: «уведомление, которое не убрать» — у подсказки крестик ✕ и сама гаснет через 3 мин; закрытую повторно не показываем
 let HINTX = "", HINTT = 0;
+// 08.12 владелец: «в подсказке указан ник того, кому надо написать, но ник не кликабелен» — в подсказках, ленте и карточках
+// любой ник знакомого мембера (в комнате, платил, есть переписка) становится ссылкой: клик → его переписка (общий обработчик .nm[data-p])
+function nickIdx() {
+  const m = new Map(), add = (p, w) => { w = String(w || "").trim(); if (!p || w.length < 3 || /^\d+$/.test(w) || /^(notice|админ|бот|ты)$/i.test(w)) return; const k = w.toLowerCase(); if (!m.has(k)) m.set(k, new Map()); m.get(k).set(p, w); };
+  try { for (const k in ROOM) { const i = k.indexOf("|"); if (i > 0) add(k.slice(0, i), k.slice(i + 1)); } } catch (e) {}
+  try { for (const p in ROOMU2) for (const x of (ROOMU2[p].list || [])) add(p, x.who); } catch (e) {}
+  try { for (const x of WALLMSG.slice(-300)) if (!x.me) add(x.p, x.who); } catch (e) {}
+  try { for (const x of LASTFEED.slice(-300)) add(x.p, x.who); } catch (e) {}
+  try { for (const x of [...PAIDQ, ...VIPQ]) add(x.p, x.who); } catch (e) {}
+  return m;
+}
+function linkNicks(root) {
+  if (!root) return;
+  const idx = nickIdx(); if (!idx.size) return;
+  const keys = [...idx.keys()].sort((a, b) => b.length - a.length).slice(0, 800).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const re = new RegExp("(?<![\\p{L}\\p{N}_])(" + keys.join("|") + ")(?![\\p{L}\\p{N}_])", "giu");
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
+  while (w.nextNode()) { const n = w.currentNode, el = n.parentElement; if (!el || el.closest(".nm,.wh,a,button,input,textarea,script,style,.pf")) continue; re.lastIndex = 0; if (re.test(n.nodeValue)) nodes.push(n); }
+  for (const n of nodes) {
+    const row = n.parentElement.closest(".nf,.pq,.pm,#hint"), pf = row && row.querySelector('[class*="pf-"],[data-p]');
+    const pref = pf ? (pf.dataset.p || ((String(pf.className).match(/pf-(\w+)/) || [])[1] || "")) : "";
+    const frag = document.createDocumentFragment(); let last = 0, t = n.nodeValue; re.lastIndex = 0; let mm;
+    while ((mm = re.exec(t))) {
+      const ps = idx.get(mm[1].toLowerCase()); if (!ps) continue;
+      const p = ps.has(pref) ? pref : [...ps.keys()].pop(), who = ps.get(p);
+      frag.append(t.slice(last, mm.index));
+      const b = document.createElement("b"); b.className = "nm"; b.dataset.p = p; b.dataset.who = who; b.title = "открыть переписку"; b.style.textDecoration = "underline"; b.textContent = mm[1];
+      frag.append(b); last = mm.index + mm[1].length;
+    }
+    if (last) { frag.append(t.slice(last)); n.replaceWith(frag); }
+  }
+}
 function hint(t) { const h = $("#hint"); h.innerHTML = t; h.style.display = t ? "" : "none"; const tx = h.innerText; admEv(tx);
   if (tx && tx === HINTX) { hintOff(); return; }
   const b = document.createElement("span"); b.textContent = "✕"; b.title = "убрать";
   b.style.cssText = "float:right;cursor:pointer;font-size:22px;line-height:1;margin:-4px 0 4px 10px;color:#fff;opacity:.8";
-  b.onclick = () => { HINTX = tx; hintOff(); }; h.prepend(b);
+  b.onclick = () => { HINTX = tx; hintOff(); }; h.prepend(b); try { linkNicks(h); } catch (e) {}
   clearTimeout(HINTT); HINTT = setTimeout(hintOff, 180000); }
 function hintOff() { clearTimeout(HINTT); $("#hint").innerHTML = ""; $("#hint").style.display = "none"; }   // 24.11 владелец: пустую рамку «подсказки появятся тут» не показывать
 function dot(k, on, txt) { $("#d-" + k).className = "dot " + (on ? "ok" : "no"); if (txt !== undefined && $("#s-" + k)) $("#s-" + k).textContent = txt; }
@@ -1413,6 +1445,7 @@ function feedShow(l, force) {
     ...HMLOG.map(x => ({ k: x.ft || "", s: "", h: () => hmOne(x) }))].sort((a, b) => a.k.localeCompare(b.k)).slice(-250);
   const all = []; for (const y of all0) { const z = all[all.length - 1]; if (z && y.s && z.s === y.s && (y.k || "").slice(0, 15) === (z.k || "").slice(0, 15)) { z.n = (z.n || 1) + 1; z.k = y.k; continue; } all.push(y); }
   el.innerHTML = all.slice(-200).reverse().map(x => x.h(x.n || 1)).join("") || '<div class="chat" style="color:#667">пока тихо — тут будут донаты, сообщения из чатов, что бот написал и сообщения админа</div>';
+  try { linkNicks(el); } catch (e) {}   // 08.12: ники в текстах ленты — ссылки на переписку
   if (fresh) { try { const a = new AudioContext(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination);
     g.gain.setValueAtTime(.15, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .25); o.start(); o.stop(a.currentTime + .25); } catch (e) {} }
   FEEDSEEN = l.map(x => x.id);
@@ -1862,6 +1895,7 @@ async function privSay(ownerText, op, fromHub) {
 let PAIDQ = [], PAIDBEEP = 0;
 function paidShow() {
   $("#paidq").innerHTML = PAIDQ.map((x, i) => `<div class="pq"><span class="tk">${x.tk ? x.tk + " tk" : "💰"}</span><div class="tx"><b class="nm" data-p="${esc(x.p)}" data-who="${esc(x.who)}" title="открыть переписку" style="text-decoration:underline">${esc(x.who)}</b> (${esc(PN4[x.p] || x.p)}) оплатил «${esc(x.what)}»<div class="do">👉 ${esc(x.act)}</div></div>${isC2C(x) ? `<button onclick="c2cGo(${i})" style="background:#2ecc71;color:#06210f">📷 Подключиться</button>` : ""}<button onclick="paidOk(${i})">✅ OK</button></div>`).join("");
+  try { linkNicks($("#paidq")); } catch (e) {}
 }
 // 24.11 владелец: Bonga «Посмотреть камеру» оплачен → одна кнопка: помощник жмёт его ник → камера, окошко «как пачка сигарет» на странице Бонги
 const isC2C = x => x.p === "bc" && /view your cam|посмотреть камеру|c2c|cam2cam/i.test(x.what || "");
@@ -1877,6 +1911,7 @@ async function c2cGo(i) {
 let VIPQ = [], VIPBEEP = 0; const VIPSEEN = new Set(JSON.parse(localStorage.getItem("vipseen") || "[]"));
 function vipShow() {
   $("#vipq").innerHTML = VIPQ.map((x, i) => `<div class="pq" style="border-color:#4fc3f7"><span class="tk">🐳</span><div class="tx"><b class="nm" data-p="${esc(x.p)}" data-who="${esc(x.who)}" title="открыть переписку" style="text-decoration:underline">${esc(x.who)}</b> (${esc(PN4[x.p] || x.p)})<div class="do">${esc(x.text)}</div></div><button onclick="vipOk(${i})">👀 Прочитала</button></div>`).join("");
+  try { linkNicks($("#vipq")); } catch (e) {}
 }
 function vipOk(i) { const x = VIPQ.splice(i, 1)[0]; if (x) admEv("👀 прочитала: зашёл " + x.who); vipShow(); }
 function vipIn(list) {
@@ -1920,7 +1955,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 276;
+const PANEL_V = 277;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
