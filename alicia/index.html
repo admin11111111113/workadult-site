@@ -196,7 +196,7 @@ const LIVE = {};                                                    // p → {on
 const ETK = { bc: 0, mv: 0, fs: 0, c4: 0 };
 const ROOMU2 = {};                                                  // 24.11: p → {t, list:[{who,lvl,uid,lg}]} — все зрители с токенами из её вкладок
 const ROOM = {};                                                 // "p|ник" → кто писал в чате комнаты за последний час
-function showTot() { const L = p => !LIVE[p] ? "" : LIVE[p].on ? "🟢 в эфире · " : "🔴 не в эфире · ";
+function showTot() { if ($("#t-lf")) $("#t-lf").textContent = "💰 $" + (+ETK.lf || 0).toFixed(2).replace(/\.00$/, "") + ((LIVE.lf && LIVE.lf.on) ? " за эфир" : " сегодня"); const L = p => !LIVE[p] ? "" : LIVE[p].on ? "🟢 в эфире · " : "🔴 не в эфире · ";
   const HB = window.HUBBY || {};   // 26.11 владелец «у него 6 тыс за эфир, у неё 400»: её счёт обнулялся при каждом F5 — берём больший из её и хаба (за эфир)
   $("#t-cb").textContent = L("cb") + (HB.cb != null ? HB.cb : TOT.cb || 0) + " tk за эфир"; $("#t-sc").textContent = L("sc") + (HB.sc != null ? HB.sc : TOT.sc || 0) + " tk за эфир";
   $("#t-bc").textContent = "💰 " + (LIVE.bc && LIVE.bc.on && ETK.bcl != null ? ETK.bcl + " tk за эфир · " : "") + ETK.bc + " tk сегодня"; $("#t-mv").textContent = "💰 " + ETK.mv + " tk за эфир"; $("#t-fs").textContent = "💰 $" + (ETK.fs || 0) + " за эфир"; $("#t-c4").textContent = (ETK.c4 ? ("💰 " + ETK.c4 + " tk за эфир") : ("💰 " + (ETK.c4life || 0) + " tk всего"));
@@ -1484,6 +1484,7 @@ async function hubSync() {
   // её вкладка сайта молчит (закрыта / скрипт не подцепился) → статус эфира от хаба (он сам спрашивает сайты)
   if (alive) for (const k of ["mv", "sc", "cb", "bc", "fs", "lf", "c4"]) liveSet(k, "hub", !!(h.live_on || {})[k], "hub");
   if (alive && (h.live_on || {}).c4) window.HUBC4 = Date.now();   // 05.12: хаб видит Cam4 в эфире (по API Cam4) — вкладку Cam4 не трогаем
+  if (alive && h.lfusd != null) { ETK.lf = +h.lfusd || 0; showTot(); }   // 08.12 владелец: LoyalFans — сколько пришло за эфир
   if (alive && h.ltk) { ETK.fs = h.ltk.fs || 0; ETK.c4 = h.ltk.c4 || 0; ETK.c4life = h.c4life || 0; window.HUBBY = h.ltk; showTot(); }
   // 26.11 владелец «рамка не загорается зелёным, когда донаты»: её вкладки донаты почти не шлют — светим, как в его консоли, по счётчикам хаба (за эфир + за сегодня), все площадки
   if (alive) { const cur = {}; for (const src of [h.ltk || {}, h.today || {}]) for (const k in src) cur[k] = (cur[k] || 0) + (+src[k] || 0);
@@ -1955,7 +1956,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 277;
+const PANEL_V = 278;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
