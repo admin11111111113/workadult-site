@@ -889,7 +889,7 @@ function callLocal(op, data = {}, tmo = 15000) { return new Promise(r => { if (!
 // Вкладки площадок живут на облачном ПК; её панель видит их как свои (id «c123»): команды → хаб → Помощник на сервере, сообщения скриптов площадок ← оттуда же.
 // Её Chrome остаётся для панели, OBS, Lovense; её вкладки площадок в облачном режиме панель не трогает (их можно закрыть).
 let CX_ON = false, CX_SEQ = 0, CX_RUN = 0;
-const CX_SITE = /^https:\/\/([^/]*\.)?(chaturbate\.com|stripchat\.com|mywebcamroom\.com|bongamodels\.com|manyvids\.com|cam4\.com|loyalfans\.com|lf-mirror\.videorils\.workers\.dev|my\.club|modelshelperbot\.com|fansly\.com|rugextension\.lovense\.com|extension\.lovense\.com)(\/|$)/i;
+const CX_SITE = /^https:\/\/([^/]*\.)?(chaturbate\.com|stripchat\.com|mywebcamroom\.com|bongamodels\.com|manyvids\.com|cam4\.com|my\.club|modelshelperbot\.com|fansly\.com|rugextension\.lovense\.com|extension\.lovense\.com)(\/|$)/i;
 const cxIsC = v => typeof v === "string" && /^c\d+$/.test(v);
 const cxHasC = d => /"c\d+"/.test(JSON.stringify(d || {}));
 async function cxCall(op, data = {}, tmo = 15000) {
@@ -2094,7 +2094,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 293;
+const PANEL_V = 294;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
