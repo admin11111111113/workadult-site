@@ -82,7 +82,10 @@
       if (b.closest("[class*=msg-list], [class*=message-list], .js-chat_msg, [class*=chat-message i], [class*=messages-list i]")) continue;   // 25.11: строка чата «X хочет приват (start private show)» висит и после отказа — это не запрос
       let c = b; for (let i = 0; i < 7 && c.parentElement; i++) { c = c.parentElement; const t = (c.innerText || ""); if (t.length > 700) break;
         if (/друз|friend|bạn bè|подписк|follow/i.test(t)) break;    // заявка в друзья / уведомления — не приват (SC 22.11)
-        if (PRIV.test(t)) { found = { acc: b, box: c }; break; } }
+        if (PRIV.test(t)) {
+          // 08.12 владелец «на Бонге запрос привата вылез, а привата нет»: окошко ЛИЧКИ (поле ввода + «Принять» + его/бота текст про приват) — не запрос привата
+          if ([...c.querySelectorAll("textarea,input[type=text],input:not([type]),[contenteditable=true]")].some(vis)) break;
+          found = { acc: b, box: c }; break; } }
       if (found) break;
     }
     if (found) {
