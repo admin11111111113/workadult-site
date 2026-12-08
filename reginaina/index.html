@@ -1687,7 +1687,7 @@ function wallOne(x, n) {
       `${x.ru ? esc(x.ru) : '<span style="color:#889">⏳ перевожу…</span>'}` +                    // только по-русски, английский не показываем
 
       `<div style="display:flex;gap:5px;margin-top:4px"><input id="wi-${x.id}" placeholder="ответить ему по-русски… (Esc — закрыть)" style="margin:0;padding:5px 8px;font-size:14px;display:${WOPEN === x.id ? '' : 'none'}" onkeydown="if(event.key==='Enter')wallSay('${x.id}');if(event.key==='Escape'){this.style.display='none';WOPEN=''}">` +
-      `<button style="padding:5px 10px;font-size:13px" onclick="wallSay('${x.id}')">✍️ Ответить</button><button style="padding:5px 10px;font-size:13px;background:#6e2a30" onclick="wallBot('${x.id}')">🤖 Бот</button></div></div>`);
+      `<button style="padding:5px 10px;font-size:13px" onclick="wallSay('${x.id}')">✍️ Ответить</button><button style="padding:5px 10px;font-size:13px;background:#6e2a30" onclick="wallBot('${x.id}')">🤖 Бот</button>${x.rs ? `<span style="align-self:center;font-size:13px;font-weight:700;color:${/✅/.test(x.rs) ? '#7dffa8' : /⚠/.test(x.rs) ? '#ff8a8a' : '#ffd76a'}">${esc(x.rs)}</span>` : ""}</div></div>`);
 }
 // в чат сайта: «@ник текст» на его языке (пишет по-русски — уходит по-русски)
 async function roomSay(p, who, ru, his, bot, out0) {
@@ -1708,15 +1708,25 @@ async function wallSay(id) {
   if (inp && inp.style.display === "none") { WOPEN = id; inp.style.display = ""; inp.focus(); return; }
   if (!x || !t) return;
   inp.value = ""; WOPEN = ""; const st = document.createElement("div"); st.style.cssText = "position:fixed;right:18px;bottom:18px;z-index:99999;background:#222;border:2px solid #ffd76a;border-radius:10px;padding:10px 14px;color:#ffd76a;font-size:15px;max-width:420px;box-shadow:0 4px 18px #000a"; st.textContent = "⏳ " + x.who + ": отправляю «" + t + "»"; document.body.appendChild(st);
+  x.rs = "⏳ отправляю…"; wallShow(true);   // 08.12 владелец: «ответ отправлен» — прямо справа от кнопки «Бот»
   await roomSay(x.p, x.who, t, x.text, false);   // 06.12 владелец: «нажал, написал — не вижу, ушло ли» — статус прямо под сообщением
   const w = Object.values(WSAY).reverse().find(y => y.to === x.who && y.ru === t); const ok = w && /✅|✓/.test(w.st || ""), bad = w && /⚠/.test(w.st || "");
-  st.style.color = ok ? "#7dffa8" : bad ? "#ff8a8a" : "#ffd76a"; st.style.borderColor = st.style.color; setTimeout(() => st.remove(), 8000); st.textContent = x.who + ": " + (ok ? "✅ ушло: «" : bad ? (w.st + ": «") : "⏳ ушло в очередь: «") + t + "»" + (w && w.out ? " → " + w.out.replace(/^@\S+\s*/, "") : "");
+  st.style.color = ok ? "#7dffa8" : bad ? "#ff8a8a" : "#ffd76a"; st.style.borderColor = st.style.color; setTimeout(() => st.remove(), 8000); wallRs(x, w); st.textContent = x.who + ": " + (ok ? "✅ ушло: «" : bad ? (w.st + ": «") : "⏳ ушло в очередь: «") + t + "»" + (w && w.out ? " → " + w.out.replace(/^@\S+\s*/, "") : "");
+}
+// 08.12: статус ответа на самом сообщении; если ещё ⏳ — перепроверяем, пока не станет ✅/⚠
+function wallRs(x, w, n) {
+  const s = w && w.st || "";
+  x.rs = /✅|✓/.test(s) ? "✅ ответ отправлен" : /⚠/.test(s) ? s.replace(/^⚠\s*/, "⚠ не ушло: ") : "⏳ отправляю…";
+  wallShow(true);
+  if (/⏳/.test(x.rs) && (n || 0) < 6) setTimeout(() => wallRs(x, w, (n || 0) + 1), 2000);
 }
 async function wallBot(id) {
   const x = WALLMSG.find(y => y.id === id); if (!x) return;
+  x.rs = "⏳ бот пишет…"; wallShow(true);
   const j = await pq({ op: "botreply", p: x.p, who: x.who, uid: x.uid, text: x.text });
-  if (!j || !j.text) { admEv("⚠ бот не смог ответить: " + ((j && j.err) || "")); return; }
-  roomSay(x.p, x.who, j.ru || j.text, x.text, true, j.text);
+  if (!j || !j.text) { x.rs = "⚠ бот не смог ответить"; wallShow(true); admEv("⚠ бот не смог ответить: " + ((j && j.err) || "")); return; }
+  const ru = j.ru || j.text; await roomSay(x.p, x.who, ru, x.text, true, j.text);
+  wallRs(x, Object.values(WSAY).reverse().find(y => y.to === x.who && y.ru === ru));
 }
 function privSel(p) { PSEL = p; PUNREAD[p] = 0; privShowChat(); }
 // 25.11 владелец «почему не по-русски»: его строки в привате — перевод на русский (оригинал мелко под ним)
@@ -1844,7 +1854,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 264;
+const PANEL_V = 265;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
