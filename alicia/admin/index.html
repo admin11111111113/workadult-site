@@ -267,7 +267,8 @@ function mnOpen() {
     const f = (id, t, ph) => `<label style="display:block;margin:6px 0"><div style="font-size:13px;color:#bbb">${t}</div><input id="${id}" placeholder="${ph || ""}" style="width:100%;box-sizing:border-box;padding:7px 9px;border-radius:8px;border:0;background:#2b2b2b;color:#fff;font-size:15px"></label>`;
     o.innerHTML = `<div style="background:#1b1b1b;color:#fff;border-radius:14px;padding:16px;width:min(520px,95vw);max-height:90vh;overflow:auto">
       <div style="display:flex;align-items:center"><b style="font-size:18px;flex:1">➕ Новая модель</b><button onclick="$('#mnbox').style.display='none'">✕</button></div>
-      ${f("mn_en", "Имя по-английски", "Masha")}${f("mn_pw", "Пароль её панели (придуман сам, можно поменять)", "")}
+      ${f("mn_en", "Имя по-английски", "Masha")}${f("mn_pw", "Пароль её панели", "")}
+      <button onclick="$('#mn_pw').value = hpGen()" style="background:#6a3fb5;color:#fff;font-weight:700">🎲 Сгенерировать пароль</button>
       <div style="font-size:12px;color:#9aa;margin:4px 0">Ники на Стрипе, Чатуре и Бонге хаб возьмёт сам, когда она войдёт на площадки.</div>
       <div style="margin-top:10px;display:flex;gap:8px;align-items:center"><button id="mn_go" onclick="mnGo()" style="background:#2e9e4f;color:#fff;font-weight:700">💾 Создать</button><span id="mn_m" style="color:#9aa;font-size:13px"></span></div>
       <pre id="mn_log" style="white-space:pre-wrap;font-size:12px;color:#ccc;background:#111;border-radius:8px;padding:8px;margin-top:8px;display:none;max-height:260px;overflow:auto"></pre><div id="mn_links" style="margin-top:8px"></div></div>`;
@@ -293,7 +294,7 @@ async function hpOpen() {
     o.innerHTML = `<div style="background:#1b1b1b;color:#fff;border-radius:14px;padding:16px;width:min(440px,95vw)">
       <div style="display:flex;align-items:center"><b style="font-size:18px;flex:1">🔑 Пароль ${HPNAME}</b><button onclick="$('#hpbox').style.display='none'">✕</button></div>
       <div style="margin:10px 0 4px;color:#bbb;font-size:13px">Сейчас: <b id="hp_cur" style="color:#fff">…</b> · доступ: <b id="hp_st">…</b></div>
-      <div style="display:flex;gap:8px;margin-top:8px"><button onclick="$('#hp_new').value = hpGen()" title="придумать пароль">🎲</button><input id="hp_new" placeholder="новый пароль (от 4 знаков)" style="flex:1;padding:8px 10px;border-radius:8px;border:0;background:#2b2b2b;color:#fff;font-size:15px">
+      <div style="display:flex;gap:8px;margin-top:8px"><button onclick="$('#hp_new').value = hpGen()" title="придумать пароль" style="background:#6a3fb5;color:#fff;font-weight:700">🎲 Сгенерировать</button><input id="hp_new" placeholder="новый пароль (от 4 знаков)" style="flex:1;padding:8px 10px;border-radius:8px;border:0;background:#2b2b2b;color:#fff;font-size:15px">
       <button onclick="hpSave()" style="background:#2e9e4f;color:#fff;font-weight:700">Сменить</button></div>
       <div style="display:flex;gap:8px;margin-top:10px"><button id="hp_tg" onclick="hpToggle()" style="flex:1"></button><button onclick="hpOff()" title="вход без пароля" style="opacity:.8">Без пароля</button></div>
       <div id="hp_card"></div>
