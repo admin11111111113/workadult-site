@@ -1402,7 +1402,7 @@ function feedShow(l, force) {
   // 24.11 владелец: «Подарил 1 Токен!» из чата сайта — это донат, он и так есть строкой доната; одинаковые подряд — одной строкой «N×»
   const SYS = /^\s*(notice:|(подписаться\s*)?(подарил[аи]?|tipped|sent|отправил[аи]?)\s+\d+\s*(токен|token|tk|tkn))/i;   // + «Подписаться Подарил 10 Токенов!», «Notice: …» — служебные строки Бонги
   const all0 = [...l.map(x => ({ k: x.t || "", s: x.p + "|" + x.who + "|" + (x.kind === "tip" ? "tip" + x.tk + (x.text || "") : x.text), h: n => one(x, n) })),
-    ...WALLMSG.filter(x => !x.me && (WINRE.test((x.ru || "") + " " + (x.text || "")) || ((+x.lvl || 0) >= 1 && WANTRE.test((x.ru || "") + " " + (x.text || ""))))).map(x => ({ k: x.ft || "", s: x.me ? "" : "w|" + x.p + "|" + x.who + "|" + (x.ru || x.text), h: n => wallOne(x, n) })),
+    ...WALLMSG.filter(x => !x.me && (!!winOf(x) || ((+x.lvl || 0) >= 1 && WANTRE.test((x.ru || "") + " " + (x.text || ""))))).map(x => ({ k: x.ft || "", s: x.me ? "" : "w|" + x.p + "|" + x.who + "|" + (x.ru || x.text), h: n => wallOne(x, n) })),
     ...HMLOG.map(x => ({ k: x.ft || "", s: "", h: () => hmOne(x) }))].sort((a, b) => a.k.localeCompare(b.k)).slice(-250);
   const all = []; for (const y of all0) { const z = all[all.length - 1]; if (z && y.s && z.s === y.s && (y.k || "").slice(0, 15) === (z.k || "").slice(0, 15)) { z.n = (z.n || 1) + 1; z.k = y.k; continue; } all.push(y); }
   el.innerHTML = all.slice(-200).reverse().map(x => x.h(x.n || 1)).join("") || '<div class="chat" style="color:#667">пока тихо — тут будут донаты, сообщения из чатов, что бот написал и сообщения админа</div>';
@@ -1712,11 +1712,21 @@ function feedRu(t) {
 function ruOf(x) { if (!x.ru || hasRu(x.ru)) return; const o = x.ru; tr(o, "ru").then(r => { if (r && r !== o) { x.ru = r; wallShow(); } }); }   // сообщения бота в чат — тоже по-русски
 // 24.11 владелец: стены справа нет — её сообщения идут в общую ленту слева (feedShow), тут только вёрстка одной строки
 function wallShow(force) { if (!DLG) feedShow(LASTFEED, force); }
-const WINRE = /выиграл|выиграла|победил|won\b|wins\b|winner|prize|приз\b|приз:|jackpot|джекпот|wheel of fortune|колесо фортуны/i;   // 05.12: выигрыши в играх сайтов — выделять
+// 08.12 владелец «написано ВЫИГРАЛ — СДЕЛАЙ, а что сделать?»: ник «2Twins» (в нём «wins») + «подписался» давал ложный выигрыш.
+// Теперь: слова только целиком (не кусок ника), ник из текста убираем, подписки/фолловы — не выигрыш; что выиграл — пишем в плашке.
+const WINRE = /(?<![\p{L}\d])(выиграл[аи]?|победил[аи]?|won|wins|winner|prize|приз|jackpot|джекпот|wheel of fortune|колесо фортуны)(?![\p{L}\d])/iu;
+const WINNOT = /подписал|подписаться|subscrib|follow|фоллов|в друзья|friend/i;
+function winOf(x) {
+  const nk = String(x.who || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), cut = t => nk ? String(t || "").replace(new RegExp(nk, "gi"), " ") : String(t || "");
+  const ru = cut(x.ru), en = cut(x.text), all = ru + " " + en;
+  if (!WINRE.test(all) || WINNOT.test(all)) return null;
+  const pz = t => { const m = /(?<![\p{L}\d])(?:выиграл[аи]?|won|wins|winner of|prize|приз|получил[аи]?|выпало|выпал[аи]?)(?![\p{L}\d])(?:\s*(?:приз|prize))?\s*[:\-–—]?\s*[«"']?([^«»"'.!\n]{2,70})/iu.exec(t); return m ? m[1].trim().replace(/[\s,;:]+$/, "") : ""; };
+  return { prize: pz(ru) || pz(en) };
+}   // 05.12: выигрыши в играх сайтов — выделять
 function wallOne(x, n) {
   return (x.me
     ? `<div class="pm me"><span class="tm">${esc(x.t)} ${esc(x.st || "")}</span><b style="color:#9fbaff">${x.bot ? "🤖 бот" : "ты"} → ${esc(x.to)}</b> <small style="color:#889">${esc(PN4[x.p] || x.p)}</small>: ${esc(x.ru)}</div>`   // 24.11 владелец: только по-русски, без английского дубля
-    : `<div class="pm${WINRE.test((x.ru || "") + " " + (x.text || "")) ? " game" : ""}">${WINRE.test((x.ru || "") + " " + (x.text || "")) ? '<span class="badge bg-game">🎰 ВЫИГРАЛ — СДЕЛАЙ</span> ' : ""}<span class="tm">${esc(x.t)}</span><span class="pf pf-${esc(x.p)}" style="font-size:12px;border-radius:6px;padding:2px 7px;font-weight:700">${esc(PN4[x.p] || x.p)}</span> ` +
+    : `<div class="pm${winOf(x) ? " game" : ""}">${(w => w ? `<span class="badge bg-game">🎰 ВЫИГРАЛ${w.prize ? ": «" + esc(w.prize) + "» — СДЕЛАЙ" : " — что именно, смотри в строке ниже"}</span> ` : "")(winOf(x))}<span class="tm">${esc(x.t)}</span><span class="pf pf-${esc(x.p)}" style="font-size:12px;border-radius:6px;padding:2px 7px;font-weight:700">${esc(PN4[x.p] || x.p)}</span> ` +
       `<b class="nm" data-p="${esc(x.p)}" data-who="${esc(x.who)}" data-uid="${esc(x.uid)}" style="${lvO(x.p, x.lvl, x)}">${esc(x.who)}</b>${n > 1 ? ` <b style="color:#ffd76a">${n}×</b>` : ""}: ` +           // 24.11: цвет ника и так виден — подпись «зелёный» убрана
       `${x.ru ? esc(x.ru) : '<span style="color:#889">⏳ перевожу…</span>'}` +                    // только по-русски, английский не показываем
 
@@ -1888,7 +1898,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 268;
+const PANEL_V = 269;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
