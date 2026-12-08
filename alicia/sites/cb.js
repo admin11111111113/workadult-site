@@ -28,12 +28,13 @@
     if (seen.has(n) || !n.closest || n.closest("[data-testid=chat-message]")) return;
     const box = n.closest("[class*=chat i],[id*=chat i]"); if (!box || n.querySelector("input,textarea,button")) return;
     seen.add(n);
+    // 08.12: строка списка лички «ник6:54 pmтекст» (время приклеено к нику) — не чат комнаты, отсекаем ниже по «54 pm…»
     // 07.12 аудит: в старом виде чата у строк время «10:21 PM ник: текст» → ник «10», бот отвечал «@10 …» в общий чат (36 раз с 26.11). Время срезаем.
     const t = (n.innerText || "").replace(/\s+/g, " ").trim().replace(/^\[?\d{1,2}:\d{2}(?::\d{2})?\s*(?:[AaPp]\.?[Mm]\.?)?\]?\s+/, ""); if (!t || t.length > 500 || SYS.test(t)) return;
     let k = MENUBUY.exec(t);
     if (k) return send({ type: "menubuy", p: "cb", who: k[1], what: k[2].replace(/[^\p{L}\p{N} '’&+-]/gu, "").trim() });
     if ((k = /^(\S+)\s+tipped\s+(\d+)\s+tokens?(?:\s*--\s*(.+))?$/i.exec(t))) return send({ type: "tip", p: "cb", who: k[1], tk: +k[2], what: (k[3] || "").trim() });
-    if ((k = /^([\w.\-]{2,40})\s*:\s*(.+)$/.exec(t)) && !/^\d+$/.test(k[1])) send({ type: "chat", p: "cb", who: k[1], text: k[2].slice(0, 300), lvl: 0, me: ME.test(k[1]) });
+    if ((k = /^([\w.\-]{2,40})\s*:\s*(.+)$/.exec(t)) && !/^\d+$/.test(k[1]) && !/^\d{1,2}\s*[ap]\.?m/i.test(k[2])) send({ type: "chat", p: "cb", who: k[1], text: k[2].slice(0, 300), lvl: 0, me: ME.test(k[1]) });
   }
   new MutationObserver(ms => {
     if (Date.now() - t0 < 5000) return;                                // старое при загрузке не шлём

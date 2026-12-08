@@ -1000,6 +1000,7 @@ async function lovLink() {
 const JUNK = /(undefined\s*)?-?\s*(При поддержке|Powered by|Supported by)\s*Chatbox|^\s*undefined\s*$/gi;
 function onExt(m) {
   if ((m.type === "chat" || m.type === "pm") && m.text) { m.text = String(m.text).replace(JUNK, "").trim(); if (!m.text) return; }
+  if (m.type === "chat" && m.p === "cb" && /^\d{1,2}\s*[ap]\.?m/i.test(String(m.text || "").trim())) return;   // 08.12 владелец «мусорные строки убирай»: превью лички Чатура «ник6:54 pmтекст» → ник «Tник6», текст «54 pm…» — не чат
   if (m.type === "chat" && m.p === "cb" && /^\d{1,2}$/.test(String(m.who || "").trim())) {   // 07.12 аудит: старый cb.js во вкладке — время «10:21 PM ник: …» давало ник «10» (бот отвечал «@10 …»)
     const t = String(m.text || "").replace(/^\d{2}(?::\d{2})?\s*(?:[AaPp]\.?[Mm]\.?)?\s+/, ""); let k;
     if ((k = /^(\S+)\s+tipped\s+(\d+)\s+tokens?(?:\s*--\s*(.+))?$/i.exec(t))) m = { type: "tip", p: "cb", who: k[1], tk: +k[2], what: (k[3] || "").trim() };
@@ -1898,7 +1899,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 270;
+const PANEL_V = 271;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
