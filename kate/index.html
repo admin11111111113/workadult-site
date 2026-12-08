@@ -883,8 +883,63 @@ const SITES = [
   // значок 💋 на сайтах убран (21.11): всё управление Lovense — тут, в панели
 ];
 const LOV_PAGE = "https://rugextension.lovense.com/cam-model/pages/settings/";   // cam_model (с _) = 404
-function call(op, data = {}, tmo = 15000) { return new Promise(r => { if (!port) return r({ error: "нет связи" }); const rid = ++RID; WAIT[rid] = r;
+function callLocal(op, data = {}, tmo = 15000) { return new Promise(r => { if (!port) return r({ error: "нет связи" }); const rid = ++RID; WAIT[rid] = r;
   port.postMessage({ op, rid, ...data }); setTimeout(() => { if (WAIT[rid]) { delete WAIT[rid]; r({ error: "timeout" }); } }, tmo); }); }
+// ── 09.12 владелец «панель ей на телефоне/ПК, на сервере дубля не надо, сервер пусть общается с её панелью»: ОБЛАКО.
+// Вкладки площадок живут на облачном ПК; её панель видит их как свои (id «c123»): команды → хаб → Помощник на сервере, сообщения скриптов площадок ← оттуда же.
+// Её Chrome остаётся для панели, OBS, Lovense; её вкладки площадок в облачном режиме панель не трогает (их можно закрыть).
+let CX_ON = false, CX_SEQ = 0, CX_RUN = 0;
+const CX_SITE = /^https:\/\/([^/]*\.)?(chaturbate\.com|stripchat\.com|mywebcamroom\.com|bongamodels\.com|manyvids\.com|cam4\.com|loyalfans\.com|lf-mirror\.videorils\.workers\.dev|my\.club|modelshelperbot\.com|fansly\.com|rugextension\.lovense\.com|extension\.lovense\.com)(\/|$)/i;
+const cxIsC = v => typeof v === "string" && /^c\d+$/.test(v);
+const cxHasC = d => /"c\d+"/.test(JSON.stringify(d || {}));
+async function cxCall(op, data = {}, tmo = 15000) {
+  const rq = RQ_H; if (!rq) return { error: "хаб не на связи" };
+  try { const j = await (await fetch(rq.url + "/cx/call?k=" + rq.k, { method: "POST", body: JSON.stringify({ op, ...data, tmo }), headers: { "content-type": "text/plain" }, signal: AbortSignal.timeout(tmo + 8000) })).json();
+    return j.error ? { error: j.error } : j.res; } catch (e) { return { error: "облако: " + (e.message || e) }; }
+}
+function cxWhere(op, d) {                                       // "c" — облако, "l" — её Chrome, "b" — оба
+  if (op === "scripts" || op === "push") return "b";
+  if (cxHasC(d)) return "c";
+  if (op === "api") {
+    const a0 = (d.args || [])[0];
+    if (d.fn === "tabs.query") return "q";
+    if (d.fn === "tabs.create" && a0 && CX_SITE.test(a0.url || "")) return "c";
+    return "l";
+  }
+  if (["exec", "tclick", "reload", "openTab"].includes(op)) {
+    const u = d.url || d.prefix || ""; if (u && CX_SITE.test(u)) return "c";
+    if (d.re) { try { const re = new RegExp(d.re); if (["https://chaturbate.com/b/", "https://stripchat.com/", "https://bongamodels.com/console", "https://www.manyvids.com/", "https://www.cam4.com/", "https://my.club/"].some(x => re.test(x))) return "c"; } catch (e) {} }
+  }
+  return "l";
+}
+async function call(op, data = {}, tmo = 15000) {
+  if (!CX_ON) return callLocal(op, data, tmo);
+  const w = cxWhere(op, data);
+  if (w === "c") return cxCall(op, data, tmo);
+  if (w === "b") { const [a, b] = await Promise.all([callLocal(op, data, tmo), cxCall(op, data, tmo)]); return a && !a.error ? a : b; }
+  if (w === "q") {                                              // вкладки: её Chrome без площадок + облачные
+    const [a, b] = await Promise.all([callLocal(op, data, tmo), cxCall(op, data, tmo)]);
+    return [...(Array.isArray(a) ? a.filter(t => !CX_SITE.test(t.url || "")) : []), ...(Array.isArray(b) ? b : [])];
+  }
+  return callLocal(op, data, tmo);
+}
+async function cxLoop() {                                       // сообщения скриптов площадок с облака → как от её Помощника
+  if (CX_RUN) return; CX_RUN = 1;
+  while (CX_ON) {
+    const rq = RQ_H; if (!rq) { await new Promise(z => setTimeout(z, 3000)); continue; }
+    try { const j = await (await fetch(rq.url + "/cx/poll?k=" + rq.k + "&since=" + CX_SEQ, { cache: "no-store", signal: AbortSignal.timeout(30000) })).json();
+      if (j.off) break; if (j.seq < CX_SEQ) CX_SEQ = 0;
+      for (const m of j.msgs || []) { try { onExt(m); } catch (e) {} }
+      CX_SEQ = j.seq || CX_SEQ;
+    } catch (e) { await new Promise(z => setTimeout(z, 3000)); }
+  }
+  CX_RUN = 0;
+}
+async function cxSet(on) {
+  if (on === CX_ON) return; CX_ON = on;
+  admEv(on ? "☁️ облачный ПК включён: площадки работают на сервере" : "☁️ облачный ПК выключен: площадки снова в её Chrome");
+  if (on) { cxLoop(); try { await pushScripts({ cloud: 1 }); } catch (e) {} }
+}
 async function hash(s) { return [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].slice(0, 8).map(b => b.toString(16).padStart(2, "0")).join(""); }
 const CODE = {};
 async function pushScripts(o = {}) {
@@ -896,6 +951,7 @@ async function pushScripts(o = {}) {
     return { id: x.id, matches: m, allFrames: !!x.allFrames, world: x.world, runAt: x.runAt, code: (x.go ? "var GO_UNTIL=" + GO_UNTIL + ";\n" : "") + code };
   }))).filter(x => x.matches.length);
   if (o.step1) { const r = await call("scripts", { list, reload: true }); await call("set", { key: "scriptsHash", val: "" }); return r; }
+  if (o.cloud) { const hc = await hash(JSON.stringify(list)); if (localStorage.cxScripts !== hc) { const r = await cxCall("scripts", { list, reload: true }, 30000); if (!r || !r.error) localStorage.cxScripts = hc; } return; }
   const h = await hash(JSON.stringify(list)), was = await call("get", { key: "scriptsHash" });
   if (h !== was) { const r = await call("scripts", { list, reload: false }); /* открытые вкладки НЕ перезагружаем — эфир/подтверждения */ if (!r.error) await call("set", { key: "scriptsHash", val: h }); }
   // 24.11: помощник поставили заново (его память пустая) — в уже открытые вкладки сайтов скрипты сами не попадут.
@@ -1505,6 +1561,7 @@ async function hubSync() {
   if (h.fsv) FSV = h.fsv;
   if (h.c4v) C4V = h.c4v;
   RQ_H = alive && h.rq && h.rq.url ? h.rq : null;
+  if (alive && h.cx != null) cxSet((!!h.cx || /[?&]cx=1/.test(location.search)) && !!RQ_H);   // ?cx=1 — проверка облака в отдельной вкладке
   CLOUDK = alive && h.cloudk ? h.cloudk : CLOUDK; if ($("#cloudpl")) $("#cloudpl").style.display = CLOUDK && RQ_H ? "" : "none";
   feedShow(alive ? h.feed || [] : null);
   // 05.12 владелец: «сам перезагружай её страницу после изменений» — хаб/админ ставит rl, панель перезагружается (не в привате и не при загрузке кастома)
@@ -2037,7 +2094,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 292;
+const PANEL_V = 293;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
