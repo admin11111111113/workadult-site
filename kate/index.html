@@ -68,7 +68,7 @@ input{font:inherit;padding:8px;border-radius:8px;border:1px solid #444;backgroun
  <div class="pl site" style="display:none"><span class="dot" id="d-fs"></span>Fansly<small id="s-fs">через OBS</small><small id="t-fs"></small><label class="au"><input type="checkbox" id="a-fs" onchange="autoSet('fs',this.checked)"> авто</label></div>
  <div class="pl site" style="padding-right:112px"><span class="dot" id="d-lf"></span>LoyalFans<small id="s-lf">эфир с сайта</small><small id="t-lf"></small><label class="au"><input type="checkbox" id="a-lf" onchange="autoSet('lf',this.checked)"> авто</label><button class="pzb" id="lf-mir" style="right:68px;background:#3a3f4b;border-color:#777" onclick="lfMirror(this)" title="LoyalFans: запросить новое зеркало-вход (если перестало пускать)">🪞</button><button class="pzb tg off" id="go-lf" onclick="siteGoLive('lf')" title="LoyalFans: включить / выключить эфир"></button></div>
  <span style="margin-left:auto"></span>
- <div id="topr"> <div class="pl mini"><span class="dot" id="d-obs"></span>OBS<small id="s-obs">…</small></div> <div class="pl mini"><span class="dot" id="d-ext"></span>Помощник<small id="s-ext">…</small></div> <div class="pl mini" id="custpl" style="cursor:pointer" onclick="custOpen()" title="Видео на заказ">🎬 Кастом <span id="custn"></span><small id="custs">нет заказов</small></div> <div class="pl mini" style="cursor:pointer;background:#5a3d8a" onclick="audOpen()" title="Бот проверит твой профиль: манеру общения, прайс, платящих, заработок — и даст план">📊 Оценка<small id="s-aud">профиля</small></div> <div class="pl mini" style="cursor:pointer;background:#1f5f3a" onclick="techOpen()" title="Что-то не работает на ПК или в панели? Спроси — помощник подскажет (можно со скрином)">🛠 Помощь<small>если не работает</small></div> <div class="pl mini" style="cursor:pointer" onclick="updOpen()" title="Скачать обновления">⬇️ Обновления<small id="s-upd">скачать</small></div> <div class="pl mini" style="cursor:pointer" onclick="libOpen()" title="Её фото и видео — бот продаёт и дарит">📸 Фото и видео<small>загрузить</small></div> <div class="pl mini" style="cursor:pointer;background:#2b3f6e" onclick="verOpen()" title="Только для верификации — никуда не уходит">🔒 Верификация<small>фото и видео</small></div></div> <button id="thb" onclick="thSet(localStorage.theme==='dark')"></button>
+ <div id="topr"> <div class="pl mini"><span class="dot" id="d-obs"></span>OBS<small id="s-obs">…</small></div> <div class="pl mini"><span class="dot" id="d-ext"></span>Помощник<small id="s-ext">…</small></div> <div class="pl mini" id="custpl" style="cursor:pointer" onclick="custOpen()" title="Видео на заказ">🎬 Кастом <span id="custn"></span><small id="custs">нет заказов</small></div> <div class="pl mini" style="cursor:pointer;background:#5a3d8a" onclick="audOpen()" title="Бот проверит твой профиль: манеру общения, прайс, платящих, заработок — и даст план">📊 Оценка<small id="s-aud">профиля</small></div> <div class="pl mini" style="cursor:pointer;background:#1f5f3a" onclick="techOpen()" title="Что-то не работает на ПК или в панели? Спроси — помощник подскажет (можно со скрином)">🛠 Помощь<small>если не работает</small></div> <div class="pl mini" style="cursor:pointer" onclick="updOpen()" title="Скачать обновления">⬇️ Обновления<small id="s-upd">скачать</small></div> <div class="pl mini" style="cursor:pointer" onclick="libOpen()" title="Её фото и видео — бот продаёт и дарит">📸 Фото и видео<small>загрузить</small></div> <div class="pl mini" id="cloudpl" style="cursor:pointer;background:#1d5a6e;display:none" onclick="cloudOpen()" title="Экран облачного ПК: войти в аккаунты площадок">🖥 Облачный ПК<small>войти в аккаунты</small></div> <div class="pl mini" style="cursor:pointer;background:#2b3f6e" onclick="verOpen()" title="Только для верификации — никуда не уходит">🔒 Верификация<small>фото и видео</small></div></div> <button id="thb" onclick="thSet(localStorage.theme==='dark')"></button>
 </div>
 <div id="hmv" style="position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:60">
  <div style="background:#2b2b2b;border:4px solid #4aa3ff;border-radius:18px;padding:22px 26px;max-width:600px;width:92%;box-shadow:0 0 40px #4aa3ff88">
@@ -1491,6 +1491,7 @@ async function hubSync() {
   if (h.fsv) FSV = h.fsv;
   if (h.c4v) C4V = h.c4v;
   RQ_H = alive && h.rq && h.rq.url ? h.rq : null;
+  CLOUDK = alive && h.cloudk ? h.cloudk : CLOUDK; if ($("#cloudpl")) $("#cloudpl").style.display = CLOUDK && RQ_H ? "" : "none";
   feedShow(alive ? h.feed || [] : null);
   // 05.12 владелец: «сам перезагружай её страницу после изменений» — хаб/админ ставит rl, панель перезагружается (не в привате и не при загрузке кастома)
   if (alive && h.rl && h.rl > +(localStorage.rlDone || 0) && !Object.values(PRIVLIVE).some(Boolean) && !Object.keys(CUP).length) { localStorage.rlDone = h.rl; await rqDrain(); admEv("🔄 панель перезагружена по команде"); try { await admSend(); } catch (e) {} location.reload(); return; }   // 07.12 Ж8: сначала дождаться взятых заданий
@@ -1641,6 +1642,25 @@ function libDraw() {
 }
 // 28.11 владелец: «где у неё для верификации» — отдельная папка, ничего оттуда никуда не идёт
 const VLS = "https://kate-hub.workadult.pro/lk/vls?w=alicia-panel", VDEL = "https://kate-hub.workadult.pro/lk/vdel";
+// 09.12 владелец: «вкладку Облачный ПК в её панели, чтобы могла зайти на аккаунты» — экран Chrome на сервере (через хаб, свой ключ)
+let CLOUDK = "";
+function cloudOpen() {
+  if (!CLOUDK || !RQ_H) return hint("⚠ облачный ПК сейчас недоступен — хаб не на связи");
+  let w = $("#cloudw");
+  if (!w) {
+    w = document.createElement("div"); w.id = "cloudw";
+    w.style.cssText = "position:fixed;inset:0;z-index:9999;background:#111;display:flex;flex-direction:column";
+    w.innerHTML = `<div style="display:flex;gap:10px;align-items:center;padding:6px 10px;background:#1d5a6e;color:#fff;font-size:15px">
+      <b>🖥 Облачный ПК</b><span style="opacity:.85">войди в аккаунты площадок прямо здесь — мышкой и клавиатурой, как на своём компьютере</span>
+      <a id="cloudnew" target="_blank" style="margin-left:auto;color:#fff">открыть в новой вкладке</a>
+      <button onclick="cloudClose()" style="padding:4px 14px;font-size:15px;background:#e8364f;color:#fff;border:0;border-radius:6px">✕ закрыть</button></div>
+      <iframe id="cloudf" style="flex:1;border:0;width:100%" allow="clipboard-read; clipboard-write; fullscreen"></iframe>`;
+    document.body.appendChild(w);
+  }
+  const u = RQ_H.url.replace(/\/$/, "") + "/cloud/?k=" + encodeURIComponent(CLOUDK);
+  $("#cloudnew").href = u; if (!$("#cloudf").src) $("#cloudf").src = u; w.style.display = "flex";
+}
+function cloudClose() { const w = $("#cloudw"); if (w) { w.style.display = "none"; $("#cloudf").removeAttribute("src"); } }
 function verOpen() { $("#verv").style.display = "flex"; verLoad(); }
 function verClose() { $("#verv").style.display = "none"; }
 async function verLoad() {
@@ -2000,7 +2020,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 289;
+const PANEL_V = 290;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
