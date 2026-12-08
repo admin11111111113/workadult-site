@@ -124,7 +124,7 @@ input{font:inherit;padding:8px;border-radius:8px;border:1px solid #444;backgroun
   <div class="box" id="feed" style="flex:1;min-height:0"></div>
   <div id="dlgw" style="flex:1;min-height:0;display:none;flex-direction:column;gap:6px"><div style="display:flex;gap:8px;align-items:center"><button onclick="dlgClose()">← Назад</button><b id="dlgh" style="font-size:18px"></b></div>
    <div class="box" id="dlgc" style="flex:1;min-height:0"></div>
-   <div style="display:flex;gap:6px"><input id="dlgin" placeholder="пиши ему по-русски — уйдёт на его языке" style="margin:0;font-size:17px" onkeydown="if(event.key==='Enter')dlgSay()"><button class="go" onclick="dlgSay()">➤ Отправить</button><button style="background:#6e2a30" onclick="dlgBot()">🤖 Пусть бот</button></div><small id="dlgst" style="color:#99a"></small></div>
+   <div style="display:flex;gap:6px"><input id="dlgin" placeholder="пиши ему по-русски — уйдёт на его языке" style="margin:0;font-size:17px" onkeydown="if(event.key==='Enter')dlgSay()"><button title="смайлики" style="background:#3a3f55;font-size:20px;padding:6px 10px" onclick="emoPop('dlgin',this)">😊</button><button class="go" onclick="dlgSay()">➤ Отправить</button><button style="background:#6e2a30" onclick="dlgBot()">🤖 Пусть бот</button></div><small id="dlgst" style="color:#99a"></small></div>
  </div>
  <div class="col"><div id="wall" style="display:none"></div><div id="bot" style="display:none"></div>
   <div class="ftabs" id="rtabs"><button id="ft-ppl" class="sel" onclick="ftab('ppl')">👥 Зрители <span id="ppln"></span></button><button id="ft-wall" onclick="ftab('wall')" style="display:none">🧱 Стена <span id="walln"></span></button><button id="ft-priv" onclick="ftab('priv')">🔒 Приват</button><button id="ft-faq" onclick="ftab('faq')">❓ Вопросы <span id="faqn" style="background:#c0392b;color:#fff;border-radius:9px;padding:0 6px;font-size:13px"></span></button></div>
@@ -132,7 +132,7 @@ input{font:inherit;padding:8px;border-radius:8px;border:1px solid #444;backgroun
   <div id="pplw" style="flex:1;min-height:0;display:flex;flex-direction:column"><div id="pssum" style="font-size:13px;padding:2px 4px 6px;line-height:1.6"></div><div class="box" id="ppl2" style="flex:1;min-height:0"></div></div>
   <div id="wallw" style="flex:1;min-height:0;display:none;flex-direction:column;gap:6px"><div style="color:#99a;font-size:13px">Все сообщения из чатов эфира (Chaturbate, Stripchat, Bonga, ManyVids) по-русски. «✍️ Ответить» — пишешь по-русски, ему уйдёт на его языке в чат сайта; «🤖 Бот» — бот ответит сам. Ник — его переписка.</div><div class="box" id="wallc" style="flex:1;min-height:0"></div></div>
 <div id="privw" style="flex:1;min-height:0;display:none;flex-direction:column;gap:6px"><div class="box" id="privc" style="flex:1;min-height:0"></div>
-   <div style="display:flex;gap:6px"><input id="privin" placeholder="пиши ему по-русски — уйдёт в чат привата на английском" style="margin:0;font-size:17px" onkeydown="if(event.key==='Enter')privSay()"><button class="go" onclick="privSay()">➤ Отправить</button></div></div>
+   <div style="display:flex;gap:6px"><input id="privin" placeholder="пиши ему по-русски — уйдёт в чат привата на английском" style="margin:0;font-size:17px" onkeydown="if(event.key==='Enter')privSay()"><button title="смайлики" style="background:#3a3f55;font-size:20px;padding:6px 10px" onclick="emoPop('privin',this)">😊</button><button class="go" onclick="privSay()">➤ Отправить</button></div></div>
   <div id="ppl" style="display:none"></div>
   <div id="rooms" style="display:none"><div class="box" id="chat-cb"></div><div class="box" id="chat-sc"></div><div class="box" id="chat-bc"></div><div class="box" id="chat-mv"></div></div></div>
 </div>
@@ -1793,6 +1793,21 @@ async function privTr() {
 }
 // 26.11 владелец «не видно картинок, что он шлёт»: смайлы-картинки Чатура %%%[emoticon имя|url|…]%%% → картинка
 // 26.11 владелец «где смайлы»: коды смайлов Стрипа (:shy: :flirt: …) — показываем картинкой-эмодзи
+// 08.12 владелец «тут смайликов нет»: кнопка 😊 у полей ответа — ряд смайлов, клик вставляет в текст (там, где курсор)
+const EMOS = "😘 😍 🥰 😏 😈 🔥 💋 💦 🍑 🍒 👅 🙈 😉 😊 😂 🤭 🥺 😜 ❤️ 💕 💖 🌹 🎁 👍 🙏 💃 😇 🤤 😳 👀".split(" ");
+function emoPop(id, btn) {
+  let b = document.getElementById("emo-" + id);
+  if (b) { b.remove(); return; }
+  b = document.createElement("div"); b.id = "emo-" + id;
+  b.style.cssText = "display:flex;flex-wrap:wrap;gap:2px;padding:6px;background:#23263a;border:1px solid #444a66;border-radius:10px;margin:4px 0";
+  b.innerHTML = EMOS.map(e => `<button style="background:none;border:0;font-size:24px;padding:2px 4px;cursor:pointer" onmousedown="event.preventDefault()" onclick="emoIns('${id}','${e}')">${e}</button>`).join("");
+  btn.parentElement.after(b);
+}
+function emoIns(id, e) {
+  const i = document.getElementById(id); if (!i) return;
+  const a = i.selectionStart ?? i.value.length, z = i.selectionEnd ?? i.value.length;
+  i.value = i.value.slice(0, a) + e + i.value.slice(z); i.focus(); i.selectionStart = i.selectionEnd = a + e.length; window.LASTKEY = Date.now();
+}
 const SCE = { shy: "🙈", flirt: "😏", crazyguy: "🤪", crazy: "🤪", love: "😍", inlove: "😍", kiss: "😘", lol: "😂", laugh: "😂", wink: "😉", smile: "🙂", happy: "😊", sad: "😢", cry: "😭", devil: "😈", fire: "🔥", heart: "❤️", hearts: "💕", cool: "😎", tongue: "😛", hot: "🥵", angel: "😇", blush: "😊", omg: "😱", wow: "😮", yes: "👍", like: "👍", ok: "👌", clap: "👏", party: "🥳", drool: "🤤", lick: "😋", hug: "🤗", rose: "🌹", flower: "🌸", gift: "🎁", money: "💰", sexy: "🔥", naughty: "😈", bye: "👋", hi: "👋", hello: "👋", thinking: "🤔", sleep: "😴", angry: "😠", sweat: "😅", peach: "🍑", eggplant: "🍆", drops: "💦", horny: "😈", moan: "😩" };
 const emo = h => String(h).replace(/(^|[\s>]):([a-z_]{2,15}):(?=$|[\s<.,!?])/gi, (w, b, n) => SCE[n.toLowerCase()] ? b + SCE[n.toLowerCase()] : w).replace(/%%%\[emoticon ([^|\]]*)\|(https:\/\/[^|\]\s]+)[^\]]*\]%%%/g, (_, n, u) => `<img src="${u}" alt="${n}" style="max-height:60px;max-width:220px;vertical-align:middle;border-radius:6px">`);
 function privShowChat() {
@@ -1899,7 +1914,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 271;
+const PANEL_V = 272;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
