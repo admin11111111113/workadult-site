@@ -1646,6 +1646,8 @@ const VLS = "https://kate-hub.workadult.pro/lk/vls?w=alicia-panel", VDEL = "http
 let CLOUDK = "";
 function cloudOpen() {
   if (!CLOUDK || !RQ_H) return hint("⚠ облачный ПК сейчас недоступен — хаб не на связи");
+  const u0 = RQ_H.url.replace(/\/$/, "") + "/cloud/?k=" + encodeURIComponent(CLOUDK), t0 = window.open(u0, "cloudpc");
+  if (t0) { try { t0.focus(); } catch (e) {} return; }
   let w = $("#cloudw");
   if (!w) {
     w = document.createElement("div"); w.id = "cloudw";
@@ -1658,7 +1660,8 @@ function cloudOpen() {
     document.body.appendChild(w);
   }
   const u = RQ_H.url.replace(/\/$/, "") + "/cloud/?k=" + encodeURIComponent(CLOUDK);
-  $("#cloudnew").href = u; if (!$("#cloudf").src) $("#cloudf").src = u; w.style.display = "flex";
+  // 09.12 владелец: «пусть открывает ещё одну вкладку справа, а её панель никуда не теряется» — отдельная вкладка браузера (одна и та же при повторном нажатии)
+  $("#cloudnew").href = u; if (!$("#cloudf").src) $("#cloudf").src = u; w.style.display = "flex";   // всплывающие окна запрещены — тогда поверх панели
 }
 function cloudClose() { const w = $("#cloudw"); if (w) { w.style.display = "none"; $("#cloudf").removeAttribute("src"); } }
 function verOpen() { $("#verv").style.display = "flex"; verLoad(); }
@@ -2020,7 +2023,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 290;
+const PANEL_V = 291;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
