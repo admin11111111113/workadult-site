@@ -1997,7 +1997,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 287;
+const PANEL_V = 288;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
@@ -2414,7 +2414,8 @@ async function dlgLoad() {
   if (DLG !== d) return;
   const ms = (j && j.msgs) || [];
   $("#dlgc").innerHTML = ms.length ? ms.slice().reverse().map(x => `<div class="pm ${x.me ? "me" : ""}"><span class="tm">${esc((x.t || "").slice(5, 16))}</span><b style="color:${x.me ? "#9fbaff" : "#ffd76a"}">${x.me ? "ты" : esc(d.who)}</b>: ${emo(esc(x.ru || x.text))}` +
-      (x.ru && x.ru !== x.text ? `<br><small style="color:#889">${emo(esc(x.text))}</small>` : "") + `</div>`).join("")
+      (x.ru && x.ru !== x.text ? `<br><small style="color:#889">${emo(esc(x.text))}</small>` : "") +
+      (x.img ? `<br><a href="${esc(x.img)}" target="_blank" rel="noreferrer"><img src="${esc(x.img)}" referrerpolicy="no-referrer" loading="lazy" style="max-width:260px;max-height:260px;border-radius:8px;margin-top:4px" onerror="this.replaceWith('🖼 фото не открылось — посмотри на сайте')"></a>` : "") + `</div>`).join("")
     : `<div class="chat" style="color:#889">${esc((j && j.err) || "переписки с ним ещё нет — напиши первой внизу")}</div>`;
   if (j && j.info) $("#dlgst").textContent = j.info;
 }
