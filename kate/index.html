@@ -898,7 +898,7 @@ async function cxCall(op, data = {}, tmo = 15000) {
     return j.error ? { error: j.error } : j.res; } catch (e) { return { error: "облако: " + (e.message || e) }; }
 }
 function cxWhere(op, d) {                                       // "c" — облако, "l" — её Chrome, "b" — оба
-  if (op === "scripts" || op === "push") return "b";
+  if (op === "scripts" || op === "push") return "c";        // 09.12: облако — автозапуск эфира/команды скриптам только на сервере (иначе её домашние MV/LF вышли бы в эфир вторыми)
   if (cxHasC(d)) return "c";
   if (op === "api") {
     const a0 = (d.args || [])[0];
@@ -2098,7 +2098,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 296;
+const PANEL_V = 297;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
