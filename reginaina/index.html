@@ -605,6 +605,10 @@ async function siteGoLive(p) {
         return hint("📺 Открыла страницу эфира " + g.n + " — разреши камеру, подожди 10–20 сек и нажми переключатель ещё раз"); }
       return hint("⚠️ " + g.n + ": страница эфира не открыта — эфира там нет");
     }
+    if (!r.ok && p === "lf" && on && /нет кнопки/.test(r.err || "")) {   // 08.12: вход LF слетел — хаб входит сам в этой же вкладке
+      hint("🔑 LoyalFans: вход слетел — вхожу сама, до 2 минут…");
+      try { const x = await (await fetch("https://reginaina-hub.workadult.pro/lk/rd_lfmirror?same=1", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })).json();
+        return hint(x && x.ok ? "✅ LoyalFans: вошла — разреши камеру и нажми переключатель ещё раз" : "⚠️ LoyalFans: войти не вышло — " + esc((x && x.st) || "")); } catch (e) { return hint("⚠️ нет связи с хабом"); } }
     if (!r.ok) return hint("⚠️ " + g.n + ": " + esc(r.err || "не вышло") + " — нажми на странице эфира сама");
     liveSet(p, "tab", on, on ? "запуск" : "стоп");
     hint(r.already ? (on ? "🟢 " + g.n + " уже в эфире" : g.n + " уже не в эфире")
@@ -1305,14 +1309,14 @@ const HUB_URL = "https://reginaina-hub.workadult.pro/lk/hub", PNAME = { cb: "Cha
 let AUTO_T = 0;
 async function autoSet(p, on) { AUTO_T = Date.now(); admEv((on ? "🤖 включила" : "🤖 выключила") + " авто на " + PNAME[p]);
   try { await fetch(HUB_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ w: "alicia-panel", p, on }) }); } catch (e) {} }
-async function lfMirror(b) {                       // 04.12 владелец: кнопка 🪞 — бот делает свежее зеркало LoyalFans и открывает вкладку
-  const o = b.textContent; b.textContent = "⏳"; b.disabled = true;
-  const win = window.open("about:blank", "_blank");   // 04.12 владелец «новая вкладка не открывается»: после await браузер режет всплывающее окно — открываем сразу по клику, адрес ставим потом
+async function lfMirror(b) {                       // 08.12 владелец: «сам делал зеркало и переходил на ссылку без пароля/логина в этой же вкладке» — новых вкладок не открываем
+  const o = b.textContent; b.textContent = "⏳"; b.disabled = true; hint("🪞 Обновляю вход LoyalFans в её вкладке… до 2 минут");
   try {
-    const r = await (await fetch("https://reginaina-hub.workadult.pro/lk/rd_lfmirror", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })).json();
-    if (r && r.url) { if (win && !win.closed) win.location.href = r.url; else location.href = r.url; hint("🪞 Новое зеркало LoyalFans открылось в новой вкладке — закрепи её, старую LoyalFans закрой"); }
-    else { if (win) win.close(); hint("🪞 Не вышло сделать зеркало: " + ((r && r.err) || "")); } }
-  catch (e) { if (win) win.close(); hint("🪞 Нет связи с хабом"); }
+    const r = await (await fetch("https://reginaina-hub.workadult.pro/lk/rd_lfmirror?same=1", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })).json();
+    if (r && r.ok) hint(r.st === "ok" ? "🪞 Вошла в LoyalFans заново — вкладка LF на странице эфира" : "🪞 Вход в LoyalFans в порядке — вкладка LF на странице эфира");
+    else if (r && /нет её вкладки/.test(r.st || "")) { call("openTab", { url: GOL.lf.url, prefix: GOL.lf.pre, pinned: true }); hint("🪞 Открыла вкладку LoyalFans — если попросит вход, нажми 🪞 ещё раз"); }
+    else hint("🪞 Не вышло: " + esc((r && r.st) || "")); }
+  catch (e) { hint("🪞 Нет связи с хабом"); }
   finally { b.textContent = o; b.disabled = false; } }
 // лента уведомлений (как у владельца в консоли): свежие сверху, новые мигают + короткий звук
 const TIPW = { offlineTip: "чаевые вне эфира", videoUnlock: "купил видео", photoUnlock: "купил фото", privateTip: "чаевые в привате", private: "приват", spy: "подглядывал в привате", groupShow: "групповое шоу", ticketShow: "билет на шоу", subscription: "подписка", fanClub: "фан-клуб", tip: "" };
@@ -1840,7 +1844,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 263;
+const PANEL_V = 264;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
