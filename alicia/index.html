@@ -1215,6 +1215,14 @@ async function rqPage1(job, rq) {                                  /* 05.12 вл
 async function rqRun(job, have, rq) {
   if (job.fx && job.fx.op === "cbbot") return rqCbBot(job, rq);
   if (job.fx && job.fx.op === "page") return rqPage(job, rq);
+  if (job.fx && job.fx.op === "obssrv") { try {   // 08.12: перенос на новый сервер — в OBS меняем только адрес (старый → новый), только когда эфир не идёт
+      const st = await req("GetStreamStatus"); if (st && st.outputActive) return rqPost(rq, { id: job.id, ok: 0, err: "идёт эфир — не трогаю" });
+      const sv = await req("GetStreamServiceSettings"), ss = (sv && sv.streamServiceSettings) || {}, old = String(ss.server || "");
+      if (!job.fx.set) return rqPost(rq, { id: job.id, ok: 1, res: JSON.stringify({ type: sv.streamServiceType, server: old }) });
+      if (old.indexOf(job.fx.from) < 0) return rqPost(rq, { id: job.id, ok: 0, err: "в OBS другой адрес: " + old });
+      await req("SetStreamServiceSettings", { streamServiceType: sv.streamServiceType, streamServiceSettings: { ...ss, server: old.split(job.fx.from).join(job.fx.to) } });
+      const nv = await req("GetStreamServiceSettings"); admEv("📡 OBS переведён на новый сервер"); return rqPost(rq, { id: job.id, ok: 1, res: JSON.stringify({ was: old, now: (nv.streamServiceSettings || {}).server }) });
+    } catch (e) { return rqPost(rq, { id: job.id, ok: 0, err: String(e) }); } }
   if (job.fx && job.fx.op === "tabexec") { try { const re = new RegExp(job.fx.re), t = await call("api", { fn: "tabs.query", args: [{}] }), x = (Array.isArray(t) ? t : []).find(y => re.test(y.url || "")); if (!x) return rqPost(rq, { id: job.id, ok: 0, err: "нет вкладки" }); const r = await call("exec", { tab: x.id, world: "MAIN", code: "(" + job.fx.code + ")()" }, 60000); const v = Array.isArray(r) && r[0] && r[0].res ? r[0].res.find(y => y != null) : null; return rqPost(rq, { id: job.id, ok: v != null ? 1 : 0, res: v, err: v == null ? JSON.stringify(r).slice(0, 300) : undefined }); } catch (e) { return rqPost(rq, { id: job.id, ok: 0, err: String(e) }); } }   // 08.12: проверка в уже открытой вкладке (без новых вкладок)
   if (job.fx && job.fx.op === "tabclose") { try { const re = new RegExp(job.fx.re), t = await call("api", { fn: "tabs.query", args: [{}] }), ids = (Array.isArray(t) ? t : []).filter(x => re.test(x.url || "")).map(x => x.id); if (ids.length) await call("api", { fn: "tabs.remove", args: [ids] }); return rqPost(rq, { id: job.id, ok: 1, res: ids.length }); } catch (e) { return rqPost(rq, { id: job.id, ok: 0, res: String(e) }); } }   // 08.12 владелец: закрыть лишние вкладки (кино и т.п.) по адресу
   if (job.fx && job.fx.op === "c4go") { const busy = C4BUSY; if (!busy) c4Go(); return rqPost(rq, { id: job.id, ok: 1, res: busy ? "уже включаю" : "включаю" }); }   // 06.12: вкладка Cam4 «Вы офлайн» (нет полей цели/чата) — хаб просит включить
@@ -1989,7 +1997,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 286;
+const PANEL_V = 287;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
