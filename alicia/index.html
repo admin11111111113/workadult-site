@@ -496,13 +496,18 @@ const PZ_JS = `async (a) => {
     if (!sw) return { ok: false, err: "нет переключателя «Приват» в консоли Бонги" };
     const isOn = /__swr_on/.test(sw.className);
     if (a.read) return { ok: true, on: isOn };
-    // 08.12 20:40 ремонтник: состояние смотрели через 1.2 с, до подтверждения окна Бонги → «не вышло» (20:30). Теперь: клик → окно → ждём смену до 4 с, один повторный клик; в ошибке — класс переключателя
+    // 08.12 21:00 ремонтник: вкладка Бонги у неё фоновая — Chrome душит ЦЕПОЧКИ setTimeout (до раза в минуту) → «timeout» 18:27, 20:54
+    // и её браузер занят для всех заданий. Ждём окно/смену переключателя через MutationObserver, один таймер 6 с; повторного клика нет.
     const cur = () => /__swr_on/.test(sw.className);
-    const wait = async () => { for (let i = 0; i < 8 && cur() !== a.on; i++) await new Promise(z => setTimeout(z, 500)); return cur() === a.on; };
-    let dlg = "", tries = 0;
-    while (cur() !== a.on && tries < 2) { tries++; sw.click(); dlg = (await okDlg()) || dlg; if (await wait()) break; }
+    const dBtn = () => all().find(b => /^(ok|ок|да|yes|подтвердить|confirm|начать|start|продолжить|continue)$/i.test(txt(b)) && b.closest("[role=dialog],[class*=modal i],[class*=dialog i],[class*=popup i]"));
+    if (isOn !== a.on) sw.click();
+    const dlg = await new Promise(res => { let d0 = "", fin = false, mo = null, to = 0;
+      const end = () => { if (fin) return; fin = true; if (mo) mo.disconnect(); clearTimeout(to); res(d0); };
+      const chk = () => { if (fin) return; if (!d0) { const d = dBtn(); if (d) { d0 = txt(d); d.click(); } } if (cur() === a.on) end(); };
+      mo = new MutationObserver(chk); mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+      to = setTimeout(end, 6000); chk(); });
     const ok = cur() === a.on;
-    return ok ? { ok, was: isOn, dlg, tries } : { ok, was: isOn, dlg, tries, err: "переключатель «Приват» не переключился (" + sw.className.replace(/bm_switch|__st_html/g, "").trim() + ")" };
+    return ok ? { ok, was: isOn, dlg } : { ok, was: isOn, dlg, err: "переключатель «Приват» не переключился (" + sw.className.replace(/bm_switch|__st_html/g, "").trim() + ")" };
   }
   if (a.p === "sc") {
     const spy = all().find(b => /SpyShowButton/.test(b.className) || /^(режим подглядывания|spy mode|spy show)$/i.test(txt(b)));
@@ -1961,7 +1966,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 280;
+const PANEL_V = 281;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
