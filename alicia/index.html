@@ -1228,7 +1228,8 @@ async function rqRun(job, have, rq) {
   if (job.fx && job.fx.op === "tabexec") { try { const re = new RegExp(job.fx.re), t = await call("api", { fn: "tabs.query", args: [{}] }), x = (Array.isArray(t) ? t : []).find(y => re.test(y.url || "")); if (!x) return rqPost(rq, { id: job.id, ok: 0, err: "нет вкладки" }); const r = await call("exec", { tab: x.id, world: "MAIN", code: "(" + job.fx.code + ")()" }, 60000); const v = Array.isArray(r) && r[0] && r[0].res ? r[0].res.find(y => y != null) : null; return rqPost(rq, { id: job.id, ok: v != null ? 1 : 0, res: v, err: v == null ? JSON.stringify(r).slice(0, 300) : undefined }); } catch (e) { return rqPost(rq, { id: job.id, ok: 0, err: String(e) }); } }   // 08.12: проверка в уже открытой вкладке (без новых вкладок)
   if (job.fx && job.fx.op === "tabclose") { try { const re = new RegExp(job.fx.re), t = await call("api", { fn: "tabs.query", args: [{}] }), ids = (Array.isArray(t) ? t : []).filter(x => re.test(x.url || "")).map(x => x.id); if (ids.length) await call("api", { fn: "tabs.remove", args: [ids] }); return rqPost(rq, { id: job.id, ok: 1, res: ids.length }); } catch (e) { return rqPost(rq, { id: job.id, ok: 0, res: String(e) }); } }   // 08.12 владелец: закрыть лишние вкладки (кино и т.п.) по адресу
   if (job.fx && job.fx.op === "c4go") { const busy = C4BUSY; if (!busy) c4Go(); return rqPost(rq, { id: job.id, ok: 1, res: busy ? "уже включаю" : "включаю" }); }   // 06.12: вкладка Cam4 «Вы офлайн» (нет полей цели/чата) — хаб просит включить
-  const tab = have[job.p];
+  let tab = have[job.p];
+  if (!tab) tab = await rqWake(job.p);   // 09.12 ремонтник (Ж55): вкладка есть, но Chrome её выгрузил (discarded) — оживляем, а не «нет вкладки»
   if (!tab) return rqPost(rq, { id: job.id, ok: 0, err: "нет открытой вкладки " + job.p });
   const FX = "async([u,h])=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),25000);try{const r=await fetch(u,{credentials:'include',headers:h||{},signal:c.signal});return [r.status,await r.text()]}finally{clearTimeout(t)}}";
   if (job.fx) { job.code = FX; job.arg = [job.fx.url, job.fx.headers || {}]; }      // простой запрос к сайту (хаб: fetch)
@@ -1238,6 +1239,19 @@ async function rqRun(job, have, rq) {
   if (!x || r.error || x.err || !v) return rqPost(rq, { id: job.id, ok: 0, err: (r && r.error) || (x && x.err) || "пустой ответ" });
   return rqPost(rq, v.ok ? { id: job.id, ok: 1, res: v.r } : { id: job.id, ok: 0, err: v.e });
 }
+/* 09.12 ремонтник (Главный №137 Ж55): «её браузер: нет открытой вкладки lf» ×7 (01:34–02:13), в тот же миг хаб видел вкладки без lf и mhb —
+   Chrome выгружал (discarded) фоновые вкладки площадок, а список вкладок их пропускал. Теперь: выгруженную вкладку этой площадки
+   перезагружаем (она и так «мёртвая») и ждём до 15 с; вкладкам площадок ставим autoDiscardable:false (как панели), чтобы не выгружались. */
+const rqPlatRe = p => [...SAY_RE, ...RQ_RE].filter(x => x[0] === p).map(x => x[1]);
+async function rqWake(p) { try {
+  const ts = await call("api", { fn: "tabs.query", args: [{}] }); if (!Array.isArray(ts)) return null;
+  const res = rqPlatRe(p), t = ts.find(x => !x.discarded && res.some(re => re.test(x.url || ""))) || ts.find(x => res.some(re => re.test(x.url || "")));
+  if (!t) return null;
+  if (t.discarded) { await call("api", { fn: "tabs.reload", args: [t.id] }); const end = Date.now() + 15000;
+    while (Date.now() < end) { await rqSleep(700); const x = await call("api", { fn: "tabs.get", args: [t.id] }); if (x && !x.discarded && x.status === "complete") break; } }
+  return t.id; } catch (e) { return null; } }
+setInterval(async () => { if (HV < 2 || !port) return; try { const ts = await call("api", { fn: "tabs.query", args: [{}] }); if (!Array.isArray(ts)) return; const all = [...SAY_RE, ...RQ_RE].map(x => x[1]);
+  for (const x of ts) if (x.autoDiscardable !== false && all.some(re => re.test(x.url || ""))) call("api", { fn: "tabs.update", args: [x.id, { autoDiscardable: false }] }); } catch (e) {} }, 60000);
 let RQ_GEN = 0, RQ_BEAT = Date.now();
 /* 07.12 ремонтник (Главный №112 Ж8): «её браузер не ответил (взял задание)» 21:45 и 22:01 — ровно после деплоев v257/v258: панель
    перезагружалась посреди задания, итог терялся. Теперь перед перезагрузкой (новая версия / команда хаба) новые задания не берём
@@ -2023,7 +2037,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 291;
+const PANEL_V = 292;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
