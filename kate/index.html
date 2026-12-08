@@ -1285,6 +1285,21 @@ async function privAns(act) {
   if (act === "accept") { const p = PRIVREQ; PVACC[p] = Date.now(); setTimeout(() => { if (!PRIVLIVE[p]) privOn(p, true); }, 1500); }   // 08.12 владелец «приват на Чатуре в панели через 30 с» — сразу после «Принять»
 }
 const PRIVIGN = {}, PVACC = {};
+// 08.12: начало текущего привата по площадке и сообщения прошлых приватов (хаб по выписке Чатура ещё пару минут считает, что в привате прошлый человек)
+const PVSTART = {}, PVOLD = {};
+const pvKey = m => m.p + "|" + (m.me ? 1 : 0) + "|" + String(m.text || "").slice(0, 40);
+function privFresh(p) {
+  PVSTART[p] = Date.now();
+  const old = PVOLD[p] = new Set();   // старее прошлого привата отсекает время
+  for (const m of PRIVMSG) if (m.p === p) old.add(pvKey(m));
+  for (let i = PRIVMSG.length - 1; i >= 0; i--) if (PRIVMSG[i].p === p) PRIVMSG.splice(i, 1);
+}
+// сообщение хаба с временем «ЧЧ:ММ» раньше начала этого привата (с запасом 1 мин) — из прошлого
+function pvBefore(p, t) {
+  if (!PVSTART[p] || !/^\d{1,2}:\d{2}/.test(t || "")) return false;
+  const d = new Date(PVSTART[p]), st = d.getHours() * 60 + d.getMinutes(), [h, mi] = String(t).split(":"), mm = (+h) * 60 + (+mi);
+  const back = (st - mm + 1440) % 1440; return back >= 2 && back < 720;
+}
 // 08.12 владелец: «кнопку закончить приват самой» — команда странице сайта (golive.js жмёт «Покинуть приватное шоу» и подтверждение)
 const PVSTOP = {};
 async function privStop(p) {
@@ -1302,8 +1317,9 @@ function privBarDraw() { const any = Object.keys(PRIVLIVE).filter(k => PRIVLIVE[
     PORDER.map(k => `<button style="margin-left:10px;font-size:16px;padding:6px 14px;background:#fff;color:#c0182c;font-weight:800;border-radius:8px" ${PVSTOP[k] ? "disabled" : ""} onclick="privStop('${k}')">${PVSTOP[k] ? "⏳ заканчиваю…" : "⏹ Закончить приват" + (PORDER.length > 1 ? " " + (PN4[k] || k) : "")}</button>`).join(""); }
 function privOn(p, on) {
   if (on && !(LIVE[p] && LIVE[p].on)) on = false;                    // 23.11: не в эфире на этой площадке — привата быть не может
+  if (on && !PRIVLIVE[p]) privFresh(p);                             // 08.12 владелец: «приват с другим, а в окне старый диалог» — окно только про этот приват
   if (on && !PRIVLIVE[p]) {                                          // 06.12: приват начался — сразу показать, что он уже написал (из буфера её вкладки), а не ждать круг через хаб
-    const key = m => m.p + "|" + (m.me ? 1 : 0) + "|" + (m.text || "").slice(0, 40), have = new Set(PRIVMSG.map(key)), w = HUBWHO[p] || "";
+    const key = m => m.p + "|" + (m.me ? 1 : 0) + "|" + (m.text || "").slice(0, 40), have = new Set(PRIVMSG.map(key)), w = (PRIVREQW[p] && Date.now() - PRIVREQW[p].at < 300000 ? PRIVREQW[p].who : "") || HUBWHO[p] || "";
     for (const x of CHATBUF) if (x.p === p && Date.now() - x.ts < 180000 && (!w || x.me || (x.who || "").toLowerCase() === w) && !have.has(key(x))) { PRIVMSG.push({ ...x }); have.add(key(x)); }
   }
   const wasPv = !!PRIVLIVE[p];
@@ -1872,7 +1888,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 266;
+const PANEL_V = 267;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
@@ -1894,9 +1910,10 @@ function hubPriv(hp, msgs) {
     if (!on) delete PRIVIGN[k];
   }
   if (msgs.length) {
-    const key = m => m.p + "|" + (m.me ? 1 : 0) + "|" + (m.text || "").slice(0, 40);
+    const key = pvKey;
     const have = new Set(PRIVMSG.map(key));
-    let add = 0; for (const m of msgs) if (String(m.text || "").replace(JUNK, "").trim() && !have.has(key(m))) { PRIVMSG.push({ ...m, hub: 1 }); add++; }
+    const stale = m => (PVOLD[m.p] && PVOLD[m.p].has(key(m))) || pvBefore(m.p, m.t);   // 08.12: прошлый приват в окно не возвращаем
+    let add = 0; for (const m of msgs) if (String(m.text || "").replace(JUNK, "").trim() && !have.has(key(m)) && !stale(m)) { PRIVMSG.push({ ...m, hub: 1 }); add++; }
       else if (m.ru) for (const x of PRIVMSG) if (!x.ru && key(x) === key(m)) { x.ru = m.ru; add++; }   // 26.11: перевод хаба — и тем, что панель уже показала без него
     if (add && FT === "priv") privShowChat();
   }
