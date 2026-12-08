@@ -496,8 +496,18 @@ const PZ_JS = `async (a) => {
     if (!sw) return { ok: false, err: "нет переключателя «Приват» в консоли Бонги" };
     const isOn = /__swr_on/.test(sw.className);
     if (a.read) return { ok: true, on: isOn };
-    if (isOn !== a.on) { sw.click(); await new Promise(z => setTimeout(z, 1200)); }
-    return { ok: /__swr_on/.test(sw.className) === a.on, was: isOn, dlg: await okDlg() };
+    // 08.12 21:00 ремонтник: вкладка Бонги у неё фоновая — Chrome душит ЦЕПОЧКИ setTimeout (до раза в минуту) → «timeout» 18:27, 20:54
+    // и её браузер занят для всех заданий. Ждём окно/смену переключателя через MutationObserver, один таймер 6 с; повторного клика нет.
+    const cur = () => /__swr_on/.test(sw.className);
+    const dBtn = () => all().find(b => /^(ok|ок|да|yes|подтвердить|confirm|начать|start|продолжить|continue)$/i.test(txt(b)) && b.closest("[role=dialog],[class*=modal i],[class*=dialog i],[class*=popup i]"));
+    if (isOn !== a.on) sw.click();
+    const dlg = await new Promise(res => { let d0 = "", fin = false, mo = null, to = 0;
+      const end = () => { if (fin) return; fin = true; if (mo) mo.disconnect(); clearTimeout(to); res(d0); };
+      const chk = () => { if (fin) return; if (!d0) { const d = dBtn(); if (d) { d0 = txt(d); d.click(); } } if (cur() === a.on) end(); };
+      mo = new MutationObserver(chk); mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+      to = setTimeout(end, 6000); chk(); });
+    const ok = cur() === a.on;
+    return ok ? { ok, was: isOn, dlg } : { ok, was: isOn, dlg, err: "переключатель «Приват» не переключился (" + sw.className.replace(/bm_switch|__st_html/g, "").trim() + ")" };
   }
   if (a.p === "sc") {
     const spy = all().find(b => /SpyShowButton/.test(b.className) || /^(режим подглядывания|spy mode|spy show)$/i.test(txt(b)));
@@ -1789,7 +1799,7 @@ async function roomSay(p, who, ru, his, bot, out0) {
 const WSAY = {};
 var WOPEN = "";
 async function wallSay(id) {
-  const x = WALLMSG.find(y => y.id === id), inp = $("#wi-" + id), t = (inp && inp.value || "").trim();
+  const x = WALLMSG.find(y => y.id === id), inp = $("#wi-" + id), t = fixLayout((inp && inp.value || "").trim());
   if (inp && inp.style.display === "none") { WOPEN = id; inp.style.display = ""; inp.focus(); return; }
   if (!x || !t) return;
   inp.value = ""; WOPEN = ""; const st = document.createElement("div"); st.style.cssText = "position:fixed;right:18px;bottom:18px;z-index:99999;background:#222;border:2px solid #ffd76a;border-radius:10px;padding:10px 14px;color:#ffd76a;font-size:15px;max-width:420px;box-shadow:0 4px 18px #000a"; st.textContent = "⏳ " + x.who + ": отправляю «" + t + "»"; document.body.appendChild(st);
@@ -1869,14 +1879,31 @@ function privShowChat() {
     list.length = 0; list.push(...keep); }
   $("#privc").innerHTML = (any.length ? tabs + `<div style="color:#ff8b8b;font-weight:700;margin-bottom:6px">🔒 ${two ? "Сейчас открыт: Приват " + (any.indexOf(PSEL) + 1) + " — " + esc(PN4[PSEL] || PSEL) + ". Ответ уйдёт ТОЛЬКО сюда." : "Идёт приват — " + esc(PN4[any[0]] || any[0]) + "."} Бот молчит — отвечай внизу.</div>`
     : '<div style="color:#889;margin-bottom:6px">Привата сейчас нет. Когда начнётся — его сообщения будут тут, бот в это время не пишет.</div>') +
-    (list.slice().reverse().map(m => m.me ? `<div class="pm me"><span class="tm">${esc(m.t)} ${m.st || ""}</span><b style="color:#9fbaff">${m.by ? "Админ" : "ты"}</b>: ${m.ru && !m.out ? emo(esc(m.ru)) + `<br><small style="color:#99a">${emo(esc(m.text))}</small>` : esc(m.text)}${m.out && m.out !== m.text ? `<br><small style="color:#99a">ушло: ${esc(m.out)}</small>` : ""}</div>`
+    (list.slice().reverse().map(m => m.me ? `<div class="pm me"><span class="tm">${esc(m.t)} ${m.pend ? `<button onclick="privCancel('${m.id}')" style="padding:2px 8px;font-size:13px;background:#e8364f;color:#fff;border-radius:6px">✕ отменить</button>` : m.st || ""}</span><b style="color:#9fbaff">${m.by ? "Админ" : "ты"}</b>: ${m.ru && !m.out ? emo(esc(m.ru)) + `<br><small style="color:#99a">${emo(esc(m.text))}</small>` : esc(m.text)}${m.out && m.out !== m.text ? `<br><small style="color:#99a">ушло: ${esc(m.out)}</small>` : ""}</div>`
       : `<div class="pm"><span class="tm">${esc(m.t)}</span><span class="pf pf-${esc(m.p)}" style="font-size:11px;padding:1px 5px;border-radius:5px">${esc(PN4[m.p] || m.p)}</span> <b>${esc(m.who)}</b>: ${m.ru ? emo(esc(m.ru)) + `<br><small style="color:#99a">${emo(esc(m.text))}</small>` : emo(esc(m.text))}</div>`).join("") || "");
   privTr();
   const pin = $("#privin"); if (pin) pin.placeholder = any.length ? "ответ в " + (two ? "Приват " + (any.indexOf(PSEL) + 1) + " · " : "") + (PN4[PSEL] || PN4[any[0]] || "") + "…" : "привата нет";
 }
 // её сообщение в приват: перевод (если он пишет не по-русски) → помощник → поле чата на странице эфира сайта
+// 08.12 владелец: «написала не той раскладкой (nhf[ye vj. rbcre) — пусть бот понимает и пишет правильно»: русский текст, набранный
+// в английской раскладке, переводим обратно в русский (по раскладке ЙЦУКЕН), если это явно не английский
+const EN2RU = (() => { const a = "qwertyuiop[]asdfghjkl;'zxcvbnm,./`", b = "йцукенгшщзхъфывапролджэячсмитьбю.ё", m = {};
+  for (let i = 0; i < a.length; i++) { m[a[i]] = b[i]; if (/[a-z]/.test(a[i])) m[a[i].toUpperCase()] = b[i].toUpperCase(); }
+  m["{"] = "Х"; m["}"] = "Ъ"; m[":"] = "Ж"; m['"'] = "Э"; m["<"] = "Б"; m[">"] = "Ю"; m["?"] = ","; m["~"] = "Ё"; m["&"] = "?"; return m; })();
+const ENWORDS = /(^|[^a-z])(i|im|i'm|you|u|me|my|the|a|an|and|to|is|are|am|be|baby|babe|ok|okay|yes|yeah|no|hi|hey|hello|love|so|it|in|on|for|of|what|do|can|want|how|tk|tks|tokens?|min|pvt|private|lol|omg|wow|please|pls|thanks?|thx|sexy|cute|nice|good|bye|come|go|show|now|wait|sorry|xo|xoxo)(?=$|[^a-z])/i;
+function fixLayout(t) {
+  t = String(t || "");
+  if (/[а-яё]/i.test(t) || !/[a-z]/i.test(t) || ENWORDS.test(t)) return t;
+  const lat = (t.match(/[a-z]/gi) || []).join(""), enV = (lat.match(/[aeiouy]/gi) || []).length / Math.max(1, lat.length);
+  const ru = t.replace(/[a-z\[\]{};:'",.<>\/`~?&]/gi, c => EN2RU[c] ?? c), cyr = (ru.match(/[а-яё]/gi) || []).join(""), ruV = (cyr.match(/[аеёиоуыэюя]/gi) || []).length / Math.max(1, cyr.length);
+  if (lat.length >= 4 && ruV >= 0.28 && ruV <= 0.65 && (enV < 0.3 || /[a-z][\[\];',.`][a-z]/i.test(t))) return ru;
+  return t;
+}
+// 08.12 владелец: «крестики — удалить сообщения, которые отправила: могла ошибиться». С сайта отправленное не удалить —
+// поэтому её сообщение в приват уходит через 3 с, а пока идёт отсчёт — «✕ отменить»
+function privCancel(id) { const m = PRIVMSG.find(x => x.id === id); if (!m || !m.pend) return; m.cancel = true; PRIVMSG.splice(PRIVMSG.indexOf(m), 1); privShowChat(); const i = $("#privin"); if (i && !i.value) { i.value = m.text; i.focus(); } }
 async function privSay(ownerText, op, fromHub) {
-  const inp = $("#privin"), text = (ownerText || inp.value).trim(); if (!text) return;
+  const inp = $("#privin"), text = ownerText ? String(ownerText).trim() : fixLayout(inp.value.trim()); if (!text) return;
   const p = (op && (PRIVLIVE[op] || fromHub) ? op : "") || (PRIVLIVE[PSEL] ? PSEL : "") || Object.keys(PRIVLIVE).find(k => PRIVLIVE[k]) || (PRIVMSG.length ? PRIVMSG[PRIVMSG.length - 1].p : "");
   if (!p) { inp.placeholder = "привата сейчас нет — писать некуда"; return; }
   
@@ -1887,7 +1914,8 @@ async function privSay(ownerText, op, fromHub) {
     const r = await call("fetch", { url: "https://translate.googleapis.com/translate_a/single?client=gtx&sl=ru&tl=en&dt=t&q=" + encodeURIComponent(text), timeout: 6000 });
     try { out = JSON.parse(r.text)[0].map(x => x[0]).join("") || text; } catch (e) {}
   }
-  const m = { me: true, by: ownerText ? "Админ" : "", p, text, out, t: new Date().toTimeString().slice(0, 5), st: "⏳", id: "s" + Date.now() }; PRIVMSG.push(m); privShowChat();
+  const m = { me: true, by: ownerText ? "Админ" : "", p, text, out, t: new Date().toTimeString().slice(0, 5), st: "⏳", id: "s" + Date.now(), pend: !ownerText }; PRIVMSG.push(m); privShowChat();
+  if (m.pend) { await new Promise(z => setTimeout(z, 3000)); if (m.cancel) return; m.pend = false; privShowChat(); }
   await sayQ(p, m.id, out); if (RSAID[m.id]) { m.st = RSAID[m.id] === "ok" ? "✓ ушло" : "⚠ " + RSAID[m.id]; privShowChat(); }   // 06.12: было всегда «⚠ не ответила» через 8 с, хотя ушло
   admEv((ownerText ? "🔒 Админ написал в приват: " : "🔒 написала в приват: ") + text); setTimeout(admSend, 1500);
   setTimeout(() => { if (m.st === "⏳") { m.st = "⚠ страница сайта не ответила — напиши там"; privShowChat(); panErr("приват " + (PN_ERR[p] || p), "страница сайта не ответила за 8 с"); } }, 8000);
@@ -1956,7 +1984,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 279;
+const PANEL_V = 282;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
@@ -2380,7 +2408,7 @@ async function dlgLoad() {
 setInterval(() => { if (DLG && $("#dlgw").style.display === "flex") dlgLoad(); }, 6000);
 function dlgClose() { DLG = null; $("#dlgw").style.display = "none"; $("#feed").style.display = ""; feedShow(LASTFEED.length ? LASTFEED : null); }
 async function dlgSay() {
-  const inp = $("#dlgin"), text = inp.value.trim(); if (!DLG || !text) return;
+  const inp = $("#dlgin"), text = fixLayout(inp.value.trim()); if (!DLG || !text) return;
   inp.value = ""; $("#dlgst").textContent = "⏳ отправляю… (бот переведёт и отправит ему в личку)";
   const j = await pq({ op: "send", p: DLG.p, who: DLG.who, uid: DLG.uid, text });
   $("#dlgst").textContent = j && j.ok ? "✅ ушло в очередь — через ~10–30 сек появится в переписке" : "⚠ " + ((j && j.err) || "не ушло");
