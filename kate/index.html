@@ -497,7 +497,9 @@ const PZ_JS = `async (a) => {
   const okDlg = async () => { for (let i = 0; i < 6; i++) { await new Promise(z => setTimeout(z, 500));
     for (const b of all()) if (/^(ok|ок|да|yes|подтвердить|confirm|начать|start|продолжить|continue)$/i.test(txt(b)) && b.closest("[role=dialog],[class*=modal i],[class*=dialog i],[class*=popup i]")) { b.click(); return txt(b); } } return ""; };
   if (a.p === "bc") {
-    const sw = [...document.querySelectorAll("button.bm_switch")].find(b => /^Приват/.test(txt(b)) && !/Микрофон/.test(txt(b)));
+    // 09.12 облако (окно 1600): подписи у переключателей скрыты → innerText пустой; ищем по textContent и по значку «две фигурки»
+    const sw = [...document.querySelectorAll("button.bm_switch")].find(b => { const t = (b.textContent || "").replace(/\\s+/g, " ").trim();
+      return (/^Приват/.test(txt(b)) || /^Приват/.test(t) || !!b.querySelector('use[*|href*="person_double"]')) && !/Микрофон|Мик\\./.test(t); });
     if (!sw) return { ok: false, err: "нет переключателя «Приват» в консоли Бонги" };
     const isOn = /__swr_on/.test(sw.className);
     if (a.read) return { ok: true, on: isOn };
@@ -2131,7 +2133,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 302;
+const PANEL_V = 303;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
