@@ -737,6 +737,9 @@ async function sitesGo(which) {
 // 04.12 владелец: «эфир Кам4 — на ЕЁ ПК, не на моём». Помощник 2.1 умеет настоящий клик (chrome.debugger) — Cam4 включаем в её Chrome.
 // Помощник ниже 2.1 — эфир Cam4 по-старому включает хаб (он смотрит её версию помощника и не дублирует).
 const C4U = "https://ru4.cam4.com/broadcast";
+// 09.12 16:2x ремонтник («⚠ Cam4: не открылась страница эфира» 15:56, 16:01): сайт уводит ru4.cam4.com/broadcast → www.cam4.com/broadcast,
+// поиск вкладки по «ru4…*» её не находил → каждый раз новая вкладка и ложная ошибка. Ищем вкладку эфира на любом поддомене cam4.com.
+const C4Q = "*://*.cam4.com/broadcast*", C4RE = "^https://[^/]*cam4\\.com/broadcast";
 let C4GO = 0, C4OFF = 0, C4BUSY = false, C4SEEN = false, C4LT = Date.now();   // 05.12: было 0 → сразу после каждой перезагрузки панели (хаб ещё не ответил) c4Go перезагружал живую вкладку Cam4 = обрыв + перекидывание
 const C4ENC = `(()=>{const c=[...document.querySelectorAll('div')].filter(e=>e.offsetParent&&/^External Encoder/.test((e.innerText||'').trim())).sort((a,b)=>a.innerText.length-b.innerText.length)[0];if(!c)return null;let p=c;for(let i=0;i<5&&p;i++){const x=[...p.querySelectorAll('button,[role=button]')].find(e=>e.offsetParent);if(x){x.scrollIntoView({block:'center'});const r=x.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}}p=p.parentElement}return null})()`;
 // последняя видимая НЕзаблокированная кнопка «Перейти в онлайн трансляцию / Добавить и выйти в эфир» (в окне ниш она поверх серой); серая → {dis}
@@ -745,7 +748,7 @@ const c4Sleep = ms => new Promise(z => setTimeout(z, ms));
 // 05.12 владелец: «Кам4 не перекидывай на эту вкладку — пусть сама грузится и жми сам, она сидит на одной странице». Всё в ФОНЕ:
 // вкладка Cam4 не становится активной; отладчик держит её «в фокусе» и заставляет рисовать кадры (screencast) — иначе плеер в фоне не грузится и кнопка серая.
 // Клики — настоящие, через тот же отладчик. Если за ~2 мин в фоне кнопка так и не ожила — один раз на 5–10 с показываем Cam4 и сразу возвращаем её вкладку.
-async function c4Tab() { const t = await call("api", { fn: "tabs.query", args: [{ url: C4U + "*" }] }); return Array.isArray(t) && t.length ? t[0] : null; }
+async function c4Tab() { const t = await call("api", { fn: "tabs.query", args: [{ url: C4Q }] }); return Array.isArray(t) && t.length ? t[0] : null; }
 const c4Dbg = (id, m, p) => call("api", { fn: "debugger.sendCommand", args: [{ tabId: id }, m, p || {}] }, 20000);
 async function c4Find(id, code) { try { const r = await c4Dbg(id, "Runtime.evaluate", { expression: code, returnByValue: true }); return r && r.result ? r.result.value : null; } catch (e) { return null; } }
 async function c4Click(id, p) { for (const type of ["mouseMoved", "mousePressed", "mouseReleased"]) await c4Dbg(id, "Input.dispatchMouseEvent", { type, x: p.x, y: p.y, button: "left", clickCount: 1 }); }
@@ -755,7 +758,7 @@ async function c4Go() {
   try {
     let t = await c4Tab();
     if (t) { await call("api", { fn: "tabs.reload", args: [t.id] }); }                                   // старая страница эфира → свежая, вкладку НЕ активируем
-    else { await call("api", { fn: "tabs.create", args: [{ url: C4U, pinned: true, active: false }] }); await c4Sleep(1500); t = await c4Tab(); }
+    else { await call("api", { fn: "tabs.create", args: [{ url: C4U, pinned: true, active: false }] }); for (let k = 0; k < 6 && !t; k++) { await c4Sleep(1500); t = await c4Tab(); } }   // перенаправление на www — до ~9 с
     if (!t) return hint("⚠ Cam4: не открылась страница эфира");
     id = t.id; await c4Sleep(4000);
     try { await call("api", { fn: "debugger.attach", args: [{ tabId: id }, "1.3"] }); att = true;
@@ -779,14 +782,14 @@ async function c4Go() {
       }
     }
     if (!att && !ok) {                                           // отладчик не подключился (занят?) — старый путь кликом помощника, тоже без перекидывания
-      for (let i = 0; i < 40 && !ok; i++) { await c4Sleep(3000); const r = await call("tclick", { prefix: C4U, code: C4BTN }, 20000);
-        if (r && r.ok) ok = true; else if (r && r.error === "кнопка не найдена") await call("tclick", { prefix: C4U, code: C4ENC }, 20000); }
+      for (let i = 0; i < 40 && !ok; i++) { await c4Sleep(3000); const r = await call("tclick", { prefix: C4U, re: C4RE, code: C4BTN }, 20000);
+        if (r && r.ok) ok = true; else if (r && r.error === "кнопка не найдена") await call("tclick", { prefix: C4U, re: C4RE, code: C4ENC }, 20000); }
     }
     if (!ok) return hint("⚠ Cam4 сам в эфир не вышел — открой вкладку Cam4 и нажми «Перейти в онлайн трансляцию»");
     for (let i = 0; i < 8; i++) {                                // окно ниш → такая же кнопка «Перейти в онлайн трансляцию» (в окне, поверх серой)
       await c4Sleep(2500);
       if (att) { const p = await c4Find(id, C4BTN); if (p && !p.dis) { await c4Click(id, p); break; } }
-      else { const r = await call("tclick", { prefix: C4U, code: C4BTN }, 20000); if (r && r.ok) break; }
+      else { const r = await call("tclick", { prefix: C4U, re: C4RE, code: C4BTN }, 20000); if (r && r.ok) break; }
     }
     hint("✅ Cam4 в эфире");
   } finally {
@@ -796,7 +799,7 @@ async function c4Go() {
 }
 async function c4OwnWindow() {                                 // 04.12 владелец: «вкладку Кам4 закрепи и не передвигай» — оставляем в её окне закреплённой, только делаем активной
   try {
-    const t = await call("api", { fn: "tabs.query", args: [{ url: C4U + "*" }] }); if (!Array.isArray(t) || !t.length) return;
+    const t = await call("api", { fn: "tabs.query", args: [{ url: C4Q }] }); if (!Array.isArray(t) || !t.length) return;
     const x = t[0];
     await call("api", { fn: "tabs.update", args: [x.id, { pinned: true, active: true }] });
     call("api", { fn: "windows.update", args: [x.windowId, { focused: true }] });
@@ -804,7 +807,7 @@ async function c4OwnWindow() {                                 // 04.12 влад
 }
 // владелец: её вкладка Cam4 закреплённая — её не трогаем (не открепляем, не закрываем), только выводим на передний план
 async function c4Show(focus) {
-  const t = await call("api", { fn: "tabs.query", args: [{ url: C4U + "*" }] });
+  const t = await call("api", { fn: "tabs.query", args: [{ url: C4Q }] });
   if (!Array.isArray(t)) return false;
   if (!t.length) {                                             // эфир Cam4 идёт, а вкладки нет (закрыла) — открываем закреплённой: там чат, хаб через неё ставит цель и пишет в чат
     if (focus && isLive("c4") && !C4BUSY) await call("openTab", { url: C4U, prefix: C4U, pinned: true, focus: false });
@@ -2127,7 +2130,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 300;
+const PANEL_V = 301;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);

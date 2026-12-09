@@ -5,17 +5,25 @@ async (a) => {
   const vis = e => e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden" && !e.disabled && !/disabled/i.test(e.className || "") && e.getAttribute("aria-disabled") !== "true";
   const txt = e => (e.innerText || e.value || "").replace(/[^\p{L}\p{N} ]+/gu, " ").replace(/\s+/g, " ").trim();
   const ph = e => (e.placeholder || "") + (e.getAttribute("aria-label") || "") + (e.getAttribute("data-placeholder") || "");
-  let el = [...document.querySelectorAll("textarea,input[type=text],input:not([type]),[contenteditable=true],[contenteditable='']")]
+  const pick = () => [...document.querySelectorAll("textarea,input[type=text],input:not([type]),[contenteditable=true],[contenteditable='']")]
     .filter(e => e.getClientRects().length && !e.disabled && !e.readOnly && !/search|поиск|tìm|приват|private|личн/i.test(ph(e) + (e.name || ""))
       && e.type !== "password" && !/password|rules|subject|topic|descr|title|bio|price|goal|token|minute|member/i.test(e.name || "") && !/feedback/i.test(e.className || "")   /* 07.12 аудит: в консоли Бонги видны поля цен (voyeurChatTokensPerMinute, groupChatMinMembers) и «отзыв» */   // 06.12 20:5x: на cb видны поля настроек (password_for_cam, chat_rules) — текст уходил туда
       && (P !== "sc" || !!e.closest(".model-chat-public")) && !((l => l && l !== document.documentElement && l !== document.body)(e.closest("[class*=lvs-]")))
       && !e.closest("[class*=messenger i],[class*=conversation i],[class*=private-message i],[class*=pm-chat i],[class*=dialog i],[class*=popup i],[class*=float i],[class*=modal i],[role=dialog],.bm_im_float_dialog,[class*=bm_im]"))
     .sort((x, y) => (SAYIN.test(ph(y)) ? 1 : 0) - (SAYIN.test(ph(x)) ? 1 : 0) || y.getBoundingClientRect().bottom - x.getBoundingClientRect().bottom)[0];
   // 06.12 20:5x: Chaturbate — поле чата .chat-input-field (подсказка «Введите «//»…» не похожа на чат) — берём его явно
+  const pick2 = () => { let el = pick();
   if (P === "cb") { const c = [...document.querySelectorAll(".chat-input-field[contenteditable],.chat-input-form [contenteditable]")].find(e => e.getClientRects().length); if (c) el = c; }
   // 06.12: Стрипчат в привате — общего чата нет, есть только поле привата «Приватное сообщение…» (ChatInput__private) — пишем туда
   if (!el && P === "sc") el = [...document.querySelectorAll(".model-chat-input textarea")].find(e => e.getClientRects().length && !e.disabled && !e.readOnly && /private/i.test(e.closest(".model-chat-input").className) && /приват|private/i.test(ph(e)));
-  if (!el) return { ok: false, err: "не нашла поле чата на странице" };
+  return el; };
+  let el = pick2();
+  // 09.12 16:2x ремонтник: sc (облачная вкладка эфира) 15:52 и 16:09–16:12 «не нашла поле чата», через 4 мин поле снова есть — страница перестраивала чат.
+  // Ждём поле до ~6 с; не нашли — в ошибку короткая причина (страница, есть ли блок чата), чтобы в логе было видно, что на странице.
+  for (let i = 0; i < 12 && !el; i++) { await new Promise(r => setTimeout(r, 500)); el = pick2(); }
+  if (!el) { const d = [location.pathname.slice(0, 40), document.visibilityState, P === "sc" ? "чат " + document.querySelectorAll(".model-chat-public").length + " ⋮ " + document.querySelectorAll("[class*=ChatSettingsV2__button]").length : "",
+      "полей " + document.querySelectorAll("textarea,input[type=text],[contenteditable=true]").length, ((document.querySelector("[role=dialog],[class*=modal i]") || {}).innerText || "").replace(/\s+/g, " ").slice(0, 60)].filter(Boolean).join(", ");
+    return { ok: false, err: "не нашла поле чата на странице (" + d + ")" }; }
   // 06.12 владелец «приват начался, а цены не улетели»: на Чатуре текст попал в поле «Правила чата» и бот нажал «Обновить настройки» —
   // правила комнаты сохранились нашим текстом. Поле внутри формы настроек/профиля — никогда не трогаем.
   { const fm = el.closest("form"); if (fm && [...fm.querySelectorAll("button,input[type=submit]")].some(b => /настройк|settings|update|сохран|save/i.test((b.innerText || b.value || "")))) return { ok: false, err: "поле чата не найдено (нашлось поле настроек — не трогаю)" }; }
