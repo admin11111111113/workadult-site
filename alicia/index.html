@@ -2093,6 +2093,41 @@ async function c2cGo(i) {
   call("openTab", { url: "https://rf.bongamodels.com/", prefix: "https://rf.bongamodels.com/", focus: true });
   admEv("📷 C2C: подключилась к камере " + x.who); paidOk(i);
 }
+// 09.12 владелец: навела на ник того, кто оплатил c2c (за последний час) → всплывашка «📷 Смотреть камеру»
+const C2CRE = /view (your|my|his) ?cam|посмотреть (твою |его |мою )?камер|смотреть (твою |его )?камер|\bc2c\b|cam ?2 ?cam/i;
+function c2cPaid(p, who) {
+  const w = String(who || "").toLowerCase(), hr = Date.now() - 3600000;
+  const same = x => x && x.p === p && String(x.who || "").toLowerCase() === w;
+  if (PAIDQ.some(x => same(x) && C2CRE.test(x.what || ""))) return true;
+  if (LOCALTIPS.some(x => same(x) && x.at > hr && C2CRE.test(x.text || ""))) return true;
+  return (LASTFEED || []).some(x => same(x) && x.kind === "tip" && C2CRE.test(x.text || "") && +new Date(String(x.t || "").replace(" ", "T")) > hr);
+}
+async function c2cWatch(p, who) {
+  if (p !== "bc") { hint("📷 <b>" + esc(who) + "</b> оплатил c2c — на " + esc(PN4[p] || p) + " его камера сама появляется на странице эфира, когда он её включил (в привате). Не видно — попроси его нажать «включить камеру»"); return; }
+  try { await fetch("https://alicia-hub.workadult.pro/lk/pcmd?p=bc", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ w: "alicia-panel", act: "c2c", who }) }); }
+  catch (e) { hint("⚠ нет связи — открой его камеру на Бонге сама (его ник → камера)"); return; }
+  hint("📷 Подключаюсь к камере <b>" + esc(who) + "</b> — его камера появится маленьким окошком справа внизу на Бонге. ⧉ — поверх всех окон");
+  call("openTab", { url: "https://rf.bongamodels.com/", prefix: "https://rf.bongamodels.com/", focus: true });
+  admEv("📷 C2C: смотрит камеру " + who);
+  const i = PAIDQ.findIndex(x => x.p === p && x.who === who && isC2C(x)); if (i >= 0) paidOk(i);
+}
+{ let pop = null, hide = 0;
+  const kill = () => { clearTimeout(hide); hide = setTimeout(() => { if (pop) pop.style.display = "none"; }, 400); };
+  document.addEventListener("mouseover", e => {
+    if (pop && pop.contains(e.target)) { clearTimeout(hide); return; }
+    const n = e.target.closest(".wh[data-p],.nm[data-p]");
+    if (!n) { if (pop && pop.style.display !== "none") kill(); return; }
+    const p = n.dataset.p, who = n.dataset.who; if (!who || !c2cPaid(p, who)) return;
+    clearTimeout(hide);
+    if (!pop) { pop = document.createElement("div"); pop.id = "nkpop"; pop.style.cssText = "position:fixed;z-index:99999;background:#1e1e1e;border:2px solid #2ecc71;border-radius:10px;padding:6px;box-shadow:0 4px 14px #000a";
+      pop.addEventListener("mouseleave", kill); document.body.appendChild(pop); }
+    pop.innerHTML = `<button style="background:#2ecc71;color:#06210f;font-weight:700;border:0;border-radius:8px;padding:7px 12px;cursor:pointer">📷 Смотреть камеру ${esc(who)}</button>`;
+    pop.querySelector("button").onclick = ev => { ev.stopPropagation(); pop.style.display = "none"; c2cWatch(p, who); };
+    const r = n.getBoundingClientRect(); pop.style.display = "block";
+    pop.style.left = Math.max(4, Math.min(innerWidth - pop.offsetWidth - 4, r.left)) + "px";
+    pop.style.top = (r.bottom + 4 + pop.offsetHeight > innerHeight ? r.top - pop.offsetHeight - 4 : r.bottom + 4) + "px";
+  });
+}
 // 08.12 владелец: зашёл тот, кто платил ей очень много → карточка, пищит, пока не нажмёт «Прочитала»; потом остаётся строкой в ленте
 let VIPQ = [], VIPBEEP = 0; const VIPSEEN = new Set(JSON.parse(localStorage.getItem("vipseen") || "[]"));
 function vipShow() {
@@ -2141,7 +2176,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 305;
+const PANEL_V = 306;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
