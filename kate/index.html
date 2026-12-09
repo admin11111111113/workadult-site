@@ -111,7 +111,9 @@ input{font:inherit;padding:8px;border-radius:8px;border:1px solid #444;backgroun
   <!-- место под окно OBS «Проектор — предпросмотр» (видео в самой панели убрано — тормозило) -->
   <video id="camv" muted playsinline style="display:none;background:#000;border-radius:12px;width:100%;aspect-ratio:16/9;object-fit:contain"></video><img id="cam" alt="">
   <div class="prow"><button class="go" id="b-go" onclick="goLive()" title="Начать эфир">▶ Эфир</button><button class="y" id="b-pause" onclick="pause()" title="Пауза">⏸ Пауза</button><button class="st" onclick="stopLive()" title="Закончить эфир">⏹ Стоп</button><span id="lbat" title="сколько ты в эфире с 1-го числа месяца" style="display:none;position:relative;width:110px;height:24px;border:2px solid #ddd;border-radius:5px;box-sizing:border-box;align-self:center;margin-left:4px"><span id="lbatf" style="position:absolute;left:1px;top:1px;bottom:1px;width:0;background:#e74c3c;border-radius:3px"></span><span id="lbatt" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000"></span><span style="position:absolute;right:-7px;top:6px;width:5px;height:8px;background:#ddd;border-radius:0 2px 2px 0"></span></span><span id="st"></span><span style="flex:1"></span><button id="b-rec" onclick="rec()" title="запись её эфира (Chaturbate, со звуком) → боту; до 1 мин — в «Верификация»" style="background:#7a1f2b;color:#fff">⏺ REC</button></div>   <!-- 29.11 владелец: кнопки эфира выше, сразу под видео, маленькие и чёткие как REC (как значки плеера) -->
-  <div class="toy"><div class="tr1"><b>🎀 Игрушка</b><span class="pl" style="cursor:pointer;padding:4px 10px;display:inline-flex;align-items:center;gap:6px" onclick="lovOpen()" title="Открыть панель Lovense"><span class="dot" id="d-lov"></span>Lovense<small id="s-lov" style="display:inline">…</small></span><span style="flex:1"></span><button class="g" onclick="lovLink()">🔗 Ссылка управления</button></div><!-- 07.12 владелец: строку «Вибрация Тест/Слабо/Средне/Сильно/Стоп» убрать — никто не пользуется --></div>   <!-- 29.11 владелец: «тест/слабо/средне выглядит говняно» — аккуратная карточка, уровни одной полосой -->
+  <div class="toy"><div class="tr1"><b>🎀 Игрушка</b><span class="pl" style="cursor:pointer;padding:4px 10px;display:inline-flex;align-items:center;gap:6px" onclick="lovOpen()" title="Открыть панель Lovense"><span class="dot" id="d-lov"></span>Lovense<small id="s-lov" style="display:inline">…</small></span><span style="flex:1"></span><button class="g" onclick="lovLink()">🔗 Ссылка управления</button></div>
+   <div class="tr2" id="lovcl"><b title="игрушка слушается сервер через приложение Lovense Remote на телефоне — без ПК и мостика">☁️ Через сервер</b><small id="s-lovcl">…</small><span style="flex:1"></span><button class="g" onclick="lovClQr()">📱 Подключить телефон</button><button onclick="lovClTest()" style="background:#555">▶ Проверить</button><label class="au" style="display:inline"><input type="checkbox" id="a-lovcl" onchange="lovClOn(this.checked)"> чаевые → игрушка</label></div>
+   <div id="lovqr" style="display:none;text-align:center;background:#fff;color:#000;border-radius:12px;padding:10px;margin-top:6px"><div style="font-size:15px;margin-bottom:6px">Открой <b>Lovense Remote</b> на телефоне (игрушка подключена к нему) → значок сканера → наведи на код. На ПК в Lovense Remote — введи код: <b id="lovqrc"></b></div><img id="lovqri" style="width:220px;height:220px" alt=""><div><button onclick="$('#lovqr').style.display='none'" style="background:#555;color:#fff;margin-top:6px">✕ закрыть</button></div></div><!-- 07.12 владелец: строку «Вибрация Тест/Слабо/Средне/Сильно/Стоп» убрать — никто не пользуется --></div>   <!-- 29.11 владелец: «тест/слабо/средне выглядит говняно» — аккуратная карточка, уровни одной полосой -->
   <div id="lovctl" style="display:none;align-items:center;gap:10px;background:#123224;border:2px solid #2ecc71;border-radius:12px;padding:8px 12px;font-size:17px">
    <span style="flex:1"></span><button style="background:#e8364f" onclick="lovStop()">⏻ Закончить управление</button></div>
   <!-- 07.12 владелец: она сама пишет админу — под игрушкой -->
@@ -1488,6 +1490,19 @@ const HUB_URL = "https://kate-hub.workadult.pro/lk/hub", PNAME = { cb: "Chaturba
 let AUTO_T = 0;
 async function autoSet(p, on) { AUTO_T = Date.now(); admEv((on ? "🤖 включила" : "🤖 выключила") + " авто на " + PNAME[p]);
   try { await fetch(HUB_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ w: "alicia-panel", p, on }) }); } catch (e) {} }
+// 09.12 владелец «зацепим Lovense к панели по-человечески»: облачный Lovense (их Server API) — игрушка через Lovense Remote на её телефоне, без ПК
+async function lovClCall(path) { const rq = RQ_H; if (!rq) return { err: "хаб не на связи" };
+  try { return await (await fetch(rq.url + path + (path.includes("?") ? "&" : "?") + "k=" + rq.k, { cache: "no-store", signal: AbortSignal.timeout(20000) })).json(); } catch (e) { return { err: String(e.message || e) }; } }
+async function lovClQr() { const r = await lovClCall("/cx/lovqr"); if (!r.ok) return hint("⚠️ Lovense: " + esc(r.err || "не вышло"));
+  $("#lovqri").src = r.qr; $("#lovqrc").textContent = r.code || ""; $("#lovqr").style.display = ""; hint("📱 Отсканируй код в Lovense Remote — после этого игрушка будет слушаться сервер"); }
+async function lovClTest() { const r = await lovClCall("/cx/lov?a=test&power=8&sec=3"); hint(r.ok ? "✅ Lovense через сервер: игрушка должна вибрировать 3 сек" : "⚠️ Lovense через сервер: " + esc((r.res && (r.res.message || r.res.code)) || r.err || "не вышло")); lovClSt(); }
+async function lovClOn(on) { await lovClCall("/cx/lov?a=on&v=" + (on ? 1 : 0)); hint(on ? "☁️ Чаевые → игрушка теперь через сервер (по твоим уровням)" : "Чаевые через сервер выключены"); lovClSt(); }
+async function lovClSt() { const r = await lovClCall("/cx/lov"); const e = $("#s-lovcl"), c = $("#a-lovcl"); if (!e) return;
+  if (r.err) { e.textContent = " нет связи с хабом"; return; }
+  const toys = (r.toys || []).map(t => t.name + (t.on ? "" : " (выкл)")).join(", ");
+  e.textContent = r.mode === "api" && r.ok ? " подключено: " + (toys || "игрушек нет") : r.api_at ? " телефон подключён: " + (toys || "игрушек нет") : " не подключено";
+  if (c) c.checked = r.mode === "api" && !!r.on; }
+setTimeout(lovClSt, 4000); setInterval(lovClSt, 30000);
 async function lfMirror(b) {                       // 08.12 владелец: «сам делал зеркало и переходил на ссылку без пароля/логина в этой же вкладке» — новых вкладок не открываем
   const o = b.textContent; b.textContent = "⏳"; b.disabled = true; hint("🪞 Обновляю вход LoyalFans в её вкладке… до 2 минут");
   try {
@@ -2112,7 +2127,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 298;
+const PANEL_V = 299;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
