@@ -485,7 +485,7 @@ function pzUi() { for (const p of ["cb", "sc", "bc"]) { const b = $("#pz-" + p);
   const cbl = p === "cb" && !!(LIVE.cb && LIVE.cb.on);
   if (p === "cb") { b.className = "pzb " + (cbl && !on ? "g" : "r"); b.innerHTML = cbl && !on ? PZI.play : PZI.stop; }
   else { b.className = "pzb eyeb " + (on ? "on" : "off"); b.innerHTML = PZI.eye; }
-  b.title = p === "cb" ? (on ? "Chaturbate: камера спрятана — нажми, чтобы показать" : !cbl ? "Chaturbate: не в эфире" : "Chaturbate в эфире — нажми, чтобы спрятать камеру (hide cam)")
+  b.title = p === "cb" ? (on ? "Chaturbate: эфир остановлен — нажми, чтобы вернуть" : !cbl ? "Chaturbate: не в эфире" : "Chaturbate в эфире — нажми, чтобы остановить эфир только на Чатуре")
           : p === "sc" ? (on ? "Stripchat: режим подглядывания ВКЛ — нажми, чтобы вернуться в паблик" : "Включить режим подглядывания на Stripchat")
           : (on ? "Bongacams: подглядки ВКЛЮЧЕНЫ — нажми, чтобы выключить" : "Bongacams: подглядки выключены — нажми, чтобы включить");
   b.closest(".pl").classList.toggle("pz", on); } }
@@ -543,15 +543,8 @@ async function pzSite(p, on, read) {
   const r = await call("exec", { tab: t.id, world: "MAIN", code }, 20000), x = Array.isArray(r) ? r[0] : null;
   return x && x.res && x.res[0] ? x.res[0] : { ok: false, err: (r && r.error) || "пустой ответ" };
 }
-// 28.11 владелец: «на Чатуре пауза — бот, пишешь в чат стоп/старт». Приложение Chaturbate «hide cam» (amilybright, cb.limitCam):
-// её сообщение «!start» прячет камеру от всех, «!stop» — показывает. Команды можно поменять: localStorage.cbHideOn / cbHideOff.
-async function cbHide(on) {
-  const cmd = on ? (localStorage.cbHideOn || "!start") : (localStorage.cbHideOff || "!stop");
-  const r = await sayDirect("cb", cmd);
-  return r && r.ok !== false ? { ok: true, cmd } : { ok: false, err: (r && r.err) || "не отправилось в чат Chaturbate (открыта ли страница эфира?)", cmd };
-}
 // 04.12 владелец: Чатур теперь идёт через сервер-рестрим, в OBS его выхода нет. «⏹» = сервер обрывает и не пускает поток
-// только на Чатур (остальные идут), сам не включает — пока не нажмёт «▶ вернуть». Не вышло через сервер — старый путь «hide cam».
+// только на Чатур (остальные идут), сам не включает — пока не нажмёт «▶ вернуть». 12.12: без запасного бота hide cam.
 async function relayPause(p, on) {
   try { return await (await fetch("https://alicia-hub.workadult.pro/lk/relay_pause", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ w: "alicia-panel", p, on }) })).json(); }
   catch (e) { return { ok: false, err: "нет связи с ботом" }; }
@@ -560,20 +553,17 @@ async function sitePause(p) {
   if (p === "cb") {
     const on = !PZ[p];
     hint(on ? "⏳ Останавливаю эфир на Chaturbate…" : "⏳ Возвращаю эфир на Chaturbate…");
-    const s = await relayPause("cb", on);
+    // 12.12 владелец: «убери логику подглядок с кнопки» — стоп Чатура ТОЛЬКО через сервер (без бота hide cam / !start в чат). Не вышло — ещё раз, потом сказать ей.
+    let s = await relayPause("cb", on);
+    if (!(s && s.ok)) { await new Promise(z => setTimeout(z, 3000)); s = await relayPause("cb", on); }
     if (s && s.ok) {
       if (on) PZ[p] = Date.now(); else delete PZ[p];
       admEv(on ? "⏹ Chaturbate: эфир остановлен (сервер)" : "▶ Chaturbate: эфир возвращён (сервер)");
       hint(on ? "⏹ Chaturbate: эфир ОСТАНОВЛЕН — там тебя не видно, остальные площадки идут. Сама не включу, жми «▶ вернуть»" : "▶ Chaturbate: эфир вернулся — через несколько секунд ты снова там в эфире");
       localStorage.sitePause = JSON.stringify(PZ); return pzUi();
     }
-    admEv("⚠ Chaturbate стоп через сервер не вышел: " + ((s && s.err) || "") + " — прячу камеру через чат");
-    const r = await cbHide(on);
-    admEv((on ? "⏹ Chaturbate спрятала камеру: " : "▶ Chaturbate показала камеру: ") + r.cmd + (r.ok ? "" : " — " + r.err));
-    if (!r.ok) return hint("⚠️ Chaturbate: " + esc(r.err));
-    if (on) PZ[p] = Date.now(); else delete PZ[p];
-    hint(on ? "⏹ Chaturbate: камера спрятана (написала в чат " + r.cmd + "). Если не спряталась — в комнате не запущено приложение «hide cam»" : "▶ Chaturbate: камеру видно (" + r.cmd + ")");
-    localStorage.sitePause = JSON.stringify(PZ); return pzUi();
+    admEv("⚠ Chaturbate стоп через сервер не вышел (2 попытки): " + ((s && s.err) || ""));
+    return hint("⚠️ Chaturbate: " + (on ? "остановить" : "вернуть") + " не вышло — " + esc((s && s.err) || "нет связи с ботом") + ". Нажми ещё раз через минуту");
   }
   if (p === "sc" || p === "bc") {
     const on = !PZ[p], r = await pzSite(p, on);
@@ -2176,7 +2166,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 306;
+const PANEL_V = 307;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
