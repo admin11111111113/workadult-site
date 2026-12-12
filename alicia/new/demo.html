@@ -4,8 +4,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --plum:#141414; --plum2:#232323; --plum3:#333; --ivory:#f2f2f2; --mute:#a0a0a0; --scred:#a2252d; --scgreen:#5b9a2e;
-  --gold:#f2c14e; --rose:#ff5c8a; --teal:#3ddbb0; --line:#2c2c2c;
+  --plum:#1d1323; --plum2:#271a30; --plum3:#33233e; --ivory:#f4eaf1; --mute:#a893b0; --scred:#a2252d; --scgreen:#5b9a2e;
+  --gold:#f2c14e; --rose:#ff5c8a; --teal:#3ddbb0; --line:#3d2c48;
   --cb:#f7a823; --sc:#e83a4f; --bc:#9a5cff; --mv:#ff3fa4; --lf:#2fb6ff; --c4:#ff7a2f;
 }
 *{box-sizing:border-box;margin:0}
@@ -126,7 +126,7 @@ h2{font:600 14px "Golos Text";color:var(--mute);margin:0 0 12px}
 .say button{padding:0 18px;border-radius:14px;background:var(--scgreen);color:#fff;font-weight:700}
 
 /* уведомления как в старой панели: «сумма · площадка · ник · время», свежее сверху */
-.nf{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13.5px;padding:5px 9px;border-radius:8px;background:#232323}
+.nf{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13.5px;padding:5px 9px;border-radius:8px;background:var(--plum2)}
 .nf .tkn{font:800 15px "Golos Text";color:#ffd24d}
 .nf .pf{font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px}
 .pf-sc{background:#e0363c;color:#fff}.pf-cb{background:#ffe08a;color:#1a1a1a}.pf-bc{background:#2ecc71;color:#0d2a17}.pf-mv{background:#ff2d8f;color:#fff}
@@ -134,7 +134,7 @@ h2{font:600 14px "Golos Text";color:var(--mute);margin:0 0 12px}
 .nf .tx{flex:1;min-width:140px;line-height:1.3}.nf .tx i{font-style:normal;color:#9aa}
 .nf .tm{order:9;font-size:11px;color:#889}
 .nf.tipx{background:#2a2410}.nf.tipx .tx{color:#ffe08a}
-.nf.bot{background:#333}.nf.bot .wh{color:#9fbaff}
+.nf.bot{background:var(--plum3)}.nf.bot .wh{color:#9fbaff}
 .nf.newx{animation:fl 1.5s 3}@keyframes fl{50%{filter:brightness(1.8)}}
 .chat{gap:3px!important}
 /* приват: шторка сверху */
@@ -179,9 +179,9 @@ h2{font:600 14px "Golos Text";color:var(--mute);margin:0 0 12px}
 .tw{flex:1;min-height:0;display:flex;flex-direction:column}.tw[hidden]{display:none}
 .ptabs{display:flex;gap:4px;margin:2px 0 6px}.ptabs button{flex:1;white-space:nowrap;padding:5px 2px;border-radius:8px;color:#fff;font-weight:700;font-size:12px;opacity:.55}.ptabs button.on{opacity:1;outline:2px solid #fff}
 .pf-sc{background:#e0363c}.pf-cb{background:#ffe08a;color:#1a1a1a!important}.pf-bc{background:#2ecc71;color:#0d2a17!important}.pf-mv{background:#ff2d8f}.pf-c4{background:#e8461e}
-.leg{background:#1b1e28;border-radius:8px;padding:6px 8px;margin-bottom:6px;font-size:13px;color:#ffd76a}
-.plist{flex:1;min-height:0;overflow:auto;background:#2b2b2b;border-radius:6px;border:1px solid #3a3a3a;padding:4px 0}
-.pr{padding:6px 10px;border-bottom:1px solid #333}.pr:last-child{border-bottom:0}
+.leg{background:#150e1a;border-radius:8px;padding:6px 8px;margin-bottom:6px;font-size:13px;color:#ffd76a}
+.plist{flex:1;min-height:0;overflow:auto;background:var(--plum2);border-radius:6px;border:1px solid var(--line);padding:4px 0}
+.pr{padding:6px 10px;border-bottom:1px solid var(--line)}.pr:last-child{border-bottom:0}
 .pr .r1{display:flex;align-items:center;gap:6px;font:600 16px Arial}.pr .r1 i{width:8px;height:8px;border-radius:50%;flex:none}
 .pr .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.pr .nm:hover{text-decoration:underline}
 .pr .usd{font-size:13px;font-weight:700;white-space:nowrap}.pr .tk{color:#ffd76a;font-size:13px;font-weight:700;white-space:nowrap;margin-left:8px}
