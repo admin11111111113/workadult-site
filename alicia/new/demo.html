@@ -45,7 +45,7 @@ header .site,header .bat{background:#0000002e}header .site.off{background:#00000
 .bat span{position:relative;display:block;text-align:center;font-size:12px;font-weight:700;line-height:20px;color:#fff;text-shadow:0 1px 2px #000}
 .batrow{margin-top:14px;padding:0 8px 0 0}.batrow .bat{width:100%;height:30px;border-radius:8px}.batrow .bat span{line-height:26px;font-size:13px}.batrow .bat::after{top:8px;height:10px}.batrow>span{font-weight:600}.batrow small{color:var(--mute);margin-left:auto}
 /* ── три зоны */
-main{flex:1;min-height:0;display:grid;grid-template-columns:clamp(290px,22vw,340px) 1fr clamp(300px,25vw,400px);gap:0}
+main{flex:1;min-height:0;display:grid;grid-template-columns:clamp(290px,22vw,340px) minmax(0,1fr) clamp(300px,25vw,400px);gap:0}
 section{min-height:0;display:flex;flex-direction:column;padding:22px 26px}
 section+section{border-left:1px solid var(--line)}
 h2{font:600 14px "Golos Text";color:var(--mute);margin:0 0 12px}
@@ -174,7 +174,7 @@ h2{font:600 14px "Golos Text";color:var(--mute);margin:0 0 12px}
 .pp{grid-template-columns:8px 1fr auto!important;gap:4px 10px!important;padding:11px 12px!important}
 .pp>b{grid-row:1/3}.pp .nm{grid-column:2;grid-row:1;font-size:15px}.pp .num{grid-column:3!important;grid-row:1!important;text-align:right}
 .pp .hint{grid-column:2;grid-row:2;margin:0!important}.pp button{grid-column:3!important;grid-row:2!important;padding:6px 10px!important}
-.ftabs{display:flex;gap:4px;margin-bottom:8px}.ftabs button{flex:1}.ftabs button{white-space:nowrap;padding:8px 10px;font-size:13px;font-weight:600;border-radius:10px;background:#3d3d3d;color:#fff;position:relative}.ftabs button.sel{background:#e0363c}
+.ftabs{display:flex;gap:4px;margin-bottom:8px}.ftabs button{flex:1 1 0;min-width:0;padding:8px 4px!important;font-size:12.5px!important}.ftabs button{white-space:nowrap;padding:8px 10px;font-size:13px;font-weight:600;border-radius:10px;background:#3d3d3d;color:#fff;position:relative}.ftabs button.sel{background:#e0363c}
 .unb2{display:inline-block;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e8202a;font:800 12px/20px Arial;margin-left:4px}
 .tw{flex:1;min-height:0;display:flex;flex-direction:column}.tw[hidden]{display:none}
 .ptabs{display:flex;gap:4px;margin:2px 0 6px}.ptabs button{flex:1;white-space:nowrap;padding:5px 2px;border-radius:8px;color:#fff;font-weight:700;font-size:12px;opacity:.55}.ptabs button.on{opacity:1;outline:2px solid #fff}
@@ -186,6 +186,11 @@ h2{font:600 14px "Golos Text";color:var(--mute);margin:0 0 12px}
 .pr .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.pr .nm:hover{text-decoration:underline}
 .pr .usd{font-size:13px;font-weight:700;white-space:nowrap}.pr .tk{color:#ffd76a;font-size:13px;font-weight:700;white-space:nowrap;margin-left:8px}
 .pr .inf{font:400 12.5px/1.35 "Golos Text";color:#9aa;margin:2px 0 0 14px}
+.paid{display:flex;flex-direction:column;gap:5px}
+.pq{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-radius:10px;background:var(--gold);color:#2a1c00;font-size:14px;animation:cueIn .35s}
+.pq .num{font-weight:900;font-size:16px}.pq .pf{font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px}.pq b{font-size:13px}
+.pq .tx{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pq .tx i{font-style:normal;font-weight:400;opacity:.65}
+.pq button{padding:6px 14px;border-radius:8px;background:#2a1c00;color:var(--gold);font-weight:700;font-size:13px;flex:none}
 </style></head><body>
 
 <header>
@@ -218,16 +223,10 @@ h2{font:600 14px "Golos Text";color:var(--mute);margin:0 0 12px}
 
   <section aria-label="Что делать сейчас">
     <h2>Сейчас</h2>
-    <div class="cue" id="cue">
-      <div class="who"><span class="tag" style="--c:var(--cb)">Chaturbate</span>mike_rider</div>
-      <div class="tk"><span class="num">50</span><small>tk оплачено</small></div>
-      <div class="what">Покажи ножки в чулках</div>
-      <div class="ru">он написал: «show me your legs in stockings 😍»</div>
-      <div class="acts"><button onclick="done()">Сделала</button><button class="sec">Позже</button></div>
-    </div>
-    <div class="next" id="next">
-      <div class="nx"><span class="num">25 tk</span><p>Поцелуй в камеру<br><small>Stripchat, sweetboy</small></p></div>
-      <div class="nx"><span class="num">15 tk</span><p>Сказать его имя<br><small>Bonga, Alex_K</small></p></div>
+    <div class="paid" id="paid">
+      <div class="pq"><span class="num">50 tk</span><span class="pf pf-cb">Chaturbate</span><b>mike_rider</b><span class="tx">Покажи ножки в чулках <i>— «show me your legs in stockings 😍»</i></span><button onclick="this.closest('.pq').remove()">Сделала</button></div>
+      <div class="pq"><span class="num">25 tk</span><span class="pf pf-sc">Stripchat</span><b>sweetboy</b><span class="tx">Поцелуй в камеру <i>— «kiss the cam»</i></span><button onclick="this.closest('.pq').remove()">Сделала</button></div>
+      <div class="pq"><span class="num">15 tk</span><span class="pf pf-bc">Bongacams</span><b>Alex_K</b><span class="tx">Сказать его имя <i>— «say my name»</i></span><button onclick="this.closest('.pq').remove()">Сделала</button></div>
     </div>
     <h2 style="margin-top:22px">Уведомления</h2>
     <div class="chat" id="chat"></div>
