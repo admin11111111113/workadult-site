@@ -64,6 +64,7 @@ input{font:inherit;padding:8px;border-radius:8px;border:1px solid #444;backgroun
 #top .pl.site>.dot{position:absolute;left:12px;top:13px;width:8px!important;height:8px!important;margin:0!important}
 #top .pl.site{padding-left:26px!important;font-size:14px;font-weight:700;color:#f4eaf1}
 #top .pl.site small{display:none!important}
+#top .pl.site small[id^="s-"]{display:block!important;font:600 11.5px "Golos Text",Arial!important;color:#9fe08a!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #top .pl.site small[id^="t-"]{display:block!important;font:500 11.5px "Golos Text",Arial!important;color:#f2c14e!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:1!important;max-width:100%}
 #top .pl.site .ngl{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:500;color:#a893b0;white-space:nowrap;overflow:hidden}
 #top .pl.site .ngl b{font-weight:500;overflow:hidden;text-overflow:ellipsis}
@@ -2190,7 +2191,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 309;
+const PANEL_V = 310;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
