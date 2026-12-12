@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any"><title>Панель</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any"><title>Панель</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}body{margin:0;font:16px/1.4 Segoe UI,Arial;background:#262626;color:#eee;height:100vh;display:flex;flex-direction:column}
@@ -58,6 +58,30 @@ input{font:inherit;padding:8px;border-radius:8px;border:1px solid #444;backgroun
 .pm.game{background:#4b1670;border:3px solid #d77bff;border-radius:10px;padding:6px;font-weight:700}
 .badge{font-size:13px;font-weight:800;padding:3px 8px;border-radius:8px;white-space:nowrap}.bg-paid{background:#2ee06b;color:#062}.bg-game{background:#d77bff;color:#300}.bg-ask{background:#555;color:#ddd}
 .pm{font-size:15px;line-height:1.35}
+</style><style>/* 12.12 владелец: новая верхняя плашка (как в макете /alicia/new/demo.html) */
+#top{background:#1d1323!important;border-bottom:1px solid #3d2c48!important;padding:10px 14px!important;gap:10px!important;font-family:"Golos Text","Segoe UI",Arial,sans-serif}
+#top .pl.site{background:#271a30!important;border-radius:12px!important;height:auto!important;min-height:58px;max-width:230px!important;min-width:150px;padding:7px 12px 8px!important;display:flex;flex-direction:column;justify-content:center;gap:3px;outline:none!important}
+#top .pl.site>.dot{position:absolute;left:12px;top:13px;width:8px!important;height:8px!important;margin:0!important}
+#top .pl.site{padding-left:26px!important;font-size:14px;font-weight:700;color:#f4eaf1}
+#top .pl.site small{display:none!important}
+#top .pl.site small[id^="t-"]{display:block!important;font:500 11.5px "Golos Text",Arial!important;color:#f2c14e!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:1!important;max-width:100%}
+#top .pl.site .ngl{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:500;color:#a893b0;white-space:nowrap;overflow:hidden}
+#top .pl.site .ngl b{font-weight:500;overflow:hidden;text-overflow:ellipsis}
+#top .pl.site .ngt{height:5px;border-radius:5px;background:#33233e;overflow:hidden;margin-left:-14px}
+#top .pl.site .ngt i{display:block;height:100%;width:0;border-radius:5px;transition:width .6s}
+#top .pl.site .pzb{opacity:0;pointer-events:none;transition:opacity .15s}
+#top .pl.site:hover .pzb,#top .pl.site .pzb.eyeb.on{opacity:1!important;pointer-events:auto}#top .pl.site .pzb{opacity:0!important}#top .pl.site:hover .pzb,#top .pl.site .pzb.eyeb.on{opacity:1!important}
+#top .pl.site:has(.pzb){padding-right:12px!important}
+#topr{display:none!important}
+#nxbar{display:flex;gap:8px;align-items:center;flex:none;margin-left:auto}
+#nxbar .nxst{display:flex;align-items:center;gap:6px;background:#271a30;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:#f4eaf1}
+#nxbar .nxst small{display:none}
+#nxmb{background:#5b9a2e;color:#fff;border-radius:999px;padding:10px 18px;font-weight:700;font-size:15px}
+#nxmenu{position:fixed;top:84px;right:12px;z-index:70;display:none;width:min(560px,94vw);background:#271a30;border:1px solid #3d2c48;border-radius:20px;padding:14px;box-shadow:0 20px 60px #000a}
+#nxmenu.on{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#nxmenu .pl.mini{display:flex!important;flex-direction:column;align-items:flex-start;gap:4px;min-height:80px;padding:12px!important;border-radius:14px!important;font-size:15px!important;cursor:pointer;background:#33233e!important;color:#f4eaf1}
+#nxmenu .pl.mini small{display:block!important;margin:0!important;font-size:12px!important;color:#a893b0}
+#nxmenu .pl.mini[style*="display: none"],#nxmenu .pl.mini[style*="display:none"]{display:none!important}
 </style></head><body>
 <div id="top">
  <div class="pl site"><span class="dot" id="d-cb"></span>Chaturbate<small id="t-cb">0 tk</small><label class="au"><input type="checkbox" id="a-cb" onchange="autoSet('cb',this.checked)"> авто</label><button class="pzb" id="pz-cb" onclick="sitePause('cb')" title="Стоп эфира только на Chaturbate (остальные площадки идут)">⏹</button></div>
@@ -2166,7 +2190,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 307;
+const PANEL_V = 308;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
@@ -2627,4 +2651,28 @@ setInterval(async () => {
 }, 30000);
 hubLoop();
 admEv("📂 панель открыта"); setTimeout(admSend, 3000); setInterval(admSend, 6000);
-</script><script>function thSet(l){document.documentElement.classList.toggle('light',l);localStorage.theme=l?'light':'dark';var b=document.getElementById('thb');if(b)b.textContent=l?'🌙 Тёмный':'☀️ Белый'}thSet(localStorage.theme!=='dark');</script></body></html>
+</script><script>function thSet(l){document.documentElement.classList.toggle('light',l);localStorage.theme=l?'light':'dark';var b=document.getElementById('thb');if(b)b.textContent=l?'🌙 Тёмный':'☀️ Белый'}thSet(localStorage.theme!=='dark');</script><script>/* 12.12 владелец: новая верхняя плашка — цели площадок (/lk/goals) + «✨ Меню» */
+(function () {
+  const $ = q => document.querySelector(q), GC = { cb: "#f7a823", sc: "#e83a4f", bc: "#9a5cff", mv: "#ff3fa4", lf: "#2fb6ff", c4: "#ff7a2f" };
+  ["cb", "sc", "bc", "mv", "lf", "c4"].forEach(p => { const d = $("#d-" + p); if (!d) return; const c = d.closest(".pl.site");
+    c.insertAdjacentHTML("beforeend", `<div class="ngl" id="ngl-${p}"><b>цель появится в эфире</b><span></span></div><div class="ngt"><i id="ngt-${p}" style="background:${GC[p]}"></i></div>`); });
+  const topr = $("#topr"), minis = [...topr.querySelectorAll(".pl.mini")], bar = document.createElement("div"); bar.id = "nxbar";
+  minis.slice(0, 2).forEach(m => { m.classList.add("nxst"); m.title = m.innerText.replace(/\s+/g, " "); bar.appendChild(m); });
+  const mb = document.createElement("button"); mb.id = "nxmb"; mb.textContent = "✨ Меню"; bar.appendChild(mb); topr.after(bar);
+  const menu = document.createElement("div"); menu.id = "nxmenu"; document.body.appendChild(menu);
+  minis.slice(2).forEach(m => { menu.appendChild(m); m.addEventListener("click", () => menu.classList.remove("on")); });
+  mb.onclick = e => { e.stopPropagation(); menu.classList.toggle("on"); };
+  document.addEventListener("click", e => { if (!menu.contains(e.target) && e.target !== mb) menu.classList.remove("on"); });
+  const base = (typeof HUBLK === "function" ? HUBLK() : "https://alicia-hub.workadult.pro");
+  async function goals() {
+    try { const j = await (await fetch(base + "/lk/goals", { cache: "no-store" })).json(), g = j.g || {}, old = Date.now() / 1000 - (j.at || 0) > 600;
+      for (const p of Object.keys(GC)) { const el = $("#ngl-" + p), tr = $("#ngt-" + p); if (!el) continue; const x = g[p] || {};
+        const on = (($("#d-" + p) || {}).className || "").includes("ok");
+        if (!x.what || old) { el.children[0].textContent = on ? "цели нет" : "цель появится в эфире"; el.children[1].textContent = ""; tr.style.width = "0"; continue; }
+        const u = x.unit === "$" ? "$" : "", tk = x.unit === "$" ? "" : " tk";
+        el.children[0].textContent = "🎯 " + x.what; el.title = x.what;
+        el.children[1].textContent = x.max ? (x.cur != null ? `${u}${x.cur}/${u}${x.max}${tk}` : `${u}${x.max}${tk}`) : "";
+        tr.style.width = x.max && x.cur != null ? Math.min(100, Math.round(x.cur * 100 / x.max)) + "%" : "0"; } } catch (e) {} }
+  goals(); setInterval(goals, 30000);
+})();
+</script></body></html>
