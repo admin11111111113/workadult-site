@@ -1115,6 +1115,12 @@ async function lovense() {
   dot("lov", !!le && on.length > 0 && (LOV.sites == null || have >= 4), txt + (have ? " · сайтов " + have + "/4" : ""));
 }
 setInterval(lovense, 15000);
+function lfToy(x) {   // уровни как у неё в Lovense: 1–9 5/2с, 10–49 10/5с, 50–99 10/10с, 100–300 15/15с, 301+ 20/30с ($ → tk по LFTK)
+  const k = "lflov_" + x.id; if (localStorage[k]) return; localStorage[k] = 1;
+  const tk = lfTk(+((/\$([\d.]+)/.exec(x.text || "") || [])[1] || 0)); if (!tk) return;
+  const [pw, sec] = tk < 10 ? [5, 2] : tk < 50 ? [10, 5] : tk < 100 ? [10, 10] : tk <= 300 ? [15, 15] : [20, 30];
+  lovCmd("Vibrate:" + pw, sec, "🎀 LoyalFans: " + esc(x.who || "") + " " + tk + " tk → игрушка " + sec + " сек");
+}
 function lovOpen() { call("openTab", { url: LOV_PAGE, prefix: "https://rugextension.lovense.com/", focus: true }); }
 // Тест игрушки: короткая вибрация (+ толчки машины) через Lovense Connect на ПК, 3 сек.
 async function lovCmd(action, timeSec, okMsg) {
@@ -1575,6 +1581,8 @@ function feedShow(l, force) {
     const inPv = x => PV.some(v => v.p === x.p && v.w === String(x.who || "").toLowerCase() && String(x.t || "").slice(0, 16) >= v.a && String(x.t || "").slice(0, 16) <= v.b);
     if (PV.length) l = l.filter(x => !(inPv(x) && ((x.kind === "tip" && !/^🎯/.test(x.text || "")) || /^🔥/.test(x.text || "")))); }
   const seen = new Set(FEEDSEEN || []), fresh = FEEDSEEN && l.some(x => !seen.has(x.id));
+  // 12.12 владелец «в Lovense везде LIVE, кроме LF»: LF у неё через зеркало — расширение Lovense его не видит. Донат LF → игрушка через Lovense Connect на ПК по её уровням
+  if (FEEDSEEN) l.filter(x => !seen.has(x.id) && x.p === "lf" && /^💸 LoyalFans эфир: \$/.test(x.text || "") && Date.now() - new Date(String(x.t || "").replace(" ", "T")) < 300000).forEach(lfToy);
   if (FEEDSEEN) { const ph = l.filter(x => !seen.has(x.id) && /^🔥/.test(x.text || "") && Date.now() - new Date(String(x.t || "").replace(" ", "T")) < 600000 && LIVE[x.p] && LIVE[x.p].on).pop(); if (ph) hint(`<b class="nm" data-p="${esc(ph.p)}" data-who="${esc(ph.who)}" title="открыть переписку" style="text-decoration:underline">${esc(ph.who)}</b> <small>(${esc(PNAME[ph.p] || ph.p)})</small><br>${esc(ph.text)}`); }   // 23.11: приват-подсказки — крупно в «Подсказки»; 07.12 владелец: не в эфире — в приват не зовём, старые (>10 мин) не всплывают
   const WANTRE = /хочу|хочешь|покаж|можешь|сделай|сколько|цена|приват|пвт|кастом|видео|want|show|can you|could you|will you|how much|price|pvt|private|custom|video|let me see|do you do|please|плиз|пожалуйста/i;   // 05.12: как у владельца — из чатов только тот, кто с токенами и чего-то хочет
   const NOACT = /просто так|чаев|вибрац|игрушк|lovense|lush|к его словам|подписа|подписк|фан-клуб|fan ?club|любов|follow|купил видео|купил фото|подглядывал|групповое шоу|билет на шоу|^приват$/i;
@@ -2191,7 +2199,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 310;
+const PANEL_V = 311;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
