@@ -102,15 +102,15 @@ h2{font:600 14px "Golos Text";color:var(--mute);margin:0 0 12px}
 .pp button{grid-row:1/3;grid-column:4;padding:8px 12px;border-radius:12px;background:var(--plum3);font-weight:600;font-size:13px}
 .pp.hot{background:#332a2e;box-shadow:inset 0 0 0 1px #ff5c8a55}.pp.hot button{background:var(--rose);color:#2a0612}
 /* приват всегда на виду */
-.pvbox{margin-bottom:24px;display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:18px;background:var(--plum2);border:1px dashed var(--line)}
-.pvbox .ic{font-size:28px}.pvbox>div{flex:1}.pvbox b{display:block;font-size:17px}.pvbox small{color:var(--mute)}
+.pvbox{margin-bottom:14px;display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:18px;background:var(--plum2);border:1px dashed var(--line)}
+.pvbox .ic{font-size:24px}.pvbox{flex-wrap:wrap}.pvbox small{font-size:13px}.filt .pvtab{color:var(--rose)}.pvbox{padding:12px 14px;gap:10px}.pvbox b{font-size:15px}.pvbox .row{width:100%;justify-content:space-between}.pvbox .row .num{font-size:18px}.pvbox button{padding:7px 12px;font-size:14px}.pvbox>div{flex:1}.pvbox b{display:block;font-size:17px}.pvbox small{color:var(--mute)}
 .pvbox.live{border:2px solid var(--rose);background:#36282d}
 .pvbox .row{display:flex;align-items:center;gap:14px}
 .pvbox .row .num{font-size:22px;color:var(--rose);font-weight:700}
 .pvbox button{padding:8px 14px;border-radius:12px;background:var(--rose);color:#2a0612;font-weight:700}
 /* справа: один чат на все площадки */
-.filt{display:flex;gap:6px;margin-bottom:10px}
-.filt button{padding:6px 12px;border-radius:999px;background:var(--plum2);font-size:13px;font-weight:600;color:var(--mute)}
+.filt{display:flex;gap:5px;margin-bottom:10px;flex-wrap:nowrap}
+.filt button{white-space:nowrap;padding:6px 10px;border-radius:999px;background:var(--plum2);font-size:13px;font-weight:600;color:var(--mute)}
 .filt button[aria-pressed=true]{background:var(--ivory);color:var(--plum)}
 .chat{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px}
 .m{padding:6px 10px;border-radius:12px;font-size:15px}
@@ -191,7 +191,6 @@ h2{font:600 14px "Golos Text";color:var(--mute);margin:0 0 12px}
   </section>
 
   <section aria-label="Что делать сейчас">
-    <div class="pvbox" id="pvbox"><span class="ic">🔒</span><div><b>Приват</b><small>запросов нет — приват открыт на Chaturbate, Stripchat, Bonga</small></div></div>
     <h2>Сейчас</h2>
     <div class="cue" id="cue">
       <div class="who"><span class="tag" style="--c:var(--cb)">Chaturbate</span>mike_rider</div>
@@ -214,7 +213,8 @@ h2{font:600 14px "Golos Text";color:var(--mute);margin:0 0 12px}
     </section>
 
   <section aria-label="Чат всех площадок">
-    <div class="filt" role="group"><button aria-pressed="true">Всё</button><button aria-pressed="false">Деньги</button><button aria-pressed="false">Чат</button><button aria-pressed="false">Бот</button></div>
+    <div class="pvbox" id="pvbox"><span class="ic">🔒</span><div><b>Приват</b><small>запросов нет — приват открыт на Chaturbate, Stripchat, Bonga</small></div></div>
+    <div class="filt" role="group"><button aria-pressed="true">Всё</button><button aria-pressed="false">Деньги</button><button aria-pressed="false">Чат</button><button aria-pressed="false">Бот</button><button aria-pressed="false" class="pvtab">🔒 Приват</button></div>
     <div class="chat" id="chat"></div>
     <form class="say" onsubmit="event.preventDefault();say()"><input id="sayi" placeholder="Пиши по-русски — уйдёт на их языке"><button>Отправить</button></form>
   </section>
@@ -252,7 +252,7 @@ function done(){const n=$('#next .nx');if(!n){$('#cue').style.display='none';ret
  cue.querySelector('.tk .num').textContent=n.querySelector('.num').textContent.replace(' tk','');cue.querySelector('.what').textContent=n.querySelector('p').firstChild.textContent;
  cue.querySelector('.ru').textContent='';const sm=n.querySelector('small').textContent.split(', ');cue.querySelector('.who').innerHTML=`<span class="tag" style="--c:var(--${sm[0]=='Stripchat'?'sc':'bc'})">${sm[0]}</span>${sm[1]}`;n.remove()}
 let pvs=0,pvI;function pvTake(){pv(0);const b=$('#pvbox');b.classList.add('live');pvs=0;clearInterval(pvI);
- const r=()=>{b.innerHTML=`<span class="ic">🔒</span><div><b>Идёт приват — BigDaddy77</b><small>Chaturbate, 6 tk/мин</small></div><div class="row"><span class="num">${pvs/60|0}:${String(pvs%60).padStart(2,'0')} · ${Math.ceil(pvs/60)*6} tk</span><button onclick="pvEnd()">Закончить</button></div>`};r();pvI=setInterval(()=>{pvs++;r()},1000)}
+ const r=()=>{b.innerHTML=`<span class="ic">🔒</span><div><b>Приват: BigDaddy77</b><small>Chaturbate, 6 tk/мин</small></div><div class="row"><span class="num">${pvs/60|0}:${String(pvs%60).padStart(2,'0')} · ${Math.ceil(pvs/60)*6} tk</span><button onclick="pvEnd()">Закончить</button></div>`};r();pvI=setInterval(()=>{pvs++;r()},1000)}
 function pvEnd(){clearInterval(pvI);const b=$('#pvbox');b.classList.remove('live');b.innerHTML='<span class="ic">🔒</span><div><b>Приват</b><small>запросов нет — приват открыт на Chaturbate, Stripchat, Bonga</small></div>'}
 function pv(on){if(on){const b=$('#pvbox');if(!b.classList.contains('live')){b.classList.add('live');b.innerHTML='<span class="ic">🔔</span><div><b>Запрос на приват — BigDaddy77</b><small>Chaturbate, 6 tk/мин, дал тебе 2 340 tk</small></div><button onclick="pv(1)">Открыть</button>'}}$('#sheet').classList.toggle('on',!!on)}
 $('#mb').onclick=e=>{e.stopPropagation();$('#pop').classList.toggle('on')};document.onclick=e=>{if(!$('#pop').contains(e.target))$('#pop').classList.remove('on')};
