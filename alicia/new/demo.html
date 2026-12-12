@@ -174,6 +174,18 @@ h2{font:600 14px "Golos Text";color:var(--mute);margin:0 0 12px}
 .pp{grid-template-columns:8px 1fr auto!important;gap:4px 10px!important;padding:11px 12px!important}
 .pp>b{grid-row:1/3}.pp .nm{grid-column:2;grid-row:1;font-size:15px}.pp .num{grid-column:3!important;grid-row:1!important;text-align:right}
 .pp .hint{grid-column:2;grid-row:2;margin:0!important}.pp button{grid-column:3!important;grid-row:2!important;padding:6px 10px!important}
+.ftabs{display:flex;gap:4px;margin-bottom:8px}.ftabs button{flex:1}.ftabs button{white-space:nowrap;padding:8px 10px;font-size:13px;font-weight:600;border-radius:10px;background:#3d3d3d;color:#fff;position:relative}.ftabs button.sel{background:#e0363c}
+.unb2{display:inline-block;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e8202a;font:800 12px/20px Arial;margin-left:4px}
+.tw{flex:1;min-height:0;display:flex;flex-direction:column}.tw[hidden]{display:none}
+.ptabs{display:flex;gap:4px;margin:2px 0 6px}.ptabs button{flex:1;white-space:nowrap;padding:5px 2px;border-radius:8px;color:#fff;font-weight:700;font-size:12px;opacity:.55}.ptabs button.on{opacity:1;outline:2px solid #fff}
+.pf-sc{background:#e0363c}.pf-cb{background:#ffe08a;color:#1a1a1a!important}.pf-bc{background:#2ecc71;color:#0d2a17!important}.pf-mv{background:#ff2d8f}.pf-c4{background:#e8461e}
+.leg{background:#1b1e28;border-radius:8px;padding:6px 8px;margin-bottom:6px;font-size:13px;color:#ffd76a}
+.plist{flex:1;min-height:0;overflow:auto;background:#2b2b2b;border-radius:6px;border:1px solid #3a3a3a;padding:4px 0}
+.pr{padding:6px 10px;border-bottom:1px solid #333}.pr:last-child{border-bottom:0}
+.pr .r1{display:flex;align-items:center;gap:6px;font:600 16px Arial}.pr .r1 i{width:8px;height:8px;border-radius:50%;flex:none}
+.pr .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.pr .nm:hover{text-decoration:underline}
+.pr .usd{font-size:13px;font-weight:700;white-space:nowrap}.pr .tk{color:#ffd76a;font-size:13px;font-weight:700;white-space:nowrap;margin-left:8px}
+.pr .inf{font:400 12.5px/1.35 "Golos Text";color:#9aa;margin:2px 0 0 14px}
 </style></head><body>
 
 <header>
@@ -222,15 +234,27 @@ h2{font:600 14px "Golos Text";color:var(--mute);margin:0 0 12px}
     <form class="say" onsubmit="event.preventDefault();say()"><input id="sayi" placeholder="Пиши по-русски — уйдёт на их языке"><button>Отправить</button></form>
     </section>
 
-  <section aria-label="Приват и зрители">
-    <div class="pvbox" id="pvbox"><span class="ic">🔒</span><div><b>Приват</b><small>запросов нет — приват открыт на Chaturbate, Stripchat, Bonga</small></div></div>
-    <div class="ppl"><h2>Зрители <span>214, с токенами 37</span></h2>
-      <div class="pp hot" style="--c:var(--cb)"><b></b><div class="nm">BigDaddy77<small>Chaturbate</small></div><div class="hint"><em class="in">зашёл 1 мин назад</em> давно платит, 4 привата — позови в приват</div><span class="num">2 340</span><button>Позвать</button></div>
-      <div class="pp hot" style="--c:var(--sc)"><b></b><div class="nm">sweetboy<small>Stripchat</small></div><div class="hint"><em class="in">зашёл 3 мин назад</em> токены есть, сделал комплимент</div><span class="num">610</span><button>Ответить</button></div>
-      <div class="pp" style="--c:var(--bc)"><b></b><div class="nm">Alex_K<small>Bonga</small></div><div class="hint">просил сказать имя</div><span class="num">95</span><button>Написать</button></div>
-      <div class="pp" style="--c:var(--cb)"><b></b><div class="nm">luckyjoe<small>Chaturbate</small></div><div class="hint">новенький, из Германии</div><span class="num">0</span><button>Привет</button></div>
-      <div class="pp" style="--c:var(--sc)"><b></b><div class="nm">nightowl<small>Stripchat</small></div><div class="hint">спросил про игрушку</div><span class="num">40</span><button>Ответить</button></div>
+  <section aria-label="Зрители и приват">
+    <div class="ftabs"><button id="ft-ppl" class="sel" onclick="ftab('ppl')">👥 Зрители <span>(9)</span></button><button id="ft-priv" onclick="ftab('priv')">🔒 Приват</button><button id="ft-faq" onclick="ftab('faq')">❓ Вопросы <span class="unb2">3</span></button></div>
+    <div id="w-ppl" class="tw">
+      <div class="ptabs"><button class="pf-sc on">Стрип 4</button><button class="pf-cb">Чатур 3</button><button class="pf-bc">Бонга 2</button><button class="pf-mv">MV 0</button><button class="pf-c4">Cam4 —</button></div>
+      <div class="leg">💰 сейчас с токенами: <b>3</b> из 4, всего у них <b>1 240</b> tk</div>
+      <div class="plist">
+        <div class="pr"><div class="r1"><i style="background:#ff2a2a"></i><span class="nm" style="color:#ff4d4d">BigDaddy77</span><span class="usd" style="color:#ffd700">$420/мес</span><span class="tk">610 tk</span></div>
+          <div class="inf">зашёл 1 мин назад · дал тебе 2 340 tk · 4 привата, последний 3 дня назад · любит чулки</div></div>
+        <div class="pr"><div class="r1"><i style="background:#c86bff"></i><span class="nm" style="color:#c86bff">sweetboy</span><span class="usd" style="color:#4cd964">$85/мес</span><span class="tk">340 tk</span></div>
+          <div class="inf">зашёл 3 мин назад · дал тебе 610 tk · пишет в личку, покупал видео</div></div>
+        <div class="pr"><div class="r1"><i style="background:#f0b52a"></i><span class="nm" style="color:#f0b52a">nightowl</span><span class="usd" style="color:#bdbdbd">$22/мес</span><span class="tk">290 tk</span></div>
+          <div class="inf">спросил про игрушку · дал тебе 40 tk · первый раз за неделю</div></div>
+        <div class="pr"><div class="r1"><i style="background:#a0a0a0"></i><span class="nm" style="color:#e0e0e0">newguy_88</span><span class="tk" style="color:#bdbdbd">скрыт</span></div>
+          <div class="inf">новенький, тебе ещё не платил</div></div>
+      </div>
     </div>
+    <div id="w-priv" class="tw" hidden>
+      <div class="leg" style="color:#ffd76a">🔒 запросов нет — приват открыт на Chaturbate, Stripchat, Bonga</div>
+      <div class="plist" style="padding:10px;color:#889;font-size:14px">Когда придёт запрос — здесь будет кто, сколько дал, кнопки «Принять / Отклонить», а во время привата — его переписка с переводом.</div>
+    </div>
+    <div id="w-faq" class="tw" hidden><div class="plist" style="padding:10px;color:#889;font-size:14px">Что тебя спрашивают фаны — с ответами.</div></div>
   </section>
 </main>
 
@@ -267,10 +291,11 @@ function say(){const v=$('#sayi').value.trim();if(!v)return;add(['bot','','ты:
 function done(){const n=$('#next .nx');if(!n){$('#cue').style.display='none';return}const cue=$('#cue');cue.style.animation='none';cue.offsetHeight;cue.style.animation='';
  cue.querySelector('.tk .num').textContent=n.querySelector('.num').textContent.replace(' tk','');cue.querySelector('.what').textContent=n.querySelector('p').firstChild.textContent;
  cue.querySelector('.ru').textContent='';const sm=n.querySelector('small').textContent.split(', ');cue.querySelector('.who').innerHTML=`<span class="tag" style="--c:var(--${sm[0]=='Stripchat'?'sc':'bc'})">${sm[0]}</span>${sm[1]}`;n.remove()}
-let pvs=0,pvI;function pvTake(){pv(0);const b=$('#pvbox');b.classList.add('live');pvs=0;clearInterval(pvI);
+let pvs=0,pvI;function pvTake(){pv(0);const b=$('#pvbox')||document.createElement('div');b.classList.add('live');pvs=0;clearInterval(pvI);
  const r=()=>{b.innerHTML=`<span class="ic">🔒</span><div><b>Приват: BigDaddy77</b><small>Chaturbate, 6 tk/мин</small></div><div class="row"><span class="num">${pvs/60|0}:${String(pvs%60).padStart(2,'0')} · ${Math.ceil(pvs/60)*6} tk</span><button onclick="pvEnd()">Закончить</button></div>`};r();pvI=setInterval(()=>{pvs++;r()},1000)}
-function pvEnd(){clearInterval(pvI);const b=$('#pvbox');b.classList.remove('live');b.innerHTML='<span class="ic">🔒</span><div><b>Приват</b><small>запросов нет — приват открыт на Chaturbate, Stripchat, Bonga</small></div>'}
-function pv(on){if(on){const b=$('#pvbox');if(!b.classList.contains('live')){b.classList.add('live');b.innerHTML='<span class="ic">🔔</span><div><b>Запрос на приват — BigDaddy77</b><small>Chaturbate, 6 tk/мин, дал тебе 2 340 tk</small></div><button onclick="pv(1)">Открыть</button>'}}$('#sheet').classList.toggle('on',!!on)}
+function pvEnd(){clearInterval(pvI);const b=$('#pvbox')||document.createElement('div');b.classList.remove('live');b.innerHTML='<span class="ic">🔒</span><div><b>Приват</b><small>запросов нет — приват открыт на Chaturbate, Stripchat, Bonga</small></div>'}
+function ftab(k){['ppl','priv','faq'].forEach(x=>{$('#ft-'+x).classList.toggle('sel',x==k);$('#w-'+x).hidden=x!=k})}
+function pv(on){if(on){const b=$('#pvbox')||document.createElement('div');if(!b.classList.contains('live')){b.classList.add('live');b.innerHTML='<span class="ic">🔔</span><div><b>Запрос на приват — BigDaddy77</b><small>Chaturbate, 6 tk/мин, дал тебе 2 340 tk</small></div><button onclick="pv(1)">Открыть</button>'}}$('#sheet').classList.toggle('on',!!on)}
 $('#mb').onclick=e=>{e.stopPropagation();$('#pop').classList.toggle('on')};document.onclick=e=>{if(!$('#pop').contains(e.target))$('#pop').classList.remove('on')};
 
 </script></body></html>
