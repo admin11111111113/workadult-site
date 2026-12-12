@@ -4,8 +4,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --plum:#1d1323; --plum2:#271a30; --plum3:#33233e; --ivory:#f4eaf1; --mute:#a893b0;
-  --gold:#f2c14e; --rose:#ff5c8a; --teal:#3ddbb0; --line:#3d2c48;
+  --plum:#232323; --plum2:#2d2d2d; --plum3:#3a3a3a; --ivory:#e9e9e9; --mute:#9b9b9b;
+  --gold:#f2c14e; --rose:#ff5c8a; --teal:#3ddbb0; --line:#383838;
   --cb:#f7a823; --sc:#e83a4f; --bc:#9a5cff; --mv:#ff3fa4; --lf:#2fb6ff; --c4:#ff7a2f;
 }
 *{box-sizing:border-box;margin:0}
@@ -52,7 +52,7 @@ h2{font:600 14px "Golos Text";color:var(--mute);margin:0 0 10px}
 
 /* слева: она сама */
 .cam{position:relative;aspect-ratio:3/4;border-radius:22px;overflow:hidden;background:
-  radial-gradient(120% 80% at 50% 30%,#5b3a63 0,#2a1b31 60%,#1a1020 100%)}
+  #000}
 .cam .ph{position:absolute;inset:0;display:grid;place-items:center;color:#ffffff40;font-size:14px}
 .cam .bar{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:6px}
 .cam .bar button{flex:1;padding:12px 0;border-radius:14px;font-weight:700;background:#1d132399;backdrop-filter:blur(8px)}
@@ -68,18 +68,18 @@ h2{font:600 14px "Golos Text";color:var(--mute);margin:0 0 10px}
 .king b{display:block}.king small{color:var(--mute)}
 
 /* центр: что делать сейчас */
-.cue{position:relative;border-radius:20px;padding:14px 18px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 16px;align-items:center;background:var(--gold);color:#2a1c00;overflow:hidden;animation:cueIn .45s cubic-bezier(.2,.9,.3,1.2)}
+.cue{position:relative;border-radius:20px;padding:14px 18px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 16px;align-items:center;background:var(--plum2);color:var(--ivory);border:2px solid #f2c14e99;overflow:hidden;animation:cueIn .45s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes cueIn{from{transform:translateY(-14px) scale(.97);opacity:0}}
 .cue .who{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
 .tag{padding:3px 9px;border-radius:8px;font-size:12px;font-weight:700;color:#fff;background:var(--c)}
 .cue .what{font:700 20px/1.2 Unbounded;grid-column:2}.cue .who{grid-column:2;font-size:13px!important}
 .cue .ru{grid-column:2;font-size:13px;opacity:.7}
 .cue .tk{grid-row:1/4;grid-column:1;text-align:center;min-width:64px}
-.cue .tk .num{font-size:30px;font-weight:900;line-height:1}
+.cue .tk .num{font-size:30px;font-weight:900;line-height:1;color:var(--gold)}
 .cue .tk small{display:block;font-weight:600;opacity:.7}
 .cue .acts{grid-row:1/4;grid-column:3;display:flex;flex-direction:column;gap:6px}
-.cue .acts button{padding:9px 16px;border-radius:12px;font-weight:700;font-size:14px;background:#2a1c00;color:var(--gold)}
-.cue .acts .sec{background:#2a1c0022;color:#2a1c00}
+.cue .acts button{padding:9px 16px;border-radius:12px;font-weight:700;font-size:14px;background:var(--gold);color:#2a1c00}
+.cue .acts .sec{background:var(--plum3);color:var(--ivory)}
 .next{margin-top:8px;display:flex;gap:8px}
 .nx{flex:1;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:var(--plum2);font-size:14px}
 .nx .num{color:var(--gold);font-size:15px;font-weight:700}
@@ -100,11 +100,11 @@ h2{font:600 14px "Golos Text";color:var(--mute);margin:0 0 10px}
 .pp .in{font-style:normal;font-weight:700;color:var(--teal);margin-right:6px}.pp .hint{grid-column:2;font-size:13px;color:var(--mute);margin-top:-2px}
 .pp .num{color:var(--gold);font-weight:700;font-size:15px;grid-row:1/3;grid-column:3}
 .pp button{grid-row:1/3;grid-column:4;padding:8px 12px;border-radius:12px;background:var(--plum3);font-weight:600;font-size:13px}
-.pp.hot{background:#3a2440;box-shadow:inset 0 0 0 1px #ff5c8a66}.pp.hot button{background:var(--rose);color:#2a0612}
+.pp.hot{background:#332a2e;box-shadow:inset 0 0 0 1px #ff5c8a55}.pp.hot button{background:var(--rose);color:#2a0612}
 /* приват всегда на виду */
 .pvbox{margin-bottom:14px;display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:18px;background:var(--plum2);border:1px dashed var(--line)}
 .pvbox .ic{font-size:28px}.pvbox>div{flex:1}.pvbox b{display:block;font-size:17px}.pvbox small{color:var(--mute)}
-.pvbox.live{border:2px solid var(--rose);background:#3a1a2c}
+.pvbox.live{border:2px solid var(--rose);background:#36282d}
 .pvbox .row{display:flex;align-items:center;gap:14px}
 .pvbox .row .num{font-size:22px;color:var(--rose);font-weight:700}
 .pvbox button{padding:8px 14px;border-radius:12px;background:var(--rose);color:#2a0612;font-weight:700}
