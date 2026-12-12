@@ -103,6 +103,52 @@ input:focus,textarea:focus{outline:2px solid var(--acc2);border-color:transparen
 #viewbar a{color:#fff;margin-left:auto;opacity:.9}
 /* светлая тема (если включена у неё) — не трогаем, новый вид только тёмный */
 html.light body{background:var(--bg)!important}
+</style><style>/* ===== 12.12 v2: компактно, всё по группам, всплывашки ===== */
+@keyframes pop{0%{opacity:0;transform:translateY(8px) scale(.94)}100%{opacity:1;transform:none}}
+@keyframes glow{50%{box-shadow:0 0 0 6px #ff3d6e22,0 0 28px #ff3d6e88}}
+@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+#top{flex-wrap:nowrap!important}
+#top .pl.site{height:58px!important;max-width:200px!important;padding:6px 40px 6px 10px!important;border-radius:14px!important;font-size:14px}
+#top .pl.site small{-webkit-line-clamp:1!important;font-size:11px!important}
+#top .pl.site:has(.dot.ok){border-color:#22d47b88!important;background:linear-gradient(160deg,#10301f,#0f1a14)!important}
+#topr{display:none!important}
+#nxbar{display:flex;gap:8px;align-items:center;flex:none}
+.nxst{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:default}
+.nxst small{display:none}
+.nxbtn{background:linear-gradient(135deg,#7c5cff,#ff3d6e)!important;border-radius:999px!important;padding:11px 18px!important;font-size:15px!important;box-shadow:0 6px 20px #7c5cff55}
+.nxbtn:hover{animation:wob .4s}
+#nxmenu{position:fixed;top:112px;right:12px;z-index:70;display:none;width:min(560px,94vw);background:rgba(21,25,34,.96);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:0 20px 60px #000a;animation:pop .18s ease-out}
+#nxmenu.on{display:block}
+#nxmenu .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#nxmenu .pl.mini{display:flex!important;flex-direction:column;align-items:flex-start;gap:4px;height:92px;padding:12px!important;border-radius:16px!important;font-size:15px!important;cursor:pointer;border:1px solid var(--line);background:linear-gradient(160deg,#20263a,#171b26)!important;transition:transform .12s,box-shadow .12s}
+#nxmenu .pl.mini:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 10px 24px #0008}
+#nxmenu .pl.mini small{display:block!important;margin:0!important;font-size:12px!important;color:var(--mut)}
+#nxmenu .pl.mini[style*="display: none"],#nxmenu .pl.mini[style*="display:none"]{display:none!important}
+#nxmenu h4{margin:0 0 10px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+/* левая колонка: кнопки эфира поверх видео */
+#nxcam{position:relative}
+#nxcam .prow{position:absolute;left:10px;right:10px;bottom:10px;margin:0!important;padding:8px;border-radius:14px;background:rgba(10,12,16,.72);backdrop-filter:blur(10px);border:1px solid #ffffff14;justify-content:center}
+#nxcam .prow button{padding:10px 16px!important;font-size:15px!important}
+#b-go:not(:disabled){animation:glow 2s infinite}
+.toy{animation:pop .2s}.toy.nxc>:not(.tr1){display:none!important}
+.toy .tr1 b{cursor:pointer}.toy .tr1 b::after{content:" ▾";color:var(--mut)}.toy.nxc .tr1 b::after{content:" ▸"}
+/* админу — плавающая кнопка */
+#toadm{position:fixed!important;left:16px;bottom:16px;z-index:65;margin:0!important;background:rgba(21,25,34,.96);border:1px solid var(--line);border-radius:999px;padding:6px!important;box-shadow:0 10px 30px #000a;transition:all .2s}
+#toadm>b{cursor:pointer;padding:8px 12px;border-radius:999px;background:linear-gradient(135deg,#4a6fb3,#7c5cff)}
+#toadm:not(.on) input,#toadm:not(.on) button{display:none}
+#toadm.on{border-radius:18px;width:min(460px,90vw);animation:pop .18s}
+/* центр */
+#nxnow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#ffb020}
+#nxnow.empty{display:none}#nxnowb{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0;flex:1}
+#nxf{display:flex;gap:6px;flex-wrap:wrap}
+#nxf button{background:#1b202b!important;border:1px solid var(--line);border-radius:999px!important;padding:6px 14px!important;font-size:13px!important}
+#nxf button.sel{background:linear-gradient(135deg,var(--acc),var(--acc2))!important;border-color:transparent}
+#feed.f-money .nf:not(.pay):not(.tipx):not(.paidact):not(.game){display:none!important}
+#feed.f-chat .nf.pay,#feed.f-chat .nf.tipx,#feed.f-chat .nf.paidact,#feed.f-chat .nf.game,#feed.f-chat .nf.bot{display:none!important}
+#feed.f-bot .nf:not(.bot){display:none!important}
+#feed .nf{animation:pop .25s ease-out}
+#main>.col>b:first-child{display:none}
+#hint,#paidq .pq,#typing .ty{animation:pop .25s ease-out}
 </style></head><body>
 <div id="viewbar" style="display:none">👁 Новая панель — режим просмотра: всё видно, задания не перехватывает<a href="/alicia/">старая панель</a></div><div id="top">
  <div class="pl site"><span class="dot" id="d-cb"></span>Chaturbate<small id="t-cb">0 tk</small><label class="au"><input type="checkbox" id="a-cb" onchange="autoSet('cb',this.checked)"> авто</label><button class="pzb" id="pz-cb" onclick="sitePause('cb')" title="Стоп эфира только на Chaturbate (остальные площадки идут)">⏹</button></div>
@@ -2672,4 +2718,36 @@ setInterval(async () => {
 }, 30000);
 hubLoop();
 if (VIEW) document.getElementById("viewbar").style.display = "flex"; admEv("📂 панель открыта"); setTimeout(admSend, 3000); setInterval(admSend, 6000);
-</script><script>function thSet(l){l=false;document.documentElement.classList.toggle('light',l);var b=document.getElementById('thb');if(b)b.textContent=l?'🌙 Тёмный':'☀️ Белый'}thSet(false);</script></body></html>
+</script><script>function thSet(l){l=false;document.documentElement.classList.toggle('light',l);var b=document.getElementById('thb');if(b)b.textContent=l?'🌙 Тёмный':'☀️ Белый'}thSet(false);</script><script>/* 12.12 v2: раскладка новой панели — элементы переносятся (обработчики те же) */
+(function () {
+  const $ = s => document.querySelector(s), mk = (t, a, h) => { const e = document.createElement(t); Object.assign(e, a || {}); if (h) e.innerHTML = h; return e; };
+  const top = $("#top"), topr = $("#topr"), minis = [...topr.querySelectorAll(".pl.mini")];
+  // 1) верх: статусы OBS/Помощник маленькими кружками + одна кнопка «Меню» со всеми инструментами
+  const bar = mk("div", { id: "nxbar" });
+  minis.slice(0, 2).forEach(m => { m.classList.add("nxst"); m.title = m.innerText.replace(/\s+/g, " "); bar.appendChild(m); });
+  const mb = mk("button", { className: "nxbtn", textContent: "✨ Меню" }); bar.appendChild(mb);
+  topr.after(bar);
+  const menu = mk("div", { id: "nxmenu" }, "<h4>Инструменты</h4><div class='grid'></div>"); document.body.appendChild(menu);
+  minis.slice(2).forEach(m => { menu.querySelector(".grid").appendChild(m); m.addEventListener("click", () => menu.classList.remove("on")); });
+  mb.onclick = e => { e.stopPropagation(); menu.classList.toggle("on"); };
+  document.addEventListener("click", e => { if (!menu.contains(e.target) && e.target !== mb) menu.classList.remove("on"); });
+  // 2) левая колонка: кнопки эфира поверх видео, игрушка сворачивается
+  const cam = $("#cam"), wrap = mk("div", { id: "nxcam" }); cam.before(wrap); wrap.append($("#camv"), cam, $(".prow"));
+  const toy = $(".toy"); if (localStorage.nxToy === "c") toy.classList.add("nxc");
+  toy.querySelector(".tr1 b").onclick = () => { toy.classList.toggle("nxc"); localStorage.nxToy = toy.classList.contains("nxc") ? "c" : ""; };
+  // 3) «Админу» — плавающая кнопка, раскрывается по нажатию
+  const ta = $("#toadm"); document.body.appendChild(ta);
+  ta.querySelector("b").onclick = () => { ta.classList.toggle("on"); if (ta.classList.contains("on")) $("#toadmt").focus(); };
+  // 4) центр: «Сейчас важно» + фильтры ленты
+  const c2 = $("#feed").closest(".col"), heads = c2.querySelectorAll(":scope>b");
+  const now = mk("b", { id: "nxnow", textContent: "⚡ Сейчас важно" }), nb = mk("div", { id: "nxnowb" }); nb.append(now, $("#vipq"), $("#paidq"), $("#typing"), $("#hint")); toy.after(nb);
+  if (heads[1]) heads[1].replaceWith(mk("div", { id: "nxf" }));
+  const f = $("#nxf"), feed = $("#feed");
+  [["", "Всё"], ["f-money", "💰 Деньги"], ["f-chat", "💬 Чаты"], ["f-bot", "🤖 Бот"]].forEach(([k, t], i) => {
+    const b = mk("button", { textContent: t }); if (!i) b.classList.add("sel");
+    b.onclick = () => { f.querySelectorAll("button").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); feed.className = "box " + k; };
+    f.appendChild(b); });
+  const imp = () => { const has = ["#vipq", "#paidq", "#typing"].some(s => $(s).children.length) || $("#hint").style.display !== "none"; now.classList.toggle("empty", !has); };
+  imp(); setInterval(imp, 1000);
+})();
+</script></body></html>
