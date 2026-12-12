@@ -57,29 +57,46 @@ h2{font:600 14px "Golos Text";color:var(--mute);margin:0 0 10px}
 .king b{display:block}.king small{color:var(--mute)}
 
 /* центр: что делать сейчас */
-.cue{position:relative;border-radius:28px;padding:26px 28px 24px;background:var(--gold);color:#2a1c00;overflow:hidden;animation:cueIn .45s cubic-bezier(.2,.9,.3,1.2)}
+.cue{position:relative;border-radius:20px;padding:14px 18px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 16px;align-items:center;background:var(--gold);color:#2a1c00;overflow:hidden;animation:cueIn .45s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes cueIn{from{transform:translateY(-14px) scale(.97);opacity:0}}
 .cue .who{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
 .tag{padding:3px 9px;border-radius:8px;font-size:12px;font-weight:700;color:#fff;background:var(--c)}
-.cue .what{font:900 clamp(30px,3.4vw,52px)/1.05 Unbounded;margin:14px 0 6px;letter-spacing:-.01em}
-.cue .ru{font-size:17px;opacity:.75}
-.cue .tk{position:absolute;right:26px;top:22px;text-align:right}
-.cue .tk .num{font-size:44px;font-weight:900;line-height:1}
+.cue .what{font:700 20px/1.2 Unbounded;grid-column:2}.cue .who{grid-column:2;font-size:13px!important}
+.cue .ru{grid-column:2;font-size:13px;opacity:.7}
+.cue .tk{grid-row:1/4;grid-column:1;text-align:center;min-width:64px}
+.cue .tk .num{font-size:30px;font-weight:900;line-height:1}
 .cue .tk small{display:block;font-weight:600;opacity:.7}
-.cue .acts{display:flex;gap:10px;margin-top:20px}
-.cue .acts button{padding:14px 26px;border-radius:16px;font-weight:700;font-size:17px;background:#2a1c00;color:var(--gold)}
+.cue .acts{grid-row:1/4;grid-column:3;display:flex;flex-direction:column;gap:6px}
+.cue .acts button{padding:9px 16px;border-radius:12px;font-weight:700;font-size:14px;background:#2a1c00;color:var(--gold)}
 .cue .acts .sec{background:#2a1c0022;color:#2a1c00}
-.next{margin-top:14px;display:flex;flex-direction:column;gap:8px}
-.nx{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;background:var(--plum2)}
-.nx .num{color:var(--gold);font-size:18px;font-weight:700;min-width:64px}
+.next{margin-top:8px;display:flex;gap:8px}
+.nx{flex:1;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:var(--plum2);font-size:14px}
+.nx .num{color:var(--gold);font-size:15px;font-weight:700}
 .nx p{flex:1}.nx small{color:var(--mute)}
-.goals{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-top:14px}
+.goals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-top:12px}
 .goal{padding:12px 14px;border-radius:16px;background:var(--plum2)}
 .goal .t{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
 .goal p{font-weight:600;margin:4px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .goal .tr{height:8px;border-radius:8px;background:var(--plum3);overflow:hidden}
 .goal .tr i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .6s}
 
+/* зрители */
+.ppl{flex:1;min-height:0;overflow:auto;margin-top:14px;display:flex;flex-direction:column;gap:4px}
+.ppl h2{display:flex;justify-content:space-between;align-items:baseline}.ppl h2 span{font-weight:400}
+.pp{display:grid;grid-template-columns:8px 1fr auto auto;gap:10px;align-items:center;padding:8px 12px;border-radius:14px;background:var(--plum2)}
+.pp>b{width:8px;height:28px;border-radius:4px;background:var(--c)}
+.pp .nm{font-weight:700}.pp .nm small{font-weight:400;color:var(--mute);margin-left:6px}
+.pp .hint{grid-column:2;font-size:13px;color:var(--mute);margin-top:-2px}
+.pp .num{color:var(--gold);font-weight:700;font-size:15px;grid-row:1/3;grid-column:3}
+.pp button{grid-row:1/3;grid-column:4;padding:8px 12px;border-radius:12px;background:var(--plum3);font-weight:600;font-size:13px}
+.pp.hot{background:#3a2440;box-shadow:inset 0 0 0 1px #ff5c8a66}.pp.hot button{background:var(--rose);color:#2a0612}
+/* приват всегда на виду */
+.pvbox{margin-top:10px;padding:14px;border-radius:18px;background:var(--plum2);border:1px dashed var(--line)}
+.pvbox b{display:block}.pvbox small{color:var(--mute)}
+.pvbox.live{border:2px solid var(--rose);background:#3a1a2c}
+.pvbox .row{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.pvbox .row .num{font-size:22px;color:var(--rose);font-weight:700}
+.pvbox button{padding:8px 14px;border-radius:12px;background:var(--rose);color:#2a0612;font-weight:700}
 /* справа: один чат на все площадки */
 .filt{display:flex;gap:6px;margin-bottom:10px}
 .filt button{padding:6px 12px;border-radius:999px;background:var(--plum2);font-size:13px;font-weight:600;color:var(--mute)}
@@ -158,6 +175,7 @@ h2{font:600 14px "Golos Text";color:var(--mute);margin:0 0 10px}
       <div class="bar"><button>❚❚ Пауза</button><button>● Запись</button><button class="stop">■ Стоп</button></div></div>
     <div class="toy"><span style="font-size:24px">🎀</span><div style="width:92px"><b>Lush</b><small>от чаевых</small></div>
       <div class="wave" id="wave"></div></div>
+    <div class="pvbox" id="pvbox"><b>🔒 Приват</b><small>запросов нет — включён на CB, SC, Bonga</small></div>
     <div class="king"><span class="crown">👑</span><div><b>BigDaddy77</b><small>король эфира · 420 tk</small></div></div>
   </section>
 
@@ -168,11 +186,18 @@ h2{font:600 14px "Golos Text";color:var(--mute);margin:0 0 10px}
       <div class="tk"><span class="num">50</span><small>tk оплачено</small></div>
       <div class="what">Покажи ножки в чулках</div>
       <div class="ru">он написал: «show me your legs in stockings 😍»</div>
-      <div class="acts"><button onclick="done()">Сделала</button><button class="sec">Сказать «чуть позже»</button></div>
+      <div class="acts"><button onclick="done()">Сделала</button><button class="sec">Позже</button></div>
     </div>
     <div class="next" id="next">
       <div class="nx"><span class="num">25 tk</span><p>Поцелуй в камеру<br><small>Stripchat, sweetboy</small></p></div>
       <div class="nx"><span class="num">15 tk</span><p>Сказать его имя<br><small>Bonga, Alex_K</small></p></div>
+    </div>
+    <div class="ppl"><h2>Зрители — кому писать <span>214 в комнате, с токенами 37</span></h2>
+      <div class="pp hot" style="--c:var(--cb)"><b></b><div class="nm">BigDaddy77<small>Chaturbate</small></div><div class="hint">давно платит, 4 привата — позови в приват</div><span class="num">2 340</span><button>Позвать</button></div>
+      <div class="pp hot" style="--c:var(--sc)"><b></b><div class="nm">sweetboy<small>Stripchat</small></div><div class="hint">сделал комплимент, токены есть</div><span class="num">610</span><button>Ответить</button></div>
+      <div class="pp" style="--c:var(--bc)"><b></b><div class="nm">Alex_K<small>Bonga</small></div><div class="hint">просил сказать имя</div><span class="num">95</span><button>Написать</button></div>
+      <div class="pp" style="--c:var(--cb)"><b></b><div class="nm">luckyjoe<small>Chaturbate</small></div><div class="hint">новенький, из Германии</div><span class="num">0</span><button>Привет</button></div>
+      <div class="pp" style="--c:var(--sc)"><b></b><div class="nm">nightowl<small>Stripchat</small></div><div class="hint">спросил про игрушку</div><span class="num">40</span><button>Ответить</button></div>
     </div>
     <div class="goals">
       <div class="goal" style="--c:var(--cb)"><div class="t"><span>Chaturbate</span><span class="num">312/500</span></div><p>Снимаю платье</p><div class="tr"><i style="width:62%"></i></div></div>
@@ -196,7 +221,7 @@ h2{font:600 14px "Golos Text";color:var(--mute);margin:0 0 10px}
       <div><dl><dt>Всего тебе дал</dt><dd class="num" style="color:var(--gold)">2 340 tk</dd><dt>Приватов с тобой</dt><dd>4, последний 3 дня назад</dd><dt>Любит</dt><dd>чулки, медленно, разговоры</dd><dt>Язык</dt><dd>английский</dd></dl>
         <div class="note">📝 твоя заметка: «зовут Дэн, водитель, любит, когда называют по имени»</div></div>
     </div>
-    <div class="ft"><button class="take" onclick="pv(0)">Взять приват</button><button class="nope" onclick="pv(0)">Отказать</button></div>
+    <div class="ft"><button class="take" onclick="pvTake()">Взять приват</button><button class="nope" onclick="pv(0)">Отказать</button></div>
   </div>
 </div>
 
@@ -219,7 +244,10 @@ function say(){const v=$('#sayi').value.trim();if(!v)return;add(['bot','','ты:
 function done(){const n=$('#next .nx');if(!n){$('#cue').style.display='none';return}const cue=$('#cue');cue.style.animation='none';cue.offsetHeight;cue.style.animation='';
  cue.querySelector('.tk .num').textContent=n.querySelector('.num').textContent.replace(' tk','');cue.querySelector('.what').textContent=n.querySelector('p').firstChild.textContent;
  cue.querySelector('.ru').textContent='';const sm=n.querySelector('small').textContent.split(', ');cue.querySelector('.who').innerHTML=`<span class="tag" style="--c:var(--${sm[0]=='Stripchat'?'sc':'bc'})">${sm[0]}</span>${sm[1]}`;n.remove()}
-function pv(on){$('#sheet').classList.toggle('on',!!on)}
+let pvs=0,pvI;function pvTake(){pv(0);const b=$('#pvbox');b.classList.add('live');pvs=0;clearInterval(pvI);
+ const r=()=>{b.innerHTML=`<b>🔒 Идёт приват — BigDaddy77</b><small>Chaturbate · 6 tk/мин</small><div class="row"><span class="num">${pvs/60|0}:${String(pvs%60).padStart(2,'0')} · ${Math.ceil(pvs/60)*6} tk</span><button onclick="pvEnd()">Закончить</button></div>`};r();pvI=setInterval(()=>{pvs++;r()},1000)}
+function pvEnd(){clearInterval(pvI);const b=$('#pvbox');b.classList.remove('live');b.innerHTML='<b>🔒 Приват</b><small>запросов нет — включён на CB, SC, Bonga</small>'}
+function pv(on){if(on){const b=$('#pvbox');if(!b.classList.contains('live')){b.classList.add('live');b.innerHTML='<b>🔒 Запрос на приват — BigDaddy77</b><small>Chaturbate · 6 tk/мин</small><div class="row"><span></span><button onclick="pv(1)">Открыть</button></div>'}}$('#sheet').classList.toggle('on',!!on)}
 $('#mb').onclick=e=>{e.stopPropagation();$('#pop').classList.toggle('on')};document.onclick=e=>{if(!$('#pop').contains(e.target))$('#pop').classList.remove('on')};
 let s=5050;setInterval(()=>{s++;$('#clock').textContent=`${s/3600|0}:${String((s/60|0)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`},1000);
 </script></body></html>
