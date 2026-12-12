@@ -33,6 +33,13 @@ header{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:
 .total .num{font-size:22px;color:var(--gold);font-weight:700}
 .menu{padding:10px 18px;border-radius:999px;background:linear-gradient(135deg,#7c5cff,#ff5c8a);font-weight:700}
 
+/* батарейка: часы эфира за месяц */
+.bat{display:flex;align-items:center;gap:10px;padding:6px 12px 6px 8px;border-radius:14px;background:var(--plum2);cursor:default}
+.bat .cell{position:relative;width:74px;height:26px;border-radius:7px;box-shadow:inset 0 0 0 2px var(--ivory);padding:3px}
+.bat .cell::after{content:"";position:absolute;right:-6px;top:8px;width:4px;height:10px;border-radius:0 3px 3px 0;background:var(--ivory)}
+.bat .cell i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--teal),#9bf0d6)}
+.bat .cell.low i{background:var(--gold)}
+.bat b{display:block;font:700 15px Unbounded;line-height:1}.bat small{color:var(--mute);font-size:12px}
 /* ── три зоны */
 main{flex:1;min-height:0;display:grid;grid-template-columns:340px 1fr 400px;gap:0}
 section{min-height:0;display:flex;flex-direction:column;padding:16px 18px}
@@ -140,7 +147,7 @@ h2{font:600 14px "Golos Text";color:var(--mute);margin:0 0 10px}
 
 @media (max-width:1100px){
   html,body{height:auto}body{overflow:auto;display:block}main{display:block}section{display:block;padding:14px}
-  header{flex-wrap:wrap}.sites{order:3;flex-basis:100%}.cue{padding:20px}.cue .what{font-size:28px}
+  header{flex-wrap:wrap}.sites{order:3;flex-basis:100%}.bat{order:2}.cue{padding:20px}.cue .what{font-size:28px}
   .say{position:sticky;bottom:0;background:var(--plum);padding:8px 0}.demo{position:static;padding:14px}
   section+section{border-left:0;border-top:1px solid var(--line)}
   .cam{aspect-ratio:16/10}.goals{grid-template-columns:1fr}.chat{max-height:60vh}
@@ -151,6 +158,7 @@ h2{font:600 14px "Golos Text";color:var(--mute);margin:0 0 10px}
 
 <header>
   <div class="onair" id="onair"><i></i><span class="num" id="clock">1:24:10</span></div>
+  <div class="bat" title="Часы эфира в этом месяце: цель 160 ч"><div class="cell"><i style="width:47%"></i></div><div><b class="num">76 из 160 ч</b><small>за декабрь · осталось 84 ч</small></div></div>
   <nav class="sites" aria-label="Площадки">
     <div class="site" style="--c:var(--cb)"><b></b>Chaturbate <span class="num">312</span><button class="ctl" title="Пауза">❚❚</button></div>
     <div class="site" style="--c:var(--sc)"><b></b>Stripchat <span class="num">140</span><button class="ctl" title="Пауза">❚❚</button></div>
