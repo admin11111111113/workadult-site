@@ -4,8 +4,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --plum:#141414; --plum2:#232323; --plum3:#333; --ivory:#f2f2f2; --mute:#a0a0a0; --scred:#a2252d; --scgreen:#5b9a2e;
-  --gold:#f2c14e; --rose:#ff5c8a; --teal:#3ddbb0; --line:#2c2c2c;
+  --plum:#1d1323; --plum2:#271a30; --plum3:#33233e; --ivory:#f4eaf1; --mute:#a893b0;
+  --gold:#f2c14e; --rose:#ff5c8a; --teal:#3ddbb0; --line:#3d2c48;
   --cb:#f7a823; --sc:#e83a4f; --bc:#9a5cff; --mv:#ff3fa4; --lf:#2fb6ff; --c4:#ff7a2f;
 }
 *{box-sizing:border-box;margin:0}
@@ -16,102 +16,75 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .num{font-family:Unbounded,sans-serif;font-variant-numeric:tabular-nums}
 
 /* ── верх: эфир и площадки одной лентой */
-header{display:flex;align-items:center;gap:16px;padding:12px 24px;background:var(--scred);border-bottom:0}
-header .site,header .bat{background:#0000002e}header .site.off{background:#00000022;color:#ffffffaa}header .site .num{color:#ffe08a}header .site.g .gl{color:#ffffffcc}header .site.g .tr{background:#00000040}header .site.off b{box-shadow:inset 0 0 0 2px #ffffffaa}
-.onair{display:flex;align-items:center;gap:10px;padding:8px 16px 8px 12px;border-radius:999px;background:#fff;color:var(--scred);font-weight:700}
-.onair i{width:10px;height:10px;border-radius:50%;background:var(--scred);animation:beat 1.2s infinite}
+header{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.onair{display:flex;align-items:center;gap:10px;padding:8px 16px 8px 12px;border-radius:999px;background:var(--rose);color:#2a0612;font-weight:700}
+.onair i{width:10px;height:10px;border-radius:50%;background:#2a0612;animation:beat 1.2s infinite}
 .onair.off{background:var(--plum3);color:var(--mute)}.onair.off i{animation:none;background:var(--mute)}
 @keyframes beat{50%{opacity:.25}}
-.sites{display:flex;gap:10px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.sites{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
 .site{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:12px;background:var(--plum2);white-space:nowrap;font-weight:600;font-size:14px;position:relative}
-.site b{flex:none;width:8px;height:8px;border-radius:50%;background:var(--c)}
-.site.off{color:var(--mute);font-size:12px;padding:7px 10px}.site.off b{background:transparent;box-shadow:inset 0 0 0 2px var(--mute)}
+.site b{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.site.off{color:var(--mute)}.site.off b{background:transparent;box-shadow:inset 0 0 0 2px var(--mute)}
 .site .num{font-size:13px;color:var(--gold);font-weight:500}
-.site.g{flex-direction:column;align-items:stretch;gap:3px;padding:6px 12px 7px;flex:1 1 170px;min-width:150px;max-width:230px}
-.site.g .r1{display:flex;align-items:center;gap:8px}.site.g .r1 .num{margin-left:auto}
-.site.g .gl{font-size:11px;font-weight:500;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
-.site.g .tr{height:5px;border-radius:5px;background:var(--plum3);overflow:hidden}.site.g .tr i{display:block;height:100%;background:var(--c);border-radius:5px}
 .site:hover .ctl{opacity:1}
 .ctl{opacity:0;transition:opacity .15s;margin-left:2px;width:22px;height:22px;border-radius:7px;background:var(--plum3);display:grid;place-items:center;font-size:11px}
 .total{text-align:right;line-height:1.1}
 .total small{display:block;color:var(--mute);font-size:12px}
 .total .num{font-size:22px;color:var(--gold);font-weight:700}
-.menu{padding:10px 18px;border-radius:999px;background:var(--scgreen);font-weight:700}
+.menu{padding:10px 18px;border-radius:999px;background:linear-gradient(135deg,#7c5cff,#ff5c8a);font-weight:700}
 
-/* батарейка как в старой: маленькая, текст внутри */
-.bat{position:relative;flex:none;width:112px;height:24px;border-radius:6px;border:2px solid #fff;background:#00000040!important;overflow:hidden;margin-right:4px}
-.bat::after{content:"";position:absolute;right:-6px;top:6px;width:4px;height:8px;background:#fff;border-radius:0 2px 2px 0}
-.bat i{position:absolute;left:0;top:0;bottom:0;background:#ffd24d}
-.bat span{position:relative;display:block;text-align:center;font-size:12px;font-weight:700;line-height:20px;color:#fff;text-shadow:0 1px 2px #000}
 /* ── три зоны */
-main{flex:1;min-height:0;display:grid;grid-template-columns:clamp(290px,22vw,340px) 1fr clamp(300px,25vw,400px);gap:0}
-section{min-height:0;display:flex;flex-direction:column;padding:22px 26px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:340px 1fr 400px;gap:0}
+section{min-height:0;display:flex;flex-direction:column;padding:16px 18px}
 section+section{border-left:1px solid var(--line)}
-h2{font:600 14px "Golos Text";color:var(--mute);margin:0 0 12px}
+h2{font:600 14px "Golos Text";color:var(--mute);margin:0 0 10px}
 
 /* слева: она сама */
 .cam{position:relative;aspect-ratio:3/4;border-radius:22px;overflow:hidden;background:
-  #000}
+  radial-gradient(120% 80% at 50% 30%,#5b3a63 0,#2a1b31 60%,#1a1020 100%)}
 .cam .ph{position:absolute;inset:0;display:grid;place-items:center;color:#ffffff40;font-size:14px}
 .cam .bar{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:6px}
-.cam .bar button{flex:1;padding:11px 0;font-size:14px;white-space:nowrap;border-radius:14px;font-weight:700;background:#1d132399;backdrop-filter:blur(8px)}
-.cam .bar .stop{background:#e0363c;color:#fff}
+.cam .bar button{flex:1;padding:12px 0;border-radius:14px;font-weight:700;background:#1d132399;backdrop-filter:blur(8px)}
+.cam .bar .stop{background:var(--rose);color:#2a0612}
 .cam .tm{position:absolute;top:10px;left:10px;padding:4px 10px;border-radius:999px;background:#1d1323aa;font-size:13px}
-.toy{margin-top:20px;padding:12px 14px;border-radius:18px;background:var(--plum2);display:flex;align-items:center;gap:12px}
-.wave{flex:1;min-width:60px;height:30px;display:flex;align-items:center;gap:3px}
+.toy{margin-top:14px;padding:12px 14px;border-radius:18px;background:var(--plum2);display:flex;align-items:center;gap:12px}
+.wave{flex:1;height:30px;display:flex;align-items:center;gap:3px}
 .wave span{flex:1;border-radius:3px;background:var(--rose);opacity:.85;animation:w 1s ease-in-out infinite alternate}
 @keyframes w{from{height:15%}to{height:100%}}
 .toy small{color:var(--mute);display:block;font-size:12px}
-.king{margin-top:14px;padding:12px 14px;border-radius:18px;background:var(--plum2);display:flex;align-items:center;gap:12px}
+.king{margin-top:10px;padding:12px 14px;border-radius:18px;background:var(--plum2);display:flex;align-items:center;gap:12px}
 .king .crown{font-size:26px}
 .king b{display:block}.king small{color:var(--mute)}
 
 /* центр: что делать сейчас */
-.cue{position:relative;border-radius:20px;padding:14px 18px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 16px;align-items:center;background:var(--plum2);color:var(--ivory);border:2px solid #f2c14e99;overflow:hidden;animation:cueIn .45s cubic-bezier(.2,.9,.3,1.2)}
+.cue{position:relative;border-radius:28px;padding:26px 28px 24px;background:var(--gold);color:#2a1c00;overflow:hidden;animation:cueIn .45s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes cueIn{from{transform:translateY(-14px) scale(.97);opacity:0}}
 .cue .who{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
 .tag{padding:3px 9px;border-radius:8px;font-size:12px;font-weight:700;color:#fff;background:var(--c)}
-.cue .what{font:700 20px/1.2 Unbounded;grid-column:2}.cue .who{grid-column:2;font-size:13px!important}
-.cue .ru{grid-column:2;font-size:13px;opacity:.7}
-.cue .tk{grid-row:1/4;grid-column:1;text-align:center;min-width:64px}
-.cue .tk .num{font-size:30px;font-weight:900;line-height:1;color:var(--gold)}
+.cue .what{font:900 clamp(30px,3.4vw,52px)/1.05 Unbounded;margin:14px 0 6px;letter-spacing:-.01em}
+.cue .ru{font-size:17px;opacity:.75}
+.cue .tk{position:absolute;right:26px;top:22px;text-align:right}
+.cue .tk .num{font-size:44px;font-weight:900;line-height:1}
 .cue .tk small{display:block;font-weight:600;opacity:.7}
-.cue .acts{grid-row:1/4;grid-column:3;display:flex;flex-direction:column;gap:6px}
-.cue .acts button{padding:9px 16px;border-radius:12px;font-weight:700;font-size:14px;background:var(--gold);color:#2a1c00}
-.cue .acts .sec{background:var(--plum3);color:var(--ivory)}
-.next{margin-top:12px;display:flex;gap:12px}
-.nx{flex:1;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;background:var(--plum2);font-size:14px}
-.nx .num{color:var(--gold);font-size:15px;font-weight:700}
+.cue .acts{display:flex;gap:10px;margin-top:20px}
+.cue .acts button{padding:14px 26px;border-radius:16px;font-weight:700;font-size:17px;background:#2a1c00;color:var(--gold)}
+.cue .acts .sec{background:#2a1c0022;color:#2a1c00}
+.next{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.nx{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;background:var(--plum2)}
+.nx .num{color:var(--gold);font-size:18px;font-weight:700;min-width:64px}
 .nx p{flex:1}.nx small{color:var(--mute)}
-.goals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-top:12px}
+.goals{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-top:14px}
 .goal{padding:12px 14px;border-radius:16px;background:var(--plum2)}
 .goal .t{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
 .goal p{font-weight:600;margin:4px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .goal .tr{height:8px;border-radius:8px;background:var(--plum3);overflow:hidden}
 .goal .tr i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .6s}
 
-/* зрители */
-.ppl{flex:1;min-height:0;overflow:auto;margin-top:6px;display:flex;flex-direction:column;gap:8px}
-.ppl h2{display:flex;justify-content:space-between;align-items:baseline}.ppl h2 span{font-weight:400}
-.pp{display:grid;grid-template-columns:8px 1fr auto auto;gap:4px 14px;align-items:center;padding:13px 16px;border-radius:14px;background:var(--plum2)}
-.pp>b{width:8px;height:28px;border-radius:4px;background:var(--c)}
-.pp .nm{font-weight:700}.pp .nm small{font-weight:400;color:var(--mute);margin-left:6px}
-.pp .in{font-style:normal;font-weight:700;color:var(--teal);margin-right:6px}.pp .hint{grid-column:2;font-size:13px;color:var(--mute);margin-top:-2px}
-.pp .num{color:var(--gold);font-weight:700;font-size:15px;grid-row:1/3;grid-column:3}
-.pp button{grid-row:1/3;grid-column:4;padding:8px 12px;border-radius:12px;background:var(--plum3);font-weight:600;font-size:13px}
-.pp.hot{background:#332a2e;box-shadow:inset 0 0 0 1px #ff5c8a55}.pp.hot button{background:#e0363c;color:#fff}
-/* приват всегда на виду */
-.pvbox{margin-bottom:14px;display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:18px;background:var(--plum2);border:1px dashed var(--line)}
-.pvbox .ic{font-size:24px}.pvbox{flex-wrap:wrap}.pvbox small{font-size:13px}.filt .pvtab{color:var(--rose)}.pvbox{padding:12px 14px;gap:10px}.pvbox b{font-size:15px}.pvbox .row{width:100%;justify-content:space-between}.pvbox .row .num{font-size:18px}.pvbox button{padding:7px 12px;font-size:14px}.pvbox>div{flex:1}.pvbox b{display:block;font-size:17px}.pvbox small{color:var(--mute)}
-.pvbox.live{border:2px solid var(--rose);background:#36282d}
-.pvbox .row{display:flex;align-items:center;gap:14px}
-.pvbox .row .num{font-size:22px;color:var(--rose);font-weight:700}
-.pvbox button{padding:8px 14px;border-radius:12px;background:var(--rose);color:#2a0612;font-weight:700}
 /* справа: один чат на все площадки */
-.filt{display:flex;gap:5px;margin-bottom:10px;flex-wrap:nowrap}
-.filt button{white-space:nowrap;padding:6px 10px;border-radius:999px;background:var(--plum2);font-size:13px;font-weight:600;color:var(--mute)}
-.filt button[aria-pressed=true]{background:#e0363c;color:#fff}
-.chat{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px}
+.filt{display:flex;gap:6px;margin-bottom:10px}
+.filt button{padding:6px 12px;border-radius:999px;background:var(--plum2);font-size:13px;font-weight:600;color:var(--mute)}
+.filt button[aria-pressed=true]{background:var(--ivory);color:var(--plum)}
+.chat{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:2px;padding-right:4px}
 .m{padding:6px 10px;border-radius:12px;font-size:15px}
 .m .n{font-weight:700;color:var(--c);margin-right:6px}
 .m .tr{display:block;color:var(--mute);font-size:13px}
@@ -122,20 +95,8 @@ h2{font:600 14px "Golos Text";color:var(--mute);margin:0 0 12px}
 .say{display:flex;gap:8px;margin-top:10px}
 .say input{flex:1;min-width:0;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:var(--plum2);color:var(--ivory);font:inherit}
 .say input:focus{outline:2px solid var(--teal);border-color:transparent}
-.say button{padding:0 18px;border-radius:14px;background:var(--scgreen);color:#fff;font-weight:700}
+.say button{padding:0 18px;border-radius:14px;background:var(--teal);color:#032a1f;font-weight:700}
 
-/* уведомления как в старой панели: «сумма · площадка · ник · время», свежее сверху */
-.nf{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13.5px;padding:5px 9px;border-radius:8px;background:#232323}
-.nf .tkn{font:800 15px "Golos Text";color:#ffd24d}
-.nf .pf{font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px}
-.pf-sc{background:#e0363c;color:#fff}.pf-cb{background:#ffe08a;color:#1a1a1a}.pf-bc{background:#2ecc71;color:#0d2a17}.pf-mv{background:#ff2d8f;color:#fff}
-.nf .wh{font-weight:700;color:#ffd76a;font-size:13px}
-.nf .tx{flex:1;min-width:140px;line-height:1.3}.nf .tx i{font-style:normal;color:#9aa}
-.nf .tm{order:9;font-size:11px;color:#889}
-.nf.tipx{background:#2a2410}.nf.tipx .tx{color:#ffe08a}
-.nf.bot{background:#333}.nf.bot .wh{color:#9fbaff}
-.nf.newx{animation:fl 1.5s 3}@keyframes fl{50%{filter:brightness(1.8)}}
-.chat{gap:3px!important}
 /* приват: шторка сверху */
 .sheet{position:fixed;inset:0;background:#0d070fcc;display:none;align-items:flex-start;justify-content:center;z-index:50;padding-top:7vh}
 .sheet.on{display:flex}
@@ -150,41 +111,38 @@ h2{font:600 14px "Golos Text";color:var(--mute);margin:0 0 12px}
 .pv .note{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--plum3);font-size:14px}
 .pv .ft{display:flex;gap:10px;padding:0 26px 24px}
 .pv .ft button{flex:1;padding:18px;border-radius:18px;font-size:20px;font-weight:700}
-.take{background:var(--scgreen);color:#fff}.nope{background:var(--plum3)}
+.take{background:var(--teal);color:#032a1f}.nope{background:var(--plum3)}
 
 /* меню */
 .pop{position:fixed;top:70px;right:16px;width:min(480px,92vw);display:none;z-index:40;background:var(--plum2);border:1px solid var(--line);border-radius:24px;padding:14px;box-shadow:0 24px 60px #0009;animation:drop .25s}
 .pop.on{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .pop button{padding:16px 12px;border-radius:16px;background:var(--plum3);text-align:left;font-weight:700}
 .pop button small{display:block;font-weight:400;color:var(--mute);font-size:12px;margin-top:2px}
-.demo[hidden]{display:none}.demo{position:fixed;left:16px;bottom:16px;display:flex;gap:6px;z-index:30}
+.demo{position:fixed;left:16px;bottom:16px;display:flex;gap:6px;z-index:30}
 .demo button{padding:8px 12px;border-radius:10px;background:var(--plum3);font-size:13px;color:var(--mute)}
 
-@media (max-width:1500px){.site.g .gl .num{display:none}.site.g{min-width:130px}}
 @media (max-width:1100px){
   html,body{height:auto}body{overflow:auto;display:block}main{display:block}section{display:block;padding:14px}
-  header{flex-wrap:wrap}.sites{order:3;flex-basis:100%}.bat{order:2}.cue{padding:20px}.cue .what{font-size:28px}
+  header{flex-wrap:wrap}.sites{order:3;flex-basis:100%}.cue{padding:20px}.cue .what{font-size:28px}
   .say{position:sticky;bottom:0;background:var(--plum);padding:8px 0}.demo{position:static;padding:14px}
   section+section{border-left:0;border-top:1px solid var(--line)}
   .cam{aspect-ratio:16/10}.goals{grid-template-columns:1fr}.chat{max-height:60vh}
   .pv .bd{grid-template-columns:1fr}.cue .tk{position:static;margin-top:8px;text-align:left}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.pp{grid-template-columns:8px 1fr auto!important;gap:4px 10px!important;padding:11px 12px!important}
-.pp>b{grid-row:1/3}.pp .nm{grid-column:2;grid-row:1;font-size:15px}.pp .num{grid-column:3!important;grid-row:1!important;text-align:right}
-.pp .hint{grid-column:2;grid-row:2;margin:0!important}.pp button{grid-column:3!important;grid-row:2!important;padding:6px 10px!important}
 </style></head><body>
 
 <header>
+  <div class="onair" id="onair"><i></i><span class="num" id="clock">1:24:10</span></div>
   <nav class="sites" aria-label="Площадки">
-    <div class="site g" style="--c:var(--cb)"><div class="r1"><b></b>Chaturbate<span class="num">312 tk</span></div><div class="gl"><span>🎯 Снимаю платье</span><span class="num" style="color:var(--mute)">312/500</span></div><div class="tr"><i style="width:62%"></i></div></div>
-    <div class="site g" style="--c:var(--sc)"><div class="r1"><b></b>Stripchat<span class="num">140 tk</span></div><div class="gl"><span>🎯 Танец у шеста</span><span class="num" style="color:var(--mute)">140/300</span></div><div class="tr"><i style="width:47%"></i></div></div>
-    <div class="site g" style="--c:var(--bc)"><div class="r1"><b></b>Bonga<span class="num">58 tk</span></div><div class="gl"><span>🎯 Масло на тело</span><span class="num" style="color:var(--mute)">58/200</span></div><div class="tr"><i style="width:29%"></i></div></div>
-    <div class="site g" style="--c:var(--mv)"><div class="r1"><b></b>ManyVids<span class="num">$18</span></div><div class="gl"><span>🎯 Душ со мной</span><span class="num" style="color:var(--mute)">180/500</span></div><div class="tr"><i style="width:36%"></i></div></div>
-    <div class="site off" title="LoyalFans — не в эфире" style="--c:var(--lf)"><b></b>LF<button class="ctl" title="Включить">▶</button></div>
-    <div class="site g" style="--c:var(--c4)"><div class="r1"><b></b>Cam4<span class="num">$6</span></div><div class="gl"><span>🎯 Снимаю чулки</span><span class="num" style="color:var(--mute)">60/150</span></div><div class="tr"><i style="width:40%"></i></div></div>
+    <div class="site" style="--c:var(--cb)"><b></b>Chaturbate <span class="num">312</span><button class="ctl" title="Пауза">❚❚</button></div>
+    <div class="site" style="--c:var(--sc)"><b></b>Stripchat <span class="num">140</span><button class="ctl" title="Пауза">❚❚</button></div>
+    <div class="site" style="--c:var(--bc)"><b></b>Bonga <span class="num">58</span><button class="ctl" title="Пауза">❚❚</button></div>
+    <div class="site off" style="--c:var(--mv)"><b></b>ManyVids<button class="ctl" title="Включить">▶</button></div>
+    <div class="site off" style="--c:var(--lf)"><b></b>LoyalFans<button class="ctl" title="Включить">▶</button></div>
+    <div class="site off" style="--c:var(--c4)"><b></b>Cam4<button class="ctl" title="Включить">▶</button></div>
   </nav>
-  <div class="bat" title="Часы эфира в этом месяце: 76 из 160 ч, осталось 84 ч"><i style="width:47%"></i><span class="num">76 из 160 ч</span></div>
+  <div class="total"><small>за эфир</small><span class="num" id="tot">510 tk</span></div>
   <button class="menu" id="mb">✨ Меню</button>
 </header>
 
@@ -210,26 +168,23 @@ h2{font:600 14px "Golos Text";color:var(--mute);margin:0 0 12px}
       <div class="tk"><span class="num">50</span><small>tk оплачено</small></div>
       <div class="what">Покажи ножки в чулках</div>
       <div class="ru">он написал: «show me your legs in stockings 😍»</div>
-      <div class="acts"><button onclick="done()">Сделала</button><button class="sec">Позже</button></div>
+      <div class="acts"><button onclick="done()">Сделала</button><button class="sec">Сказать «чуть позже»</button></div>
     </div>
     <div class="next" id="next">
       <div class="nx"><span class="num">25 tk</span><p>Поцелуй в камеру<br><small>Stripchat, sweetboy</small></p></div>
       <div class="nx"><span class="num">15 tk</span><p>Сказать его имя<br><small>Bonga, Alex_K</small></p></div>
     </div>
-    <h2 style="margin-top:22px">Уведомления</h2>
+    <div class="goals">
+      <div class="goal" style="--c:var(--cb)"><div class="t"><span>Chaturbate</span><span class="num">312/500</span></div><p>Снимаю платье</p><div class="tr"><i style="width:62%"></i></div></div>
+      <div class="goal" style="--c:var(--sc)"><div class="t"><span>Stripchat</span><span class="num">140/300</span></div><p>Танец у шеста</p><div class="tr"><i style="width:47%"></i></div></div>
+      <div class="goal" style="--c:var(--bc)"><div class="t"><span>Bonga</span><span class="num">58/200</span></div><p>Масло на тело</p><div class="tr"><i style="width:29%"></i></div></div>
+    </div>
+  </section>
+
+  <section aria-label="Чат всех площадок">
+    <div class="filt" role="group"><button aria-pressed="true">Всё</button><button aria-pressed="false">Деньги</button><button aria-pressed="false">Чат</button><button aria-pressed="false">Бот</button></div>
     <div class="chat" id="chat"></div>
     <form class="say" onsubmit="event.preventDefault();say()"><input id="sayi" placeholder="Пиши по-русски — уйдёт на их языке"><button>Отправить</button></form>
-    </section>
-
-  <section aria-label="Приват и зрители">
-    <div class="pvbox" id="pvbox"><span class="ic">🔒</span><div><b>Приват</b><small>запросов нет — приват открыт на Chaturbate, Stripchat, Bonga</small></div></div>
-    <div class="ppl"><h2>Зрители <span>214, с токенами 37</span></h2>
-      <div class="pp hot" style="--c:var(--cb)"><b></b><div class="nm">BigDaddy77<small>Chaturbate</small></div><div class="hint"><em class="in">зашёл 1 мин назад</em> давно платит, 4 привата — позови в приват</div><span class="num">2 340</span><button>Позвать</button></div>
-      <div class="pp hot" style="--c:var(--sc)"><b></b><div class="nm">sweetboy<small>Stripchat</small></div><div class="hint"><em class="in">зашёл 3 мин назад</em> токены есть, сделал комплимент</div><span class="num">610</span><button>Ответить</button></div>
-      <div class="pp" style="--c:var(--bc)"><b></b><div class="nm">Alex_K<small>Bonga</small></div><div class="hint">просил сказать имя</div><span class="num">95</span><button>Написать</button></div>
-      <div class="pp" style="--c:var(--cb)"><b></b><div class="nm">luckyjoe<small>Chaturbate</small></div><div class="hint">новенький, из Германии</div><span class="num">0</span><button>Привет</button></div>
-      <div class="pp" style="--c:var(--sc)"><b></b><div class="nm">nightowl<small>Stripchat</small></div><div class="hint">спросил про игрушку</div><span class="num">40</span><button>Ответить</button></div>
-    </div>
   </section>
 </main>
 
@@ -241,35 +196,30 @@ h2{font:600 14px "Golos Text";color:var(--mute);margin:0 0 12px}
       <div><dl><dt>Всего тебе дал</dt><dd class="num" style="color:var(--gold)">2 340 tk</dd><dt>Приватов с тобой</dt><dd>4, последний 3 дня назад</dd><dt>Любит</dt><dd>чулки, медленно, разговоры</dd><dt>Язык</dt><dd>английский</dd></dl>
         <div class="note">📝 твоя заметка: «зовут Дэн, водитель, любит, когда называют по имени»</div></div>
     </div>
-    <div class="ft"><button class="take" onclick="pvTake()">Взять приват</button><button class="nope" onclick="pv(0)">Отказать</button></div>
+    <div class="ft"><button class="take" onclick="pv(0)">Взять приват</button><button class="nope" onclick="pv(0)">Отказать</button></div>
   </div>
 </div>
 
-<div class="demo" id="demo" hidden aria-label="Проверка макета"><button onclick="tip()">+ донат</button><button onclick="pv(1)">+ приват</button></div>
+<div class="demo" aria-label="Проверка макета"><button onclick="tip()">+ донат</button><button onclick="pv(1)">+ приват</button></div>
 
 <script>
-const $=s=>document.querySelector(s);if(/test/.test(location.search))$('#demo').hidden=false;
+const $=s=>document.querySelector(s);
 for(let i=0;i<22;i++){const s=document.createElement('span');s.style.animationDelay=(i*.07)+'s';$('#wave').appendChild(s)}
 const C={cb:'var(--cb)',sc:'var(--sc)',bc:'var(--bc)'};
 const msgs=[['sc','sweetboy','you look amazing tonight','ты сегодня потрясающе выглядишь'],['bot','','бот ответил Alex_K в личке Бонги'],['cb','mike_rider','tip 50 for legs?','50 за ножки?'],
  ['tip','bc','Alex_K',15,'скажи моё имя'],['cb','luckyjoe','hi from Germany','привет из Германии'],['tip','cb','BigDaddy77',120,'просто так 💋'],['sc','nightowl','what toy is that?','что за игрушка?']];
-const PN={cb:'Chaturbate',sc:'Stripchat',bc:'Bongacams',mv:'ManyVids'};let mt=21*60+40;
-function add(m,isNew){const d=document.createElement('div');d.className='nf'+(isNew?' newx':'');mt+=2;const tm=`${mt/60|0}:${String(mt%60).padStart(2,'0')}`;
- const pf=p=>`<span class="pf pf-${p}">${PN[p]}</span>`;
- if(m[0]=='tip'){d.classList.add('tipx');d.innerHTML=`<span class="tkn">${m[3]} tk</span>${pf(m[1])}<span class="wh">${m[2]}</span><span class="tx">${m[4]}</span><span class="tm">${tm}</span>`}
- else if(m[0]=='bot'){d.classList.add('bot');d.innerHTML=`<span class="wh">🤖 бот</span><span class="tx">${m[2]}</span><span class="tm">${tm}</span>`}
- else{d.innerHTML=`${pf(m[0])}<span class="wh">${m[1]}</span><span class="tx">${m[2]} <i>— ${m[3]}</i></span><span class="tm">${tm}</span>`}
- $('#chat').prepend(d);$('#chat').scrollTop=0}
+function add(m,isNew){const d=document.createElement('div');d.className='m'+(isNew?' new':'');
+ if(m[0]=='tip'){d.classList.add('tip');d.style.setProperty('--c',C[m[1]]);d.innerHTML=`<span class="num">${m[3]} tk</span><span class="n">${m[2]}</span>${m[4]}`}
+ else if(m[0]=='bot'){d.classList.add('bot');d.textContent='🤖 '+m[2]}
+ else{d.style.setProperty('--c',C[m[0]]);d.innerHTML=`<span class="n">${m[1]}</span>${m[2]}<span class="tr">${m[3]}</span>`}
+ $('#chat').appendChild(d);$('#chat').scrollTop=1e6}
 msgs.forEach(m=>add(m));
-let t=510;function tip(){const a=[10,25,50,100][Math.floor(Math.random()*4)];t+=a;add(['tip','sc','newfan'+Math.floor(Math.random()*99),a,'спасибо за шоу'],1)}
+let t=510;function tip(){const a=[10,25,50,100][Math.floor(Math.random()*4)];t+=a;$('#tot').textContent=t+' tk';add(['tip','sc','newfan'+Math.floor(Math.random()*99),a,'спасибо за шоу'],1)}
 function say(){const v=$('#sayi').value.trim();if(!v)return;add(['bot','','ты: '+v],1);$('#sayi').value=''}
 function done(){const n=$('#next .nx');if(!n){$('#cue').style.display='none';return}const cue=$('#cue');cue.style.animation='none';cue.offsetHeight;cue.style.animation='';
  cue.querySelector('.tk .num').textContent=n.querySelector('.num').textContent.replace(' tk','');cue.querySelector('.what').textContent=n.querySelector('p').firstChild.textContent;
  cue.querySelector('.ru').textContent='';const sm=n.querySelector('small').textContent.split(', ');cue.querySelector('.who').innerHTML=`<span class="tag" style="--c:var(--${sm[0]=='Stripchat'?'sc':'bc'})">${sm[0]}</span>${sm[1]}`;n.remove()}
-let pvs=0,pvI;function pvTake(){pv(0);const b=$('#pvbox');b.classList.add('live');pvs=0;clearInterval(pvI);
- const r=()=>{b.innerHTML=`<span class="ic">🔒</span><div><b>Приват: BigDaddy77</b><small>Chaturbate, 6 tk/мин</small></div><div class="row"><span class="num">${pvs/60|0}:${String(pvs%60).padStart(2,'0')} · ${Math.ceil(pvs/60)*6} tk</span><button onclick="pvEnd()">Закончить</button></div>`};r();pvI=setInterval(()=>{pvs++;r()},1000)}
-function pvEnd(){clearInterval(pvI);const b=$('#pvbox');b.classList.remove('live');b.innerHTML='<span class="ic">🔒</span><div><b>Приват</b><small>запросов нет — приват открыт на Chaturbate, Stripchat, Bonga</small></div>'}
-function pv(on){if(on){const b=$('#pvbox');if(!b.classList.contains('live')){b.classList.add('live');b.innerHTML='<span class="ic">🔔</span><div><b>Запрос на приват — BigDaddy77</b><small>Chaturbate, 6 tk/мин, дал тебе 2 340 tk</small></div><button onclick="pv(1)">Открыть</button>'}}$('#sheet').classList.toggle('on',!!on)}
+function pv(on){$('#sheet').classList.toggle('on',!!on)}
 $('#mb').onclick=e=>{e.stopPropagation();$('#pop').classList.toggle('on')};document.onclick=e=>{if(!$('#pop').contains(e.target))$('#pop').classList.remove('on')};
-
+let s=5050;setInterval(()=>{s++;$('#clock').textContent=`${s/3600|0}:${String((s/60|0)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`},1000);
 </script></body></html>
