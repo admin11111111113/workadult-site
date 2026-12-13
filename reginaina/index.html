@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any"><title>Панель</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any"><title>Панель</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}body{margin:0;font:16px/1.4 Segoe UI,Arial;background:#262626;color:#eee;height:100vh;display:flex;flex-direction:column}
@@ -58,6 +58,31 @@ input{font:inherit;padding:8px;border-radius:8px;border:1px solid #444;backgroun
 .pm.game{background:#4b1670;border:3px solid #d77bff;border-radius:10px;padding:6px;font-weight:700}
 .badge{font-size:13px;font-weight:800;padding:3px 8px;border-radius:8px;white-space:nowrap}.bg-paid{background:#2ee06b;color:#062}.bg-game{background:#d77bff;color:#300}.bg-ask{background:#555;color:#ddd}
 .pm{font-size:15px;line-height:1.35}
+</style><style>/* 12.12 владелец: новая верхняя плашка (как в макете /alicia/new/demo.html) */
+#top{background:#1d1323!important;border-bottom:1px solid #3d2c48!important;padding:10px 14px!important;gap:10px!important;font-family:"Golos Text","Segoe UI",Arial,sans-serif}
+#top .pl.site{background:#271a30!important;border-radius:12px!important;height:auto!important;min-height:58px;max-width:230px!important;min-width:150px;padding:7px 12px 8px!important;display:flex;flex-direction:column;justify-content:center;gap:3px;outline:none!important}
+#top .pl.site>.dot{position:absolute;left:12px;top:13px;width:8px!important;height:8px!important;margin:0!important}
+#top .pl.site{padding-left:26px!important;font-size:14px;font-weight:700;color:#f4eaf1}
+#top .pl.site small{display:none!important}
+#top .pl.site small[id^="s-"]{display:block!important;font:600 11.5px "Golos Text",Arial!important;color:#9fe08a!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#top .pl.site small[id^="t-"]{display:block!important;font:500 11.5px "Golos Text",Arial!important;color:#f2c14e!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:1!important;max-width:100%}
+#top .pl.site .ngl{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:500;color:#a893b0;white-space:nowrap;overflow:hidden}
+#top .pl.site .ngl b{font-weight:500;overflow:hidden;text-overflow:ellipsis}
+#top .pl.site .ngt{height:5px;border-radius:5px;background:#33233e;overflow:hidden;margin-left:-14px}
+#top .pl.site .ngt i{display:block;height:100%;width:0;border-radius:5px;transition:width .6s}
+#top .pl.site .pzb{opacity:0;pointer-events:none;transition:opacity .15s}
+#top .pl.site:hover .pzb,#top .pl.site .pzb.eyeb.on{opacity:1!important;pointer-events:auto}#top .pl.site .pzb{opacity:0!important}#top .pl.site:hover .pzb,#top .pl.site .pzb.eyeb.on{opacity:1!important}
+#top .pl.site:has(.pzb){padding-right:12px!important}
+#topr{display:none!important}
+#nxbar{display:flex;gap:8px;align-items:center;flex:none;margin-left:auto}
+#nxbar .nxst{display:flex;align-items:center;gap:6px;background:#271a30;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:#f4eaf1}
+#nxbar .nxst{display:none!important}
+#nxmb{background:#5b9a2e;color:#fff;border-radius:999px;padding:10px 18px;font-weight:700;font-size:15px}
+#nxmenu{position:fixed;top:84px;right:12px;z-index:70;display:none;width:min(560px,94vw);background:#271a30;border:1px solid #3d2c48;border-radius:20px;padding:14px;box-shadow:0 20px 60px #000a}
+#nxmenu.on{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#nxmenu .pl.mini{display:flex!important;flex-direction:column;align-items:flex-start;gap:4px;min-height:80px;padding:12px!important;border-radius:14px!important;font-size:15px!important;cursor:pointer;background:#33233e!important;color:#f4eaf1}
+#nxmenu .pl.mini small{display:block!important;margin:0!important;font-size:12px!important;color:#a893b0}
+#nxmenu .pl.mini[style*="display: none"],#nxmenu .pl.mini[style*="display:none"]{display:none!important}
 </style></head><body>
 <div id="top">
  <div class="pl site"><span class="dot" id="d-cb"></span>Chaturbate<small id="t-cb">0 tk</small><label class="au"><input type="checkbox" id="a-cb" onchange="autoSet('cb',this.checked)"> авто</label><button class="pzb" id="pz-cb" onclick="sitePause('cb')" title="Стоп эфира только на Chaturbate (остальные площадки идут)">⏹</button></div>
@@ -485,7 +510,7 @@ function pzUi() { for (const p of ["cb", "sc", "bc"]) { const b = $("#pz-" + p);
   const cbl = p === "cb" && !!(LIVE.cb && LIVE.cb.on);
   if (p === "cb") { b.className = "pzb " + (cbl && !on ? "g" : "r"); b.innerHTML = cbl && !on ? PZI.play : PZI.stop; }
   else { b.className = "pzb eyeb " + (on ? "on" : "off"); b.innerHTML = PZI.eye; }
-  b.title = p === "cb" ? (on ? "Chaturbate: камера спрятана — нажми, чтобы показать" : !cbl ? "Chaturbate: не в эфире" : "Chaturbate в эфире — нажми, чтобы спрятать камеру (hide cam)")
+  b.title = p === "cb" ? (on ? "Chaturbate: эфир остановлен — нажми, чтобы вернуть" : !cbl ? "Chaturbate: не в эфире" : "Chaturbate в эфире — нажми, чтобы остановить эфир только на Чатуре")
           : p === "sc" ? (on ? "Stripchat: режим подглядывания ВКЛ — нажми, чтобы вернуться в паблик" : "Включить режим подглядывания на Stripchat")
           : (on ? "Bongacams: подглядки ВКЛЮЧЕНЫ — нажми, чтобы выключить" : "Bongacams: подглядки выключены — нажми, чтобы включить");
   b.closest(".pl").classList.toggle("pz", on); } }
@@ -543,15 +568,8 @@ async function pzSite(p, on, read) {
   const r = await call("exec", { tab: t.id, world: "MAIN", code }, 20000), x = Array.isArray(r) ? r[0] : null;
   return x && x.res && x.res[0] ? x.res[0] : { ok: false, err: (r && r.error) || "пустой ответ" };
 }
-// 28.11 владелец: «на Чатуре пауза — бот, пишешь в чат стоп/старт». Приложение Chaturbate «hide cam» (amilybright, cb.limitCam):
-// её сообщение «!start» прячет камеру от всех, «!stop» — показывает. Команды можно поменять: localStorage.cbHideOn / cbHideOff.
-async function cbHide(on) {
-  const cmd = on ? (localStorage.cbHideOn || "!start") : (localStorage.cbHideOff || "!stop");
-  const r = await sayDirect("cb", cmd);
-  return r && r.ok !== false ? { ok: true, cmd } : { ok: false, err: (r && r.err) || "не отправилось в чат Chaturbate (открыта ли страница эфира?)", cmd };
-}
 // 04.12 владелец: Чатур теперь идёт через сервер-рестрим, в OBS его выхода нет. «⏹» = сервер обрывает и не пускает поток
-// только на Чатур (остальные идут), сам не включает — пока не нажмёт «▶ вернуть». Не вышло через сервер — старый путь «hide cam».
+// только на Чатур (остальные идут), сам не включает — пока не нажмёт «▶ вернуть». 12.12: без запасного бота hide cam.
 async function relayPause(p, on) {
   try { return await (await fetch("https://reginaina-hub.workadult.pro/lk/relay_pause", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ w: "alicia-panel", p, on }) })).json(); }
   catch (e) { return { ok: false, err: "нет связи с ботом" }; }
@@ -560,20 +578,17 @@ async function sitePause(p) {
   if (p === "cb") {
     const on = !PZ[p];
     hint(on ? "⏳ Останавливаю эфир на Chaturbate…" : "⏳ Возвращаю эфир на Chaturbate…");
-    const s = await relayPause("cb", on);
+    // 12.12 владелец: «убери логику подглядок с кнопки» — стоп Чатура ТОЛЬКО через сервер (без бота hide cam / !start в чат). Не вышло — ещё раз, потом сказать ей.
+    let s = await relayPause("cb", on);
+    if (!(s && s.ok)) { await new Promise(z => setTimeout(z, 3000)); s = await relayPause("cb", on); }
     if (s && s.ok) {
       if (on) PZ[p] = Date.now(); else delete PZ[p];
       admEv(on ? "⏹ Chaturbate: эфир остановлен (сервер)" : "▶ Chaturbate: эфир возвращён (сервер)");
       hint(on ? "⏹ Chaturbate: эфир ОСТАНОВЛЕН — там тебя не видно, остальные площадки идут. Сама не включу, жми «▶ вернуть»" : "▶ Chaturbate: эфир вернулся — через несколько секунд ты снова там в эфире");
       localStorage.sitePause = JSON.stringify(PZ); return pzUi();
     }
-    admEv("⚠ Chaturbate стоп через сервер не вышел: " + ((s && s.err) || "") + " — прячу камеру через чат");
-    const r = await cbHide(on);
-    admEv((on ? "⏹ Chaturbate спрятала камеру: " : "▶ Chaturbate показала камеру: ") + r.cmd + (r.ok ? "" : " — " + r.err));
-    if (!r.ok) return hint("⚠️ Chaturbate: " + esc(r.err));
-    if (on) PZ[p] = Date.now(); else delete PZ[p];
-    hint(on ? "⏹ Chaturbate: камера спрятана (написала в чат " + r.cmd + "). Если не спряталась — в комнате не запущено приложение «hide cam»" : "▶ Chaturbate: камеру видно (" + r.cmd + ")");
-    localStorage.sitePause = JSON.stringify(PZ); return pzUi();
+    admEv("⚠ Chaturbate стоп через сервер не вышел (2 попытки): " + ((s && s.err) || ""));
+    return hint("⚠️ Chaturbate: " + (on ? "остановить" : "вернуть") + " не вышло — " + esc((s && s.err) || "нет связи с ботом") + ". Нажми ещё раз через минуту");
   }
   if (p === "sc" || p === "bc") {
     const on = !PZ[p], r = await pzSite(p, on);
@@ -1100,6 +1115,12 @@ async function lovense() {
   dot("lov", !!le && on.length > 0 && (LOV.sites == null || have >= 4), txt + (have ? " · сайтов " + have + "/4" : ""));
 }
 setInterval(lovense, 15000);
+function lfToy(x) {   // уровни как у неё в Lovense: 1–9 5/2с, 10–49 10/5с, 50–99 10/10с, 100–300 15/15с, 301+ 20/30с ($ → tk по LFTK)
+  const k = "lflov_" + x.id; if (localStorage[k]) return; localStorage[k] = 1;
+  const tk = lfTk(+((/\$([\d.]+)/.exec(x.text || "") || [])[1] || 0)); if (!tk) return;
+  const [pw, sec] = tk < 10 ? [5, 2] : tk < 50 ? [10, 5] : tk < 100 ? [10, 10] : tk <= 300 ? [15, 15] : [20, 30];
+  lovCmd("Vibrate:" + pw, sec, "🎀 LoyalFans: " + esc(x.who || "") + " " + tk + " tk → игрушка " + sec + " сек");
+}
 function lovOpen() { call("openTab", { url: LOV_PAGE, prefix: "https://rugextension.lovense.com/", focus: true }); }
 // Тест игрушки: короткая вибрация (+ толчки машины) через Lovense Connect на ПК, 3 сек.
 async function lovCmd(action, timeSec, okMsg) {
@@ -1560,6 +1581,8 @@ function feedShow(l, force) {
     const inPv = x => PV.some(v => v.p === x.p && v.w === String(x.who || "").toLowerCase() && String(x.t || "").slice(0, 16) >= v.a && String(x.t || "").slice(0, 16) <= v.b);
     if (PV.length) l = l.filter(x => !(inPv(x) && ((x.kind === "tip" && !/^🎯/.test(x.text || "")) || /^🔥/.test(x.text || "")))); }
   const seen = new Set(FEEDSEEN || []), fresh = FEEDSEEN && l.some(x => !seen.has(x.id));
+  // 12.12 владелец «в Lovense везде LIVE, кроме LF»: LF у неё через зеркало — расширение Lovense его не видит. Донат LF → игрушка через Lovense Connect на ПК по её уровням
+  if (FEEDSEEN) l.filter(x => !seen.has(x.id) && x.p === "lf" && /^💸 LoyalFans эфир: \$/.test(x.text || "") && Date.now() - new Date(String(x.t || "").replace(" ", "T")) < 300000).forEach(lfToy);
   if (FEEDSEEN) { const ph = l.filter(x => !seen.has(x.id) && /^🔥/.test(x.text || "") && Date.now() - new Date(String(x.t || "").replace(" ", "T")) < 600000 && LIVE[x.p] && LIVE[x.p].on).pop(); if (ph) hint(`<b class="nm" data-p="${esc(ph.p)}" data-who="${esc(ph.who)}" title="открыть переписку" style="text-decoration:underline">${esc(ph.who)}</b> <small>(${esc(PNAME[ph.p] || ph.p)})</small><br>${esc(ph.text)}`); }   // 23.11: приват-подсказки — крупно в «Подсказки»; 07.12 владелец: не в эфире — в приват не зовём, старые (>10 мин) не всплывают
   const WANTRE = /хочу|хочешь|покаж|можешь|сделай|сколько|цена|приват|пвт|кастом|видео|want|show|can you|could you|will you|how much|price|pvt|private|custom|video|let me see|do you do|please|плиз|пожалуйста/i;   // 05.12: как у владельца — из чатов только тот, кто с токенами и чего-то хочет
   const NOACT = /просто так|чаев|вибрац|игрушк|lovense|lush|к его словам|подписа|подписк|фан-клуб|fan ?club|любов|follow|купил видео|купил фото|подглядывал|групповое шоу|билет на шоу|^приват$/i;
@@ -2093,6 +2116,41 @@ async function c2cGo(i) {
   call("openTab", { url: "https://rf.bongamodels.com/", prefix: "https://rf.bongamodels.com/", focus: true });
   admEv("📷 C2C: подключилась к камере " + x.who); paidOk(i);
 }
+// 09.12 владелец: навела на ник того, кто оплатил c2c (за последний час) → всплывашка «📷 Смотреть камеру»
+const C2CRE = /view (your|my|his) ?cam|посмотреть (твою |его |мою )?камер|смотреть (твою |его )?камер|\bc2c\b|cam ?2 ?cam/i;
+function c2cPaid(p, who) {
+  const w = String(who || "").toLowerCase(), hr = Date.now() - 3600000;
+  const same = x => x && x.p === p && String(x.who || "").toLowerCase() === w;
+  if (PAIDQ.some(x => same(x) && C2CRE.test(x.what || ""))) return true;
+  if (LOCALTIPS.some(x => same(x) && x.at > hr && C2CRE.test(x.text || ""))) return true;
+  return (LASTFEED || []).some(x => same(x) && x.kind === "tip" && C2CRE.test(x.text || "") && +new Date(String(x.t || "").replace(" ", "T")) > hr);
+}
+async function c2cWatch(p, who) {
+  if (p !== "bc") { hint("📷 <b>" + esc(who) + "</b> оплатил c2c — на " + esc(PN4[p] || p) + " его камера сама появляется на странице эфира, когда он её включил (в привате). Не видно — попроси его нажать «включить камеру»"); return; }
+  try { await fetch("https://reginaina-hub.workadult.pro/lk/pcmd?p=bc", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ w: "alicia-panel", act: "c2c", who }) }); }
+  catch (e) { hint("⚠ нет связи — открой его камеру на Бонге сама (его ник → камера)"); return; }
+  hint("📷 Подключаюсь к камере <b>" + esc(who) + "</b> — его камера появится маленьким окошком справа внизу на Бонге. ⧉ — поверх всех окон");
+  call("openTab", { url: "https://rf.bongamodels.com/", prefix: "https://rf.bongamodels.com/", focus: true });
+  admEv("📷 C2C: смотрит камеру " + who);
+  const i = PAIDQ.findIndex(x => x.p === p && x.who === who && isC2C(x)); if (i >= 0) paidOk(i);
+}
+{ let pop = null, hide = 0;
+  const kill = () => { clearTimeout(hide); hide = setTimeout(() => { if (pop) pop.style.display = "none"; }, 400); };
+  document.addEventListener("mouseover", e => {
+    if (pop && pop.contains(e.target)) { clearTimeout(hide); return; }
+    const n = e.target.closest(".wh[data-p],.nm[data-p]");
+    if (!n) { if (pop && pop.style.display !== "none") kill(); return; }
+    const p = n.dataset.p, who = n.dataset.who; if (!who || !c2cPaid(p, who)) return;
+    clearTimeout(hide);
+    if (!pop) { pop = document.createElement("div"); pop.id = "nkpop"; pop.style.cssText = "position:fixed;z-index:99999;background:#1e1e1e;border:2px solid #2ecc71;border-radius:10px;padding:6px;box-shadow:0 4px 14px #000a";
+      pop.addEventListener("mouseleave", kill); document.body.appendChild(pop); }
+    pop.innerHTML = `<button style="background:#2ecc71;color:#06210f;font-weight:700;border:0;border-radius:8px;padding:7px 12px;cursor:pointer">📷 Смотреть камеру ${esc(who)}</button>`;
+    pop.querySelector("button").onclick = ev => { ev.stopPropagation(); pop.style.display = "none"; c2cWatch(p, who); };
+    const r = n.getBoundingClientRect(); pop.style.display = "block";
+    pop.style.left = Math.max(4, Math.min(innerWidth - pop.offsetWidth - 4, r.left)) + "px";
+    pop.style.top = (r.bottom + 4 + pop.offsetHeight > innerHeight ? r.top - pop.offsetHeight - 4 : r.bottom + 4) + "px";
+  });
+}
 // 08.12 владелец: зашёл тот, кто платил ей очень много → карточка, пищит, пока не нажмёт «Прочитала»; потом остаётся строкой в ленте
 let VIPQ = [], VIPBEEP = 0; const VIPSEEN = new Set(JSON.parse(localStorage.getItem("vipseen") || "[]"));
 function vipShow() {
@@ -2141,7 +2199,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 305;
+const PANEL_V = 312;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
@@ -2408,6 +2466,8 @@ async function onbDraw() {
     `${esc(rd.note || "Скачай RustDesk в «⬇️ Обновления» и установи.")} ${rd.url ? `<a href="${esc(rd.url)}" target="_blank" style="color:#6cf">скачать</a>` : ""}<div><button style="margin-top:6px;background:#2e9e4f;color:#fff" onclick="onbSet({tick:'rustdesk'})">Поставила</button></div>`);
   h += st(pin, "Вход на площадки", plats.map(p => `${tabs[p] === "ok" ? "🟢" : (tabs[p] === "login" ? "🟡 открыта, но не вошла —" : "⚪ открой и войди —")} ${ONB_PN[p]}`).join("<br>") +
     (pin ? "" : `<div style="margin-top:4px">Открой в этом же Chrome вкладки площадок и войди под своим логином. Вкладки не закрывай — бот работает через них.</div>`));
+  if (TPL && TPL.on) h += st(!!TPL.done_at, "✨ Оформление страниц", TPL.done_at ? "Бот оформил твои страницы. Посмотреть или поменять — «✨ Оформление» вверху." :
+    `Когда войдёшь на площадки и нажмёшь «✅ Всё готово», бот сам оформит страницы (приветствие, напоминания, колёса, тема) и предложит расширить меню. Можно и сразу: <button style="margin-left:6px;background:#5a3d8a;color:#fff" onclick="tplOpen()">✨ Открыть</button>`);
   const ready = !!o.consent_at && !!o.stream && ext && pin;
   h += `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button style="background:#5a3d8a;color:#fff" onclick="audOpen()">📊 Оценка профиля (о себе, прайс, профиль)</button>
     <button style="background:#333" onclick="techOpen()">🛠 Помощь</button>
@@ -2428,6 +2488,66 @@ function onbOpen() {
   o.style.display = "flex"; onbDraw(); clearInterval(ONBT); ONBT = setInterval(() => { if (!(document.activeElement && document.activeElement.closest && document.activeElement.closest("#onbb"))) onbDraw(); }, 5000);
 }
 setTimeout(onbInit, 6000);
+// 13.12 владелец: «✨ Оформление» — новая модель «как у reginaina» на автомате: бот проверяет её меню (бедное → варианты с ценами, она галочками выбирает),
+// ставит ботов площадок, тему и оффлайн-статус; «↩ Вернуть как было» — откат. У reginaina и Кейт не показывается (хаб отвечает on:false).
+let TPL = null, TPLT = 0;
+async function tplInit() { const j = await audPost({ op: "tpl_get" }); if (!j || !j.ok) return setTimeout(tplInit, 60000); TPL = j;
+  if (j.on && !$("#tplpl")) $("#topr").insertAdjacentHTML("afterbegin", `<div class="pl mini" id="tplpl" style="cursor:pointer;background:#5a3d8a" onclick="tplOpen()">✨ Оформление</div>`); }
+function tplStat(j) {
+  const L = (j.last && j.last.plats) || {};
+  return Object.keys(j.menu || {}).map(p => { const v = L[p] || {}; const t = v.msg || (j.done_at ? "✅ готово" : "ещё не оформляла");
+    return `<div style="margin:3px 0">${esc((j.names || {})[p] || p)}: ${esc(t)}</div>`; }).join("");
+}
+function tplDraw(full) {
+  const b = $("#tplb"); if (!b || !TPL) return;
+  if (!full && $("#tplsug")) { const s = $("#tplst"); if (s) s.innerHTML = TPL.run ? "⏳ " + esc(TPL.step || "оформляю…") : tplStat(TPL); return; }   // её галочки не сбрасываем
+  const j = TPL, inp = "width:58px;padding:4px;border-radius:6px;border:0;background:#2b2b2b;color:#fff;font-size:14px;text-align:right";
+  let h = `<div style="color:#bbb;font-size:14px">Бот оформляет твои страницы на Стрипе, Чатуре и Бонге как у наших лучших моделей: приветствие, напоминания «подпишись», колёса, тема, меню с дешёвых пунктов. Пишет только когда ты НЕ в эфире.</div>`;
+  h += `<div id="tplst" style="background:#222;border-radius:10px;padding:8px 10px;margin:8px 0">${j.run ? "⏳ " + esc(j.step || "оформляю…") : tplStat(j)}</div>`;
+  h += `<div style="display:flex;gap:8px;flex-wrap:wrap"><button ${j.run || j.live ? "disabled" : ""} onclick="tplRun()" style="background:#2e9e4f;color:#fff;font-weight:700">✨ Оформить / обновить</button>
+    ${j.has_bak ? `<button ${j.run || j.live ? "disabled" : ""} onclick="tplUndo()" style="background:#444;color:#fff">↩ Вернуть как было</button>` : ""}<span id="tplm" style="color:#9aa;font-size:13px;align-self:center">${j.live ? "ты в эфире — оформлю после" : ""}</span></div>`;
+  // меню: варианты из шаблона — одним списком (цена Стрип/Чатур и Бонга отдельно)
+  const U = {}, poor = Object.values(j.menu || {}).some(m => m.poor);
+  for (const [p, m] of Object.entries(j.menu || {})) for (const x of m.sug || []) { const u = U[x.k] = U[x.k] || { ...x, has: {} }; u.has[p] = x.price; }
+  const list = Object.values(U).sort((a, b) => (a.tk || a.bc / 2) - (b.tk || b.bc / 2));
+  h += `<div style="margin-top:14px;font-weight:800;font-size:16px">💰 Твоё меню</div>`;
+  for (const [p, m] of Object.entries(j.menu || {})) h += `<div style="font-size:14px;margin:2px 0">${m.poor ? "🟡" : "🟢"} ${esc((j.names || {})[p] || p)}: ${m.n} пунктов${m.min ? ", от " + m.min + " tk" : ""}${m.why && m.why.length ? " — " + esc(m.why.join("; ")) : ""}</div>`;
+  if (list.length) {
+    h += `<div style="color:#bbb;font-size:13px;margin:6px 0">${poor ? "Меню бедное — новые зрители начинают платить с дешёвых пунктов (1–10 tk). " : ""}Отметь, что можно добавить (цены как у reginaina — от простого к сложному, можно поменять). «Сохранить» — бот сам впишет на все площадки. Пустая цена — на этой площадке не надо.</div>
+      <table id="tplsug" style="width:100%;border-collapse:collapse"><tr style="font-size:12px;color:#9aa;text-align:left"><th></th><th>Что</th><th>Стрип и Чатур</th><th>Бонга</th></tr>` +
+      list.map(x => { const sc = x.has.sc ?? x.has.cb, bc = x.has.bc, on = x.rec && poor && x.g !== "big";
+        return `<tr data-k="${esc(x.k)}" style="border-top:1px solid #2a2a2a"><td><input type="checkbox" ${on ? "checked" : ""} style="width:19px;height:19px"></td>
+          <td style="font-size:14px">${esc(x.ru)}<div style="font-size:11px;color:#888">${esc(x.what)}${x.need_toy ? " · нужна игрушка (" + esc({ domi: "Доми", vibe: "Lush/Lovense", machine: "секс-машина" }[x.need_toy] || x.need_toy) + ")" : ""}${x.src === "top" ? " · как у топ-моделей" : ""}</div></td>
+          <td>${sc != null ? `<input class="tpt" inputmode="numeric" value="${sc}" style="${inp}">` : "—"}</td><td>${bc != null ? `<input class="tpb" inputmode="numeric" value="${bc}" style="${inp}">` : "—"}</td></tr>`; }).join("") + `</table>
+      <div style="margin-top:8px;display:flex;gap:8px;align-items:center"><button onclick="tplSave()" style="background:#2e9e4f;color:#fff;font-weight:700">💾 Сохранить в меню</button><span id="tplsm" style="color:#9aa;font-size:13px"></span></div>`;
+  } else h += `<div style="color:#9aa;font-size:13px">Всё из нашего шаблона у тебя уже есть 👍 Цены и пункты меняешь в «📊 Оценка профиля → 💰 Прайс».</div>`;
+  if ((j.manual || []).length) h += `<div style="margin-top:14px;font-weight:800;font-size:16px">🖐 Сделать самой (бот так не умеет)</div>` +
+    j.manual.map(m => `<div style="background:#262626;border-radius:10px;padding:8px 10px;margin:6px 0"><b>${esc(m.t)}</b><div style="font-size:14px;color:#ccc;margin-top:3px">${esc(m.how)}</div></div>`).join("");
+  b.innerHTML = h;
+}
+async function tplLoad(full) { const j = await audPost({ op: "tpl_get" }); if (j && j.ok) TPL = j; tplDraw(full); }
+async function tplRun() { $("#tplm").textContent = "⏳ начинаю…"; const j = await audPost({ op: "tpl_run" }); if (j && j.ok) TPL = j; else if (j) $("#tplm").textContent = "⚠️ " + (j.err || "не вышло"); tplDraw(true); admEv("✨ нажала «Оформить»"); }
+async function tplUndo() { if (!confirm("Вернуть ботов, тему и меню как было до оформления?")) return; $("#tplm").textContent = "⏳ возвращаю…";
+  const j = await audPost({ op: "tpl_undo" }); $("#tplm").textContent = j && j.ok ? "✅ вернула как было" : "⚠️ " + ((j && j.err) || "не вышло"); admEv("↩ вернула оформление как было"); tplLoad(true); }
+async function tplSave() {
+  const items = [...document.querySelectorAll("#tplsug tr[data-k]")].filter(r => r.querySelector("input[type=checkbox]").checked).map(r => { const o = { k: r.dataset.k };
+    const t = r.querySelector(".tpt"), b = r.querySelector(".tpb"); if (t) o.tk = t.value.trim(); else o.tk = ""; if (b) o.bc = b.value.trim(); else o.bc = ""; return o; });
+  if (!items.length) { $("#tplsm").textContent = "отметь хотя бы один пункт"; return; }
+  $("#tplsm").textContent = "⏳ сохраняю…"; document.activeElement && document.activeElement.blur && document.activeElement.blur();
+  const j = await audPost({ op: "tpl_menu_add", items }); if (!j || !j.ok || !(j.res || {}).ok) { $("#tplsm").textContent = "⚠️ " + (((j || {}).res || {}).err || "не сохранилось — попробуй ещё раз"); return; }
+  TPL = j; tplDraw(true); const m = $("#tplsm"); if (m) m.textContent = "✅ добавила " + j.res.n + " — бот впишет на сайты, когда ты не в эфире"; admEv("💰 добавила пункты меню из шаблона");
+}
+function tplOpen() {
+  let o = $("#tplbox");
+  if (!o) { o = document.createElement("div"); o.id = "tplbox"; o.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center";
+    o.onclick = e => { if (e.target === o) { o.style.display = "none"; clearInterval(TPLT); } };
+    o.innerHTML = `<div style="background:#1b1b1b;color:#fff;border-radius:14px;padding:16px;width:min(760px,95vw);max-height:90vh;display:flex;flex-direction:column">
+      <div style="display:flex;align-items:center"><b style="font-size:19px;flex:1">✨ Оформление страниц</b><button onclick="$('#tplbox').style.display='none';clearInterval(TPLT)">✕</button></div>
+      <div id="tplb" style="overflow:auto;flex:1;font-size:15px;line-height:1.4">⏳…</div></div>`;
+    document.body.appendChild(o); }
+  o.style.display = "flex"; tplLoad(true); clearInterval(TPLT); TPLT = setInterval(() => tplLoad(false), 8000);
+}
+setTimeout(tplInit, 8000);
 // 07.12 владелец: поломку техник чинит сразу — когда починил, ответ приходит сюда в «Помощь» (+ всплывашка)
 async function techDonePoll() {
   try { const first = !localStorage.techda;
@@ -2602,4 +2722,28 @@ setInterval(async () => {
 }, 30000);
 hubLoop();
 admEv("📂 панель открыта"); setTimeout(admSend, 3000); setInterval(admSend, 6000);
-</script><script>function thSet(l){document.documentElement.classList.toggle('light',l);localStorage.theme=l?'light':'dark';var b=document.getElementById('thb');if(b)b.textContent=l?'🌙 Тёмный':'☀️ Белый'}thSet(localStorage.theme!=='dark');</script></body></html>
+</script><script>function thSet(l){document.documentElement.classList.toggle('light',l);localStorage.theme=l?'light':'dark';var b=document.getElementById('thb');if(b)b.textContent=l?'🌙 Тёмный':'☀️ Белый'}thSet(localStorage.theme!=='dark');</script><script>/* 12.12 владелец: новая верхняя плашка — цели площадок (/lk/goals) + «✨ Меню» */
+(function () {
+  const $ = q => document.querySelector(q), GC = { cb: "#f7a823", sc: "#e83a4f", bc: "#9a5cff", mv: "#ff3fa4", lf: "#2fb6ff", c4: "#ff7a2f" };
+  ["cb", "sc", "bc", "mv", "lf", "c4"].forEach(p => { const d = $("#d-" + p); if (!d) return; const c = d.closest(".pl.site");
+    c.insertAdjacentHTML("beforeend", `<div class="ngl" id="ngl-${p}"><b>цель появится в эфире</b><span></span></div><div class="ngt"><i id="ngt-${p}" style="background:${GC[p]}"></i></div>`); });
+  const topr = $("#topr"), minis = [...topr.querySelectorAll(".pl.mini")], bar = document.createElement("div"); bar.id = "nxbar";
+  minis.slice(0, 2).forEach(m => { m.classList.add("nxst"); m.title = m.innerText.replace(/\s+/g, " "); bar.appendChild(m); });
+  const mb = document.createElement("button"); mb.id = "nxmb"; mb.textContent = "✨ Меню"; bar.appendChild(mb); topr.after(bar);
+  const menu = document.createElement("div"); menu.id = "nxmenu"; document.body.appendChild(menu);
+  minis.slice(2).forEach(m => { menu.appendChild(m); m.addEventListener("click", () => menu.classList.remove("on")); });
+  mb.onclick = e => { e.stopPropagation(); menu.classList.toggle("on"); };
+  document.addEventListener("click", e => { if (!menu.contains(e.target) && e.target !== mb) menu.classList.remove("on"); });
+  const base = (typeof HUBLK === "function" ? HUBLK() : "https://reginaina-hub.workadult.pro");
+  async function goals() {
+    try { const j = await (await fetch(base + "/lk/goals", { cache: "no-store" })).json(), g = j.g || {}, old = Date.now() / 1000 - (j.at || 0) > 600;
+      for (const p of Object.keys(GC)) { const el = $("#ngl-" + p), tr = $("#ngt-" + p); if (!el) continue; const x = g[p] || {};
+        const on = (($("#d-" + p) || {}).className || "").includes("ok");
+        if (!x.what || old) { el.children[0].textContent = on ? "цели нет" : "цель появится в эфире"; el.children[1].textContent = ""; tr.style.width = "0"; continue; }
+        const u = x.unit === "$" ? "$" : "", tk = x.unit === "$" ? "" : " tk";
+        el.children[0].textContent = "🎯 " + x.what; el.title = x.what;
+        el.children[1].textContent = x.max ? (x.cur != null ? `${u}${x.cur}/${u}${x.max}${tk}` : `${u}${x.max}${tk}`) : "";
+        tr.style.width = x.max && x.cur != null ? Math.min(100, Math.round(x.cur * 100 / x.max)) + "%" : "0"; } } catch (e) {} }
+  goals(); setInterval(goals, 30000);
+})();
+</script></body></html>

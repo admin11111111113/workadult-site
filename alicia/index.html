@@ -2199,7 +2199,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 311;
+const PANEL_V = 312;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
@@ -2466,6 +2466,8 @@ async function onbDraw() {
     `${esc(rd.note || "Скачай RustDesk в «⬇️ Обновления» и установи.")} ${rd.url ? `<a href="${esc(rd.url)}" target="_blank" style="color:#6cf">скачать</a>` : ""}<div><button style="margin-top:6px;background:#2e9e4f;color:#fff" onclick="onbSet({tick:'rustdesk'})">Поставила</button></div>`);
   h += st(pin, "Вход на площадки", plats.map(p => `${tabs[p] === "ok" ? "🟢" : (tabs[p] === "login" ? "🟡 открыта, но не вошла —" : "⚪ открой и войди —")} ${ONB_PN[p]}`).join("<br>") +
     (pin ? "" : `<div style="margin-top:4px">Открой в этом же Chrome вкладки площадок и войди под своим логином. Вкладки не закрывай — бот работает через них.</div>`));
+  if (TPL && TPL.on) h += st(!!TPL.done_at, "✨ Оформление страниц", TPL.done_at ? "Бот оформил твои страницы. Посмотреть или поменять — «✨ Оформление» вверху." :
+    `Когда войдёшь на площадки и нажмёшь «✅ Всё готово», бот сам оформит страницы (приветствие, напоминания, колёса, тема) и предложит расширить меню. Можно и сразу: <button style="margin-left:6px;background:#5a3d8a;color:#fff" onclick="tplOpen()">✨ Открыть</button>`);
   const ready = !!o.consent_at && !!o.stream && ext && pin;
   h += `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button style="background:#5a3d8a;color:#fff" onclick="audOpen()">📊 Оценка профиля (о себе, прайс, профиль)</button>
     <button style="background:#333" onclick="techOpen()">🛠 Помощь</button>
@@ -2486,6 +2488,66 @@ function onbOpen() {
   o.style.display = "flex"; onbDraw(); clearInterval(ONBT); ONBT = setInterval(() => { if (!(document.activeElement && document.activeElement.closest && document.activeElement.closest("#onbb"))) onbDraw(); }, 5000);
 }
 setTimeout(onbInit, 6000);
+// 13.12 владелец: «✨ Оформление» — новая модель «как у Алисии» на автомате: бот проверяет её меню (бедное → варианты с ценами, она галочками выбирает),
+// ставит ботов площадок, тему и оффлайн-статус; «↩ Вернуть как было» — откат. У Алисии и Кейт не показывается (хаб отвечает on:false).
+let TPL = null, TPLT = 0;
+async function tplInit() { const j = await audPost({ op: "tpl_get" }); if (!j || !j.ok) return setTimeout(tplInit, 60000); TPL = j;
+  if (j.on && !$("#tplpl")) $("#topr").insertAdjacentHTML("afterbegin", `<div class="pl mini" id="tplpl" style="cursor:pointer;background:#5a3d8a" onclick="tplOpen()">✨ Оформление</div>`); }
+function tplStat(j) {
+  const L = (j.last && j.last.plats) || {};
+  return Object.keys(j.menu || {}).map(p => { const v = L[p] || {}; const t = v.msg || (j.done_at ? "✅ готово" : "ещё не оформляла");
+    return `<div style="margin:3px 0">${esc((j.names || {})[p] || p)}: ${esc(t)}</div>`; }).join("");
+}
+function tplDraw(full) {
+  const b = $("#tplb"); if (!b || !TPL) return;
+  if (!full && $("#tplsug")) { const s = $("#tplst"); if (s) s.innerHTML = TPL.run ? "⏳ " + esc(TPL.step || "оформляю…") : tplStat(TPL); return; }   // её галочки не сбрасываем
+  const j = TPL, inp = "width:58px;padding:4px;border-radius:6px;border:0;background:#2b2b2b;color:#fff;font-size:14px;text-align:right";
+  let h = `<div style="color:#bbb;font-size:14px">Бот оформляет твои страницы на Стрипе, Чатуре и Бонге как у наших лучших моделей: приветствие, напоминания «подпишись», колёса, тема, меню с дешёвых пунктов. Пишет только когда ты НЕ в эфире.</div>`;
+  h += `<div id="tplst" style="background:#222;border-radius:10px;padding:8px 10px;margin:8px 0">${j.run ? "⏳ " + esc(j.step || "оформляю…") : tplStat(j)}</div>`;
+  h += `<div style="display:flex;gap:8px;flex-wrap:wrap"><button ${j.run || j.live ? "disabled" : ""} onclick="tplRun()" style="background:#2e9e4f;color:#fff;font-weight:700">✨ Оформить / обновить</button>
+    ${j.has_bak ? `<button ${j.run || j.live ? "disabled" : ""} onclick="tplUndo()" style="background:#444;color:#fff">↩ Вернуть как было</button>` : ""}<span id="tplm" style="color:#9aa;font-size:13px;align-self:center">${j.live ? "ты в эфире — оформлю после" : ""}</span></div>`;
+  // меню: варианты из шаблона — одним списком (цена Стрип/Чатур и Бонга отдельно)
+  const U = {}, poor = Object.values(j.menu || {}).some(m => m.poor);
+  for (const [p, m] of Object.entries(j.menu || {})) for (const x of m.sug || []) { const u = U[x.k] = U[x.k] || { ...x, has: {} }; u.has[p] = x.price; }
+  const list = Object.values(U).sort((a, b) => (a.tk || a.bc / 2) - (b.tk || b.bc / 2));
+  h += `<div style="margin-top:14px;font-weight:800;font-size:16px">💰 Твоё меню</div>`;
+  for (const [p, m] of Object.entries(j.menu || {})) h += `<div style="font-size:14px;margin:2px 0">${m.poor ? "🟡" : "🟢"} ${esc((j.names || {})[p] || p)}: ${m.n} пунктов${m.min ? ", от " + m.min + " tk" : ""}${m.why && m.why.length ? " — " + esc(m.why.join("; ")) : ""}</div>`;
+  if (list.length) {
+    h += `<div style="color:#bbb;font-size:13px;margin:6px 0">${poor ? "Меню бедное — новые зрители начинают платить с дешёвых пунктов (1–10 tk). " : ""}Отметь, что можно добавить (цены как у Алисии — от простого к сложному, можно поменять). «Сохранить» — бот сам впишет на все площадки. Пустая цена — на этой площадке не надо.</div>
+      <table id="tplsug" style="width:100%;border-collapse:collapse"><tr style="font-size:12px;color:#9aa;text-align:left"><th></th><th>Что</th><th>Стрип и Чатур</th><th>Бонга</th></tr>` +
+      list.map(x => { const sc = x.has.sc ?? x.has.cb, bc = x.has.bc, on = x.rec && poor && x.g !== "big";
+        return `<tr data-k="${esc(x.k)}" style="border-top:1px solid #2a2a2a"><td><input type="checkbox" ${on ? "checked" : ""} style="width:19px;height:19px"></td>
+          <td style="font-size:14px">${esc(x.ru)}<div style="font-size:11px;color:#888">${esc(x.what)}${x.need_toy ? " · нужна игрушка (" + esc({ domi: "Доми", vibe: "Lush/Lovense", machine: "секс-машина" }[x.need_toy] || x.need_toy) + ")" : ""}${x.src === "top" ? " · как у топ-моделей" : ""}</div></td>
+          <td>${sc != null ? `<input class="tpt" inputmode="numeric" value="${sc}" style="${inp}">` : "—"}</td><td>${bc != null ? `<input class="tpb" inputmode="numeric" value="${bc}" style="${inp}">` : "—"}</td></tr>`; }).join("") + `</table>
+      <div style="margin-top:8px;display:flex;gap:8px;align-items:center"><button onclick="tplSave()" style="background:#2e9e4f;color:#fff;font-weight:700">💾 Сохранить в меню</button><span id="tplsm" style="color:#9aa;font-size:13px"></span></div>`;
+  } else h += `<div style="color:#9aa;font-size:13px">Всё из нашего шаблона у тебя уже есть 👍 Цены и пункты меняешь в «📊 Оценка профиля → 💰 Прайс».</div>`;
+  if ((j.manual || []).length) h += `<div style="margin-top:14px;font-weight:800;font-size:16px">🖐 Сделать самой (бот так не умеет)</div>` +
+    j.manual.map(m => `<div style="background:#262626;border-radius:10px;padding:8px 10px;margin:6px 0"><b>${esc(m.t)}</b><div style="font-size:14px;color:#ccc;margin-top:3px">${esc(m.how)}</div></div>`).join("");
+  b.innerHTML = h;
+}
+async function tplLoad(full) { const j = await audPost({ op: "tpl_get" }); if (j && j.ok) TPL = j; tplDraw(full); }
+async function tplRun() { $("#tplm").textContent = "⏳ начинаю…"; const j = await audPost({ op: "tpl_run" }); if (j && j.ok) TPL = j; else if (j) $("#tplm").textContent = "⚠️ " + (j.err || "не вышло"); tplDraw(true); admEv("✨ нажала «Оформить»"); }
+async function tplUndo() { if (!confirm("Вернуть ботов, тему и меню как было до оформления?")) return; $("#tplm").textContent = "⏳ возвращаю…";
+  const j = await audPost({ op: "tpl_undo" }); $("#tplm").textContent = j && j.ok ? "✅ вернула как было" : "⚠️ " + ((j && j.err) || "не вышло"); admEv("↩ вернула оформление как было"); tplLoad(true); }
+async function tplSave() {
+  const items = [...document.querySelectorAll("#tplsug tr[data-k]")].filter(r => r.querySelector("input[type=checkbox]").checked).map(r => { const o = { k: r.dataset.k };
+    const t = r.querySelector(".tpt"), b = r.querySelector(".tpb"); if (t) o.tk = t.value.trim(); else o.tk = ""; if (b) o.bc = b.value.trim(); else o.bc = ""; return o; });
+  if (!items.length) { $("#tplsm").textContent = "отметь хотя бы один пункт"; return; }
+  $("#tplsm").textContent = "⏳ сохраняю…"; document.activeElement && document.activeElement.blur && document.activeElement.blur();
+  const j = await audPost({ op: "tpl_menu_add", items }); if (!j || !j.ok || !(j.res || {}).ok) { $("#tplsm").textContent = "⚠️ " + (((j || {}).res || {}).err || "не сохранилось — попробуй ещё раз"); return; }
+  TPL = j; tplDraw(true); const m = $("#tplsm"); if (m) m.textContent = "✅ добавила " + j.res.n + " — бот впишет на сайты, когда ты не в эфире"; admEv("💰 добавила пункты меню из шаблона");
+}
+function tplOpen() {
+  let o = $("#tplbox");
+  if (!o) { o = document.createElement("div"); o.id = "tplbox"; o.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center";
+    o.onclick = e => { if (e.target === o) { o.style.display = "none"; clearInterval(TPLT); } };
+    o.innerHTML = `<div style="background:#1b1b1b;color:#fff;border-radius:14px;padding:16px;width:min(760px,95vw);max-height:90vh;display:flex;flex-direction:column">
+      <div style="display:flex;align-items:center"><b style="font-size:19px;flex:1">✨ Оформление страниц</b><button onclick="$('#tplbox').style.display='none';clearInterval(TPLT)">✕</button></div>
+      <div id="tplb" style="overflow:auto;flex:1;font-size:15px;line-height:1.4">⏳…</div></div>`;
+    document.body.appendChild(o); }
+  o.style.display = "flex"; tplLoad(true); clearInterval(TPLT); TPLT = setInterval(() => tplLoad(false), 8000);
+}
+setTimeout(tplInit, 8000);
 // 07.12 владелец: поломку техник чинит сразу — когда починил, ответ приходит сюда в «Помощь» (+ всплывашка)
 async function techDonePoll() {
   try { const first = !localStorage.techda;
