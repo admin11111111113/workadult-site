@@ -635,7 +635,7 @@ const GO_JS = `async (a) => {
   const all = () => [...document.querySelectorAll("button,a,[role=button]")].filter(vis);
   const START = a.p === "lf" ? /^(начать эфир|start broadcast|go live|start stream|start|начать)$/i : /^(go live|start live|start streaming|go live now)$/i;
   const STOP = a.p === "lf" ? /^(остановить|stop|stop broadcast|stop stream|end stream|закончить эфир|завершить эфир)$/i
-                            : /^(end live|end show|end live show|stop live|end stream|stop streaming|end broadcast|go offline|stop|завершить|закончить)$/i;
+                            : /^(end live|end show|end live show|stop live|end stream|stop streaming|end broadcast|go offline|stop|завершить|закончить|leave room|выход из комнаты)$/i;
   const okDlg = async () => { for (let i = 0; i < 8; i++) { await sleep(500);
     for (const b of all()) if (/^(ok|ок|да|yes|confirm|подтвердить|end|end live|stop|остановить|завершить|закончить)$/i.test(txt(b)) && b.closest("[role=dialog],mat-dialog-container,.cdk-overlay-pane,[class*=modal i],[class*=dialog i],[class*=popup i]")) { b.click(); return txt(b); } } return ""; };
   const lfBtn = () => [...document.querySelectorAll("button.start-stop-stream")].find(x => x.getClientRects().length > 0);
@@ -646,7 +646,9 @@ const GO_JS = `async (a) => {
     if (b.disabled) return { ok: false, err: "кнопка эфира серая («" + bt + "») — подожди, пока загрузится камера, и нажми ещё раз", st: bt }; }
   if (!b) b = all().find(x => (a.on ? START : STOP).test(txt(x)));
   if (!b) return { ok: false, err: a.on ? "нет кнопки запуска эфира" : "нет кнопки остановки эфира", btns: all().map(txt).filter(t => t && t.length < 40).slice(0, 30) };
-  const t = txt(b); b.click(); const dlg = await okDlg(); await sleep(2500);
+  const t = txt(b); b.click(); let dlg = await okDlg();
+  if (!dlg && !a.on && a.p === "mv") { await sleep(800); const lv = all().find(x => /^(leave|выйти|покинуть)$/i.test(txt(x))); if (lv) { lv.click(); dlg = txt(lv); } }   // 15.12: MV «LEAVE ROOM» → окно «LEAVE»
+  await sleep(2500);
   const b2 = a.p === "lf" ? lfBtn() : null;
   return { ok: true, clicked: t, dlg, st: b2 ? txt(b2) : "" };
 }`;
@@ -856,7 +858,19 @@ setInterval(() => {                                                 // чере�
   const off = ["cb", "sc"].filter(p => LIVE[p] && !LIVE[p].on && !PZ[p]).map(p => p === "cb" ? "Chaturbate" : "Stripchat");
   if (off.length) hint("⚠️ OBS шлёт, но " + off.join(" и ") + " эфир не видит. Открой страницу эфира и проверь, что там выбран OBS / внешний кодировщик и ключ совпадает");
 }, 5000);
-async function stopLive() { if (confirm("Закончить эфир?")) { await req("StopStream"); hint("Эфир закончен. Отдыхай 💜"); } }
+// 15.12 владелец «когда она нажала стоп — все площадки должны остановиться и сами не включаться»: OBS гасит Чатур/Стрип/Бонгу/Cam4,
+// а LoyalFans и ManyVids идут с камеры браузера — их останавливаем кнопкой на их страницах. Хаб видит, что OBS не шлёт, и сам ничего не включает.
+async function stopLive() { if (!confirm("Закончить эфир?")) return;
+  try { await req("StopStream"); } catch (e) {}
+  hint("Эфир закончен — останавливаю LoyalFans и ManyVids…");
+  const res = [];
+  for (const p of ["lf", "mv"]) { if (!plOn(p)) continue;
+    try { GOBUSY[p] = Date.now(); const r = await goExec(p, { on: false }, 30000);
+      if (r.ok || r.notab) liveSet(p, "tab", false, "стоп"); res.push(GOL[p].n + ": " + (r.notab ? "не открыт" : r.already ? "уже не в эфире" : r.ok ? "остановлен" : "⚠ " + (r.err || "не вышло")));
+    } catch (e) { res.push(GOL[p].n + ": ⚠ " + String(e && e.message || e)); } finally { GOBUSY[p] = 0; goUi(p); } }
+  admEv("⏹ Эфир закончен: " + res.join(" · "));
+  hint("Эфир закончен. Отдыхай 💜<br>" + esc(res.join(" · ")));
+}
 const isPause = s => s === PAUSE || /^brb$/i.test(s || "");   // 25.11 владелец: «Пауза» = её сцена brb
 // 25.11 владелец: на паузе звук выключен (микрофон и звук ПК), «Вернуться» — включаем обратно только то, что выключили мы
 async function pauseMute(on) {
@@ -2218,7 +2232,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 317;
+const PANEL_V = 318;
 var PANEL_T0 = Date.now();   // 14.12: время загрузки панели (см. privOn)
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
