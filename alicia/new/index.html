@@ -1156,8 +1156,9 @@ function updOpen() {
 }
 updLoad(); setInterval(updLoad, 10 * 60 * 1000);// Панель живёт в ЗАКРЕПЛЁННОЙ вкладке (после её закреплённых), адрес …/alicia/?pin=1. Открыли обычную — переносимся туда, эту гасим.
 async function pinSelf() {
+  return false;   // 14.12 ОТКЛЮЧЁН: плодил вкладки, гасил их и прятал экран пароля. Панель живёт в любой вкладке, пароль спрашивается нормально.
   if (/[?&]pin=1/.test(location.search)) return false;
-  if (window.__authed && !(await window.__authed())) { if (window.__recheck) window.__recheck(); return false; }   // 14.12: пока не вошла по паролю — не гасим вкладку и не прячем экран входа
+  if (window.__authed && !(await window.__authed())) { if (window.__recheck) window.__recheck(); return false; }
   const r = await call("openTab", { url: "https://workadult.pro/alicia/?pin=1", prefix: "https://workadult.pro/alicia/?pin=1", pinned: true, focus: true });
   if (!r || r.error) return false;
   const last = setTimeout(() => {}, 0); for (let i = 0; i <= last; i++) { clearInterval(i); clearTimeout(i); }   // эта копия больше ничего не делает
