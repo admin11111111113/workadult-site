@@ -1520,7 +1520,9 @@ function privOn(p, on) {
   // 06.12 владелец «опять пришлось ей отправлять»: пауза 10 мин была на ВСЮ площадку — новый человек через минуту после прошлого привата расценки не получал.
   // Теперь пауза — на одного и того же человека (кто просил приват / кого видит хаб); неизвестно кто — пауза 90 с (сайт мигает «приват/не приват»).
   const _pw = (PRIVREQW[p] && Date.now() - PRIVREQW[p].at < 300000 ? PRIVREQW[p].who : "") || (HUBWHO[p] || "").toLowerCase(), _pk = p + "|" + (_pw || "?");
-  if (on && !wasPv && PVHELLO[p] && Date.now() - (PVHSENT[_pk] || 0) > (_pw ? 600000 : 90000)) { PVHSENT[_pk] = Date.now(); PVHSENT[p] = Date.now(); sessionStorage.pvh = JSON.stringify(PVHSENT); setTimeout(() => privSay(PVHELLO[p], p, 1), 300); }   // 06.12 владелец: «приват включился — расценки человеку сразу», не ждём круг через хаб            // 25.11: приват начался — окно запроса убираем
+  // 14.12 владелец «после привата ему отправился прайс»: панель перезагрузилась (обновление) и приняла УЖЕ идущий/закончившийся приват за новый.
+  // Приват, замеченный в первые 60 с после загрузки панели, — не новый: расценки не шлём (их отправили при его начале).
+  if (on && !wasPv && PVHELLO[p] && Date.now() - PANEL_T0 > 60000 && Date.now() - (PVHSENT[_pk] || 0) > (_pw ? 600000 : 90000)) { PVHSENT[_pk] = Date.now(); PVHSENT[p] = Date.now(); sessionStorage.pvh = JSON.stringify(PVHSENT); setTimeout(() => privSay(PVHELLO[p], p, 1), 300); }   // 06.12 владелец: «приват включился — расценки человеку сразу», не ждём круг через хаб            // 25.11: приват начался — окно запроса убираем
   PORDER = PORDER.filter(k => k !== p && PRIVLIVE[k]); if (on) { PORDER.push(p); if (!PSEL || !PRIVLIVE[PSEL]) PSEL = p; } else if (PSEL === p) PSEL = PORDER[0] || "";   // 23.11: два привата сразу — «Приват 1/2»
   const any = Object.keys(PRIVLIVE).filter(k => PRIVLIVE[k]);
   if (!on) delete PVSTOP[p];
@@ -2210,7 +2212,8 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 315;
+const PANEL_V = 316;
+var PANEL_T0 = Date.now();   // 14.12: время загрузки панели (см. privOn)
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
