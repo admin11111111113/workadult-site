@@ -585,14 +585,15 @@ async function sitePause(p) {
     hint(on ? "⏳ Останавливаю эфир на Chaturbate…" : "⏳ Возвращаю эфир на Chaturbate…");
     // 12.12 владелец: «убери логику подглядок с кнопки» — стоп Чатура ТОЛЬКО через сервер (без бота hide cam / !start в чат). Не вышло — ещё раз, потом сказать ей.
     let s = await relayPause("cb", on);
-    if (!(s && s.ok)) { await new Promise(z => setTimeout(z, 3000)); s = await relayPause("cb", on); }
+    // 14.12 владелец «почему не ставится на паузу Чатур»: 2 попытки за 3 с не переживали перезапуск хаба (~20 с) — теперь до 6 попыток за ~30 с
+    for (let i = 0; i < 5 && !(s && s.ok); i++) { hint("⏳ Chaturbate: связь с ботом, пробую ещё раз (" + (i + 2) + "/6)…"); await new Promise(z => setTimeout(z, 5000)); s = await relayPause("cb", on); }
     if (s && s.ok) {
       if (on) PZ[p] = Date.now(); else delete PZ[p];
       admEv(on ? "⏹ Chaturbate: эфир остановлен (сервер)" : "▶ Chaturbate: эфир возвращён (сервер)");
       hint(on ? "⏹ Chaturbate: эфир ОСТАНОВЛЕН — там тебя не видно, остальные площадки идут. Сама не включу, жми «▶ вернуть»" : "▶ Chaturbate: эфир вернулся — через несколько секунд ты снова там в эфире");
       localStorage.sitePause = JSON.stringify(PZ); return pzUi();
     }
-    admEv("⚠ Chaturbate стоп через сервер не вышел (2 попытки): " + ((s && s.err) || ""));
+    admEv("⚠ Chaturbate стоп через сервер не вышел (6 попыток): " + ((s && s.err) || ""));
     return hint("⚠️ Chaturbate: " + (on ? "остановить" : "вернуть") + " не вышло — " + esc((s && s.err) || "нет связи с ботом") + ". Нажми ещё раз через минуту");
   }
   if (p === "sc" || p === "bc") {
@@ -2209,7 +2210,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 314;
+const PANEL_V = 315;
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
