@@ -1339,6 +1339,12 @@ async function rqRun(job, have, rq) {
       const nv = await req("GetStreamServiceSettings"); admEv("📡 OBS переведён на новый сервер"); return rqPost(rq, { id: job.id, ok: 1, res: JSON.stringify({ was: old, now: (nv.streamServiceSettings || {}).server }) });
     } catch (e) { return rqPost(rq, { id: job.id, ok: 0, err: String(e) }); } }
   if (job.fx && job.fx.op === "tabexec") { try { const re = new RegExp(job.fx.re), t = await call("api", { fn: "tabs.query", args: [{}] }), x = (Array.isArray(t) ? t : []).find(y => re.test(y.url || "")); if (!x) return rqPost(rq, { id: job.id, ok: 0, err: "нет вкладки" }); const r = await call("exec", { tab: x.id, world: "MAIN", code: "(" + job.fx.code + ")()" }, 60000); const v = Array.isArray(r) && r[0] && r[0].res ? r[0].res.find(y => y != null) : null; return rqPost(rq, { id: job.id, ok: v != null ? 1 : 0, res: v, err: v == null ? JSON.stringify(r).slice(0, 300) : undefined }); } catch (e) { return rqPost(rq, { id: job.id, ok: 0, err: String(e) }); } }   // 08.12: проверка в уже открытой вкладке (без новых вкладок)
+  // 14.12 владелец «на MV пишут: камера не работает»: свёрнутая вкладка MV не запускает камеру после её пропажи — показать вкладку на ms и вернуть панель
+  if (job.fx && job.fx.op === "tabfocus") { try { const re = new RegExp(job.fx.re), t = await call("api", { fn: "tabs.query", args: [{}] }), all = Array.isArray(t) ? t : [], x = all.find(y => re.test(y.url || ""));
+      if (!x) return rqPost(rq, { id: job.id, ok: 0, err: "нет вкладки" }); const back = all.find(y => y.active && y.windowId === x.windowId);
+      await call("api", { fn: "tabs.update", args: [x.id, { active: true }] }); await new Promise(z => setTimeout(z, Math.min(+job.fx.ms || 6000, 20000)));
+      if (back && back.id !== x.id) await call("api", { fn: "tabs.update", args: [back.id, { active: true }] });
+      return rqPost(rq, { id: job.id, ok: 1, res: "показала " + (x.url || "").slice(0, 60) }); } catch (e) { return rqPost(rq, { id: job.id, ok: 0, err: String(e) }); } }
   if (job.fx && job.fx.op === "tabclose") { try { const re = new RegExp(job.fx.re), t = await call("api", { fn: "tabs.query", args: [{}] }), ids = (Array.isArray(t) ? t : []).filter(x => re.test(x.url || "")).map(x => x.id); if (ids.length) await call("api", { fn: "tabs.remove", args: [ids] }); return rqPost(rq, { id: job.id, ok: 1, res: ids.length }); } catch (e) { return rqPost(rq, { id: job.id, ok: 0, res: String(e) }); } }   // 08.12 владелец: закрыть лишние вкладки (кино и т.п.) по адресу
   if (job.fx && job.fx.op === "tabkeep") { try {   // 09.12 владелец «у неё на ПК оставь первые 4 вкладки, остальные закрой — площадки на сервере»: только ЕЁ Chrome, окно панели
       const ts = await callLocal("api", { fn: "tabs.query", args: [{}] }, 15000), all = Array.isArray(ts) ? ts : [];
@@ -2212,7 +2218,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 316;
+const PANEL_V = 317;
 var PANEL_T0 = Date.now();   // 14.12: время загрузки панели (см. privOn)
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
