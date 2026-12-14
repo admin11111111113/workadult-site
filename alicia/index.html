@@ -193,9 +193,12 @@ input{font:inherit;padding:8px;border-radius:8px;border:1px solid #444;backgroun
     if (r.status === 403 && /\/lk\//.test(url)) { try { const j = await r.clone().json(); if (j && j.err === "hp") gate(!!j.closed); } catch (e) {} }
     return r;
   };
-  addEventListener("DOMContentLoaded", async () => {
-    try { const j = await (await F0(HUBLK() + "/lk/hp_check", { headers: { "x-hp": localStorage.hp || "" }, cache: "no-store" })).json(); if (j && !j.ok) gate(!!j.closed); } catch (e) {}
-  });
+  async function recheck() {   // 14.12: перепроверка пароля — при загрузке, при возврате к вкладке (телефон морозит фон) и раз в минуту; смена пароля сразу просит ввести новый
+    try { const j = await (await F0(HUBLK() + "/lk/hp_check", { headers: { "x-hp": localStorage.hp || "" }, cache: "no-store" })).json(); if (j && !j.ok) { localStorage.removeItem("hp"); gate(!!j.closed); } } catch (e) {}
+  }
+  addEventListener("DOMContentLoaded", recheck);
+  addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") recheck(); });
+  setInterval(recheck, 60000);
 })();
 </script>
 <script>
