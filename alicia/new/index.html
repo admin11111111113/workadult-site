@@ -265,6 +265,8 @@ html.light body{background:var(--bg)!important}
   addEventListener("DOMContentLoaded", recheck);
   addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") recheck(); });
   setInterval(recheck, 60000);
+  window.__recheck = recheck;
+  window.__authed = async () => { try { const j = await (await F0(HUBLK() + "/lk/hp_check", { headers: { "x-hp": localStorage.hp || "" }, cache: "no-store" })).json(); return !!(j && j.ok); } catch (e) { return true; } };
 })();
 </script>
 <script>
@@ -1155,6 +1157,7 @@ function updOpen() {
 updLoad(); setInterval(updLoad, 10 * 60 * 1000);// Панель живёт в ЗАКРЕПЛЁННОЙ вкладке (после её закреплённых), адрес …/alicia/?pin=1. Открыли обычную — переносимся туда, эту гасим.
 async function pinSelf() {
   if (/[?&]pin=1/.test(location.search)) return false;
+  if (window.__authed && !(await window.__authed())) { if (window.__recheck) window.__recheck(); return false; }   // 14.12: пока не вошла по паролю — не гасим вкладку и не прячем экран входа
   const r = await call("openTab", { url: "https://workadult.pro/alicia/?pin=1", prefix: "https://workadult.pro/alicia/?pin=1", pinned: true, focus: true });
   if (!r || r.error) return false;
   const last = setTimeout(() => {}, 0); for (let i = 0; i <= last; i++) { clearInterval(i); clearTimeout(i); }   // эта копия больше ничего не делает
