@@ -54,7 +54,9 @@
   const startBtns = () => !STREAM ? [] : [...document.querySelectorAll(SEL)].filter(b => vis(b) && STREAM.test(txt(b)) && ![...b.querySelectorAll(SEL)].some(c => vis(c) && STREAM.test(txt(c))));
   function step() {
     // страница с галочкой правил = она открыла запуск эфира — жмём и вне окна автозапуска (сама открыла — значит хочет в эфир)
-    if (!tagsPending() && scRules()) for (const b of [...document.querySelectorAll(SEL)].filter(b => vis(b) && GO_BTN.test(txt(b)) && ![...b.querySelectorAll(SEL)].some(c => vis(c) && GO_BTN.test(txt(c)))))
+    // 15.12 владелец: «эфир пишет через SplitCam, не через OBS» — эфир кончился, Стрип показал окно Go Live, скрипт сам нажал START SHOW и включил вебкам-эфир.
+    // Теперь «Начать» жмём только в окне автозапуска (её кнопка «Эфир» в панели), сами по себе — никогда.
+    if (Date.now() < until() && !tagsPending() && scRules()) for (const b of [...document.querySelectorAll(SEL)].filter(b => vis(b) && GO_BTN.test(txt(b)) && ![...b.querySelectorAll(SEL)].some(c => vis(c) && GO_BTN.test(txt(c)))))
       if (!clicked.has(b)) { const k = "aliciaGoBtn:" + location.pathname; if (Date.now() - +(sessionStorage[k] || 0) < 25000) continue;
         const t = txt(b); clicked.add(b); sessionStorage[k] = Date.now(); b.click(); log("нажала «" + t + "» (после галочки правил)"); }
     if (Date.now() > until()) return;
