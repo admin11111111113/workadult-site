@@ -4,15 +4,15 @@ set "URL=https://workadult.pro/alicia/"
 set "STARTUPDIR=%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup"
 if not exist "%STARTUPDIR%" mkdir "%STARTUPDIR%"
 del /q "%STARTUPDIR%\Model panel.lnk" >nul 2>&1
-rem 1) model browsers with their own shortcut (Lovense Browser) - just copy the shortcut to Startup, no PowerShell
+rem 1) model browsers with their own shortcut (ShineBrowser) - just copy the shortcut to Startup, no PowerShell
 set "FOUND="
 for %%d in ("%USERPROFILE%\Desktop" "%PUBLIC%\Desktop" "%OneDrive%\Desktop" "%APPDATA%\Microsoft\Windows\Start Menu\Programs" "%ProgramData%\Microsoft\Windows\Start Menu\Programs") do (
-  if not defined FOUND if exist "%%~d" for /f "delims=" %%f in ('dir /s /b "%%~d\Lovense Browser*.lnk" 2^>nul') do if not defined FOUND (
+  if not defined FOUND if exist "%%~d" for /f "delims=" %%f in ('dir /s /b "%%~d\ShineBrowser*.lnk" 2^>nul') do if not defined FOUND (
     copy /y "%%f" "%STARTUPDIR%\Model browser.lnk" >nul && set "FOUND=%%f"
   )
 )
 if defined FOUND (
-  echo  Brauzer: Lovense Browser  [%FOUND%]
+  echo  Brauzer: ShineBrowser  [%FOUND%]
   goto ok
 )
 rem 2) any other Chromium browser with the helper - find it among running processes
