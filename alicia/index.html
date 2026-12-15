@@ -775,7 +775,8 @@ async function sitesGo(which) {
   } else if (keys.includes("sc")) {
     const sc = "https://ru.mywebcamroom.com/start-broadcasting";     // её Stripchat — зеркало mywebcamroom (если её вкладка уже открыта — новую не открываем)
     let tb = []; try { tb = (await call("api", { fn: "tabs.query", args: [{}] })) || []; } catch (e) {}   // 15.12 владелец: «Стрип второй вкладкой не открывай» — любая её вкладка Стрипа (и stripchat.com)
-    if (!tb.some(t => /^https:\/\/([^/]*\.)?(stripchat\.com|mywebcamroom\.com)\//.test(t.url || ""))) call("openTab", { url: sc, prefix: "https://ru.mywebcamroom.com/", pinned: true });
+    if (!tb.some(t => /^https:\/\/([^/]*\.)?(stripchat\.com|mywebcamroom\.com)\//.test(t.url || ""))) { let su = sc; try { const sv = JSON.parse((await call("get", { key: "savedTabs" })) || "{}"); su = Object.keys(sv).filter(k => TGRP(k) === "sc").map(k => sv[k])[0] || sc; } catch (e) {}   // 15.12: её запомненная вкладка Стрипа
+      call("openTab", { url: su, prefix: su.replace(/^(https:\/\/[^/]+\/).*/, "$1"), pinned: true }); }
   }
 }
 // 04.12 владелец: «эфир Кам4 — на ЕЁ ПК, не на моём». Помощник 2.1 умеет настоящий клик (chrome.debugger) — Cam4 включаем в её Chrome.
@@ -1077,6 +1078,10 @@ const IS_ALICIA = /^\/alicia\//.test(location.pathname); if (!IS_ALICIA) documen
 // раньше ensureTabs закреплял их, а закреплённую рабочая логика не брала и открывала новую → копились. ManyVids держим ОДНУ.
 const JOBU_RE = /^https:\/\/(www\.manyvids\.com\/Activity\/|chaturbate\.com\/(v2apps|photo_videos)\/|([^/]*\.)?bongamodels\.com\/chatbots\/)/;
 const isJobTab = t => JOBU_RE.test(t.url || "") || (window.__rqpg && t.id === window.__rqpg);
+// 15.12 владелец: «сохрани её вкладки, новые не открывай». Стрип = stripchat.com и зеркало mywebcamroom.com — одна площадка (было: запоминали обе и
+// открывали зеркало со страницей входа, хаб брал его вместо её рабочей вкладки). Страницы входа не запоминаем; лишнюю вкладку входа закрываем, если рядом есть рабочая.
+const TGRP = d => /stripchat\.com|mywebcamroom\.com/.test(d) ? "sc" : d;
+const TLOGIN = u => /\/(login|signin|sign-in|auth|register|signup)\b/i.test(String(u || "").replace(/^https:\/\/[^/]+/, ""));
 async function ensureTabs() {
   if (CX_ON) { if (!CX_LF) lfEnsureHere(); return; }           // 09.12: облако — площадки живут на сервере, у неё только LF, пока у облака нет камеры (Ж59)
   let tabs = [];
@@ -1089,9 +1094,13 @@ async function ensureTabs() {
     for (const t of mvT) if (t.id !== keep.id && !(window.__rqpg && t.id === window.__rqpg && RQPG_BUSY)) { try { await call("api", { fn: "tabs.remove", args: [t.id] }); } catch (e) {} }
     tabs = tabs.filter(t => !mvT.includes(t) || t.id === keep.id);
   }
-  for (const t of tabs) { const d = domOf(t.url); if (!d || isJobTab(t)) continue; cur[d] = (t.url || "").split("#")[0];
+  for (const g of ["sc"]) { const gt = tabs.filter(t => TGRP(domOf(t.url)) === g && !isJobTab(t)), work = gt.filter(t => !TLOGIN(t.url));
+    if (work.length) for (const t of gt) if (TLOGIN(t.url)) { try { await call("api", { fn: "tabs.remove", args: [t.id] }); } catch (e) {} tabs = tabs.filter(x => x.id !== t.id); } }
+  for (const t of tabs) { const d = domOf(t.url); if (!d || isJobTab(t)) continue; if (!TLOGIN(t.url)) cur[d] = (t.url || "").split("#")[0];
     if (!t.pinned) { try { await call("api", { fn: "tabs.update", args: [t.id, { pinned: true }] }); } catch (e) {} } }
   let saved = {}; try { saved = JSON.parse((await call("get", { key: "savedTabs" })) || "{}"); } catch (e) {}
+  for (const d of Object.keys(cur)) for (const k of Object.keys(saved)) if (k !== d && TGRP(k) === TGRP(d)) delete saved[k];   // 15.12: у площадки одна запомненная вкладка — та, где она сейчас
+  for (const k of Object.keys(saved)) if (TLOGIN(saved[k])) delete saved[k];
   Object.assign(saved, cur);                                   // текущие перезаписывают сохранённые
   delete saved["fansly.com"];                                  // 04.12 владелец: Fansly больше не нужен — вкладку закрываем
   for (const x of tabs) if (/^https:\/\/([^/]*\.)?fansly\.com\//.test(x.url || "")) { try { await call("api", { fn: "tabs.remove", args: [x.id] }); } catch (e) {} }
@@ -1101,9 +1110,9 @@ async function ensureTabs() {
   for (const d in KNOWN_TABS) if (!saved[d] && (IS_ALICIA || (PPLATS && PPLATS.includes(TAB_PL[d])))) saved[d] = KNOWN_TABS[d];   // нужные площадки (16.12: только её)
   try { await call("set", { key: "savedTabs", val: JSON.stringify(saved) }); } catch (e) {}
   // 2) дооткрыть+закрепить те, которых сейчас нет
-  const open = new Set(Object.keys(cur));
+  const open = new Set(Object.keys(cur)), openG = new Set(tabs.map(t => TGRP(domOf(t.url))).filter(Boolean));
   for (const d in saved) {
-    if (open.has(d)) continue;
+    if (open.has(d) || openG.has(TGRP(d))) continue;   // 15.12: вкладка этой площадки уже есть (хоть на другом адресе) — новую не открываем
     let url = saved[d];
     if (/lf-mirror/.test(d)) {                                 // LoyalFans через зеркало — вход протухает, берём СВЕЖИЙ
       try { const r = await (await fetch("https://alicia-hub.workadult.pro/lk/rd_lfmirror", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })).json(); if (r && r.url) url = r.url; } catch (e) {}
