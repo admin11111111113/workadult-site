@@ -206,7 +206,7 @@ let PPL = null;
 function pplHost() { return HUBH(); }
 async function pplLoad(set) {
   if (!localStorage.admk) return;
-  try { const r = await fetch(pplHost() + "/lk/panel_plats" + (set != null ? "?set=" + encodeURIComponent(set) : ""), { headers: { "x-k": localStorage.admk }, cache: "no-store" }); PPL = r.ok ? await r.json() : null; } catch (e) { PPL = null; }
+  try { const r = await fetch(pplHost() + "/lk/panel_plats" + (set != null ? (String(set).startsWith("br=") ? "?" + set : "?set=" + encodeURIComponent(set)) : ""), { headers: { "x-k": localStorage.admk }, cache: "no-store" }); PPL = r.ok ? await r.json() : null; } catch (e) { PPL = null; }
   const v = $("#pplv"); if (v) v.textContent = PPL && PPL.on ? PPL.on.length + " шт" : "";
   admPlApply();
 }
@@ -225,7 +225,9 @@ async function pplPick(ev) {
   if (!m) { m = document.createElement("div"); m.id = "pplm"; m.style.cssText = "position:fixed;z-index:60;background:#2b2b2b;border:1px solid #555;border-radius:10px;padding:6px 4px;box-shadow:0 8px 30px #000a"; document.body.appendChild(m);
     document.addEventListener("click", e => { if (!m.contains(e.target)) m.style.display = "none"; }); }
   if (!PPL || !PPL.all) { m.innerHTML = `<div style="padding:8px 12px">⚠ хаб модели не отвечает</div>`; }
-  else m.innerHTML = `<div style="padding:4px 12px 6px;color:#aaa;font-size:12px">видно у неё в панели:</div>` + PPL.all.map(k => `<label style="display:flex;gap:8px;align-items:center;padding:6px 12px;cursor:pointer;white-space:nowrap"><input type="checkbox" data-k="${k}" ${PPL.on.includes(k) ? "checked" : ""} onchange="pplSave()"> ${PPLN[k] || k}</label>`).join("");
+  else m.innerHTML = `<div style="padding:4px 12px 6px;color:#aaa;font-size:12px">видно у неё в панели:</div>` + PPL.all.map(k => `<label style="display:flex;gap:8px;align-items:center;padding:6px 12px;cursor:pointer;white-space:nowrap"><input type="checkbox" data-k="${k}" ${PPL.on.includes(k) ? "checked" : ""} onchange="pplSave()"> ${PPLN[k] || k}</label>`).join("") +
+    `<div style="padding:8px 12px 4px;color:#aaa;font-size:12px;border-top:1px solid #444;margin-top:4px">её браузер (от него «Обновления» и автозапуск):</div>` +   // 15.12 владелец
+    [["chrome", "Chrome"], ["shine", "ShineBrowser"]].map(([k, n]) => `<label style="display:flex;gap:8px;align-items:center;padding:6px 12px;cursor:pointer"><input type="radio" name="pplbr" ${(PPL.br || "chrome") === k ? "checked" : ""} onchange="pplLoad('br=${k}')"> ${n}</label>`).join("");
   const b = ev.currentTarget.getBoundingClientRect(); m.style.left = b.left + "px"; m.style.top = (b.bottom + 4) + "px"; m.style.display = "block";
 }
 async function pplSave() { const on = [...document.querySelectorAll("#pplm input[data-k]")].filter(x => x.checked).map(x => x.dataset.k); await pplLoad(on.join(",")); }

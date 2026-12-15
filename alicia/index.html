@@ -746,7 +746,10 @@ let GO_UNTIL = 0; const GOLOG = [];
 // 16.12 model_generic: площадки модели известны СРАЗУ (до ответа хаба): у новой модели их вшивает mk_model.py (PPLATS0), потом — последний
 // ответ хаба из localStorage. Иначе при перезапуске справа мелькали Бонга/MV/Cam4 и описания чужих площадок. У Алисии PPLATS0 = null.
 const PPLATS0 = null;
-const SC_TAGS0 = null;   // 15.12: теги Стрипа модели (mk_model вшивает из model.json sc_tags)
+const SC_TAGS0 = null;
+const PBR0 = null;   // 15.12 владелец: браузер модели — chrome | shine (выбирается в админке; mk_model вшивает из model.json browser)
+let PBR = PBR0 || localStorage.pbr || "chrome";
+const PBRN = { chrome: "Chrome", shine: "ShineBrowser" };   // 15.12: теги Стрипа модели (mk_model вшивает из model.json sc_tags)
 let PPLATS = null;
 function pplatsApply(list) {
   PPLATS = list;
@@ -1129,7 +1132,7 @@ function updOpen() {
   let o = document.getElementById("updbox");
   if (!o) { o = document.createElement("div"); o.id = "updbox"; o.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center";
     o.onclick = e => { if (e.target === o) o.remove(); }; document.body.appendChild(o); }
-  const rows = UPDS.map(u => {
+  const rows = UPDS.filter(u => !u.br || u.br === PBR).map(u => {   // 15.12: у каждой модели — только для её браузера
     const cur = u.id === "helper" && HV ? `<div style="color:#9aa;font-size:13px">у тебя сейчас: v${HV}${HV >= parseFloat(u.ver) ? " ✅" : " — обнови"}</div>` : "";
     return `<div style="background:#2a2a2a;border-radius:10px;padding:12px;margin:8px 0"><b>${u.name}</b> v${u.ver}${cur}
       <div style="color:#bbb;font-size:13px;margin:6px 0">${u.note || ""}</div>
@@ -1718,7 +1721,8 @@ async function hubSync() {
   if (alive) for (const x of h.psay || []) if (!PSAYDONE.has(x.id)) { PSAYDONE.add(x.id); if (Date.now() - (PVHSENT[x.p] || 0) < 180000 && /tk\/min|\/мин|tk\/мин/i.test(x.text || "")) continue; privSay(x.text, x.p, 1); }   // 06.12: расценки панель уже отправила сама — дубль от хаба не шлём
   if (alive && h.rec2 && h.rec2.ok !== false) { const was = HREC.on; HREC = { on: !!h.rec2.on, sec: h.rec2.sec || 0, at: Date.now() }; if (was !== HREC.on) HRECW = 0; recBtn(); }
   if (alive && h.livem) lbatShow(h.livem);
-  if (alive && Array.isArray(h.pplats)) pplatsApply(h.pplats);   // 07.12 владелец: площадки модели выбирает админ у себя в консоли
+  if (alive && Array.isArray(h.pplats)) pplatsApply(h.pplats);
+  if (alive && h.pbr && h.pbr !== PBR) { PBR = h.pbr; try { localStorage.pbr = h.pbr; } catch (e) {} }   // 15.12: браузер модели из админки   // 07.12 владелец: площадки модели выбирает админ у себя в консоли
   if (alive && h.today) { ETK.bc = h.today.bc || 0; ETK.bcl = h.ltk ? h.ltk.bc || 0 : null; showTot(); }
   // её вкладка сайта молчит (закрыта / скрипт не подцепился) → статус эфира от хаба (он сам спрашивает сайты)
   if (alive) for (const k of ["mv", "sc", "cb", "bc", "fs", "lf", "c4"]) liveSet(k, "hub", !!(h.live_on || {})[k], "hub");
