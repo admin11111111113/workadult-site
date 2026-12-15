@@ -2507,7 +2507,7 @@ const ONB_LOGIN_RE = /login|signin|sign-in|auth|register|signup|join/i;
 const ONB_PN = { cb: "Чатур", sc: "Стрип", bc: "Бонга", mv: "ManyVids", c4: "Cam4", lf: "LoyalFans" };
 async function onbInit() { const j = await audPost({ op: "onb_get" }); if (!j || !j.ok) return setTimeout(onbInit, 30000); ONB = j;
   if (!j.onboarded) { if (!$("#onbpl")) $("#topr").insertAdjacentHTML("afterbegin", `<div class="pl mini" id="onbpl" style="cursor:pointer;background:#2e9e4f" onclick="onbOpen()">🚀 Начало</div>`);
-    if (!sessionStorage.onbShown) { sessionStorage.onbShown = 1; onbOpen(); } } }
+    if (!localStorage.onbShown) { localStorage.onbShown = 1; onbOpen(); } } }   // 15.12 владелец: «только 1 раз» — само открывается один раз навсегда (было — после каждого перезапуска Chrome), дальше кнопка «🚀 Начало»
 async function onbTabs() {
   const out = {}; if (HV < 2 || !port) return out;
   let tabs = []; try { tabs = await call("api", { fn: "tabs.query", args: [{}] }); } catch (e) {}
@@ -2522,10 +2522,10 @@ async function onbDraw() {
   const rd = (UPDS || []).find(u => /RustDesk/i.test(u.name || "")) || {};
   const st = (ok, t, body) => `<div style="background:${ok ? "#173d22" : "#262626"};border:2px solid ${ok ? "#2e9e4f" : "#3a3a3a"};border-radius:12px;padding:10px 12px;margin:8px 0">
     <div style="font-weight:800;font-size:16px">${ok ? "✅" : "⬜"} ${t}</div><div style="font-size:14px;color:#ccc;margin-top:4px">${body}</div></div>`;
-  const rad = (v, t) => `<label style="display:block;margin:4px 0;cursor:pointer"><input type="radio" name="onbst" value="${v}" ${o.stream === v ? "checked" : ""} onchange="onbSet({stream:'${v}'})"> ${t}</label>`;
+  const rad = (v, t) => `<label style="display:flex;align-items:center;gap:8px;margin:6px 0;cursor:pointer"><input type="radio" style="width:auto;margin:0;flex:none" name="onbst" value="${v}" ${o.stream === v ? "checked" : ""} onchange="onbSet({stream:'${v}'})"> ${t}</label>`;
   let h = `<div style="color:#bbb;font-size:14px;margin-bottom:4px">Пройди по шагам — галочки зеленеют сами. Застряла — жми «🛠 Помощь», напиши, что не получается (можно скрин).</div>`;
   h += st(!!o.consent_at, "Согласие", o.consent_at ? "Спасибо, согласие записано " + esc(o.consent_at) + "." :
-    `<label style="cursor:pointer"><input type="checkbox" id="onbcons"> Мне есть 18 лет. Я согласна, что мои эфиры, фото и видео показываются и продаются на подключённых площадках, а бот общается с фанами от моего имени.</label>
+    `<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer"><input type="checkbox" id="onbcons" style="width:auto;margin:3px 0 0;flex:none"> Мне есть 18 лет. Я согласна, что мои эфиры, фото и видео показываются и продаются на подключённых площадках, а бот общается с фанами от моего имени.</label>
      <div><button style="margin-top:6px;background:#2e9e4f;color:#fff" onclick="if($('#onbcons').checked)onbSet({consent:true});else alert('Поставь галочку, если согласна')">Согласна</button></div>`);
   h += st(!!o.stream, "Как ты будешь стримить?", rad("pc", "💻 Компьютер + вебкамера") + rad("pcphone", "💻 Компьютер + телефон как камера") + rad("phone", "📱 Только телефон") +
     (o.stream === "pcphone" ? `<div style="margin-top:6px">Ставь телефон задней камерой к себе (она лучше). На телефон и компьютер поставь приложение-вебкамеру (например, Iriun Webcam или DroidCam) — в OBS телефон появится как обычная камера.</div>` : "") +
