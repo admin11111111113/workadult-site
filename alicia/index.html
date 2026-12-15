@@ -2236,7 +2236,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 320;
+const PANEL_V = 321;
 var PANEL_T0 = Date.now();   // 14.12: время загрузки панели (см. privOn)
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
@@ -2529,12 +2529,32 @@ setTimeout(onbInit, 6000);
 // 13.12 владелец: «✨ Оформление» — новая модель «как у Алисии» на автомате: бот проверяет её меню (бедное → варианты с ценами, она галочками выбирает),
 // ставит ботов площадок, тему и оффлайн-статус; «↩ Вернуть как было» — откат. У Алисии и Кейт не показывается (хаб отвечает on:false).
 let TPL = null, TPLT = 0;
-async function tplInit() { const j = await audPost({ op: "tpl_get" }); if (!j || !j.ok) return setTimeout(tplInit, 60000); TPL = j;
-  if (j.on && !$("#tplpl")) $("#topr").insertAdjacentHTML("afterbegin", `<div class="pl mini" id="tplpl" style="cursor:pointer;background:#5a3d8a" onclick="tplOpen()">✨ Оформление</div>`); }
+// 15.12 владелец: «где-то ей сказать, что меню бедное, и показать, что изменено» — кнопка краснеет, раз в день окно открывается само
+async function tplInit() { const j = await audPost({ op: "tpl_get" }); setTimeout(tplInit, 10 * 60000); if (!j || !j.ok) return; TPL = j;
+  if (!j.on) return;
+  if (!$("#tplpl")) $("#topr").insertAdjacentHTML("afterbegin", `<div class="pl mini" id="tplpl" style="cursor:pointer;background:#5a3d8a" onclick="tplOpen()">✨ Оформление</div>`);
+  const poor = Object.values(j.menu || {}).some(m => m.poor), b = $("#tplpl");
+  b.style.background = poor ? "#b3261e" : "#5a3d8a"; b.textContent = poor ? "⚠ Меню бедное — добавь" : "✨ Оформление";
+  const dk = "tplAuto_" + new Date().toISOString().slice(0, 10);
+  if (poor && !j.live && !localStorage.getItem(dk) && !($("#tplbox") && $("#tplbox").style.display === "flex")) { localStorage.setItem(dk, "1"); tplOpen(); }
+}
+const TPL_RU = { "welcoming": "приветствие", "tbr-notifier": "напоминание каждые 12 мин (игрушка/рейтинг/подписка)", "rot-notifier": "напоминание каждые 40 сообщений",
+  "fan-boost-reminder": "напоминание про фан-буст", "tip-king": "король чаевых", "tip-response": "спасибо за чаевые", "topic": "тема комнаты", "offline": "оффлайн-статус",
+  "apps": "приложения", "Line 1": "строка приветствия" };
+function tplRu(t) { t = String(t || ""); for (const [a, b] of Object.entries(TPL_RU)) t = t.split(a).join(b); return t; }
 function tplStat(j) {
   const L = (j.last && j.last.plats) || {};
-  return Object.keys(j.menu || {}).map(p => { const v = L[p] || {}; const t = v.msg || (j.done_at ? "✅ готово" : "ещё не оформляла");
+  return Object.keys(j.menu || {}).map(p => { const v = L[p] || {}; const t = v.msg ? tplRu(v.msg) : (j.done_at ? "✅ готово" : "ещё не оформляла");
     return `<div style="margin:3px 0">${esc((j.names || {})[p] || p)}: ${esc(t)}</div>`; }).join("");
+}
+function tplChanges(j) {
+  const L = (j.last && j.last.plats) || {}, rows = [];
+  if (j.last && j.last.at) for (const [p, v] of Object.entries(L)) if (v.st === "ok" && v.plan && Object.keys(v.plan).length) rows.push(`${esc((j.names || {})[p] || p)}: ${esc(tplRu(v.msg).replace(/^✅\s*/, ""))}`);
+  for (const a of (j.added || []).slice(-5).reverse()) rows.push(`💰 ${esc(String(a.at || "").slice(5, 16))} добавлено в меню: ${esc((a.items || []).map(x => x.ru + (x.tk ? " " + x.tk + " tk" : "")).join(", "))}`);
+  if (!rows.length) return "";
+  return `<div style="margin-top:12px;font-weight:800;font-size:16px">📝 Что изменено${j.last && j.last.at ? " <span style='font-size:12px;color:#9aa;font-weight:400'>(" + esc(String(j.last.at).slice(5, 16)) + ")</span>" : ""}</div>` +
+    rows.map(r => `<div style="font-size:14px;margin:3px 0;background:#202a20;border-radius:8px;padding:5px 8px">${r}</div>`).join("") +
+    `<div style="font-size:12px;color:#9aa;margin-top:3px">Не нравится — «↩ Вернуть как было».</div>`;
 }
 function tplDraw(full) {
   const b = $("#tplb"); if (!b || !TPL) return;
@@ -2544,6 +2564,7 @@ function tplDraw(full) {
   h += `<div id="tplst" style="background:#222;border-radius:10px;padding:8px 10px;margin:8px 0">${j.run ? "⏳ " + esc(j.step || "оформляю…") : tplStat(j)}</div>`;
   h += `<div style="display:flex;gap:8px;flex-wrap:wrap"><button ${j.run || j.live ? "disabled" : ""} onclick="tplRun()" style="background:#2e9e4f;color:#fff;font-weight:700">✨ Оформить / обновить</button>
     ${j.has_bak ? `<button ${j.run || j.live ? "disabled" : ""} onclick="tplUndo()" style="background:#444;color:#fff">↩ Вернуть как было</button>` : ""}<span id="tplm" style="color:#9aa;font-size:13px;align-self:center">${j.live ? "ты в эфире — оформлю после" : ""}</span></div>`;
+  h += tplChanges(j);
   // меню: варианты из шаблона — одним списком (цена Стрип/Чатур и Бонга отдельно)
   const U = {}, poor = Object.values(j.menu || {}).some(m => m.poor);
   for (const [p, m] of Object.entries(j.menu || {})) for (const x of m.sug || []) { const u = U[x.k] = U[x.k] || { ...x, has: {} }; u.has[p] = x.price; }

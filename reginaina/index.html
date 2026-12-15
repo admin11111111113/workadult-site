@@ -156,7 +156,7 @@ input{font:inherit;padding:8px;border-radius:8px;border:1px solid #444;backgroun
  <div class="col"><div id="wall" style="display:none"></div><div id="bot" style="display:none"></div>
   <div class="ftabs" id="rtabs"><button id="ft-ppl" class="sel" onclick="ftab('ppl')">👥 Зрители <span id="ppln"></span></button><button id="ft-wall" onclick="ftab('wall')" style="display:none">🧱 Стена <span id="walln"></span></button><button id="ft-priv" onclick="ftab('priv')">🔒 Приват</button><button id="ft-faq" onclick="ftab('faq')">❓ Вопросы <span id="faqn" style="background:#c0392b;color:#fff;border-radius:9px;padding:0 6px;font-size:13px"></span></button></div>
   <div id="faqw" style="flex:1;min-height:0;display:none;flex-direction:column;gap:6px"><div style="color:#ccb;font-size:14px;line-height:1.4">❓ Что тебя спрашивают фаны (со всех сайтов). Ответь по-русски коротко и честно — бот запомнит и дальше будет отвечать им сам, ничего не выдумывая. Можно отвечать после эфира. Лишний вопрос — «убрать».</div><div class="box" id="faqc" style="flex:1;min-height:0"></div></div>
-  <div id="pplw" style="flex:1;min-height:0;display:flex;flex-direction:column"><div id="pssum" style="font-size:13px;padding:2px 4px 6px;line-height:1.6"></div><div class="box" id="ppl2" style="flex:1;min-height:0"></div></div>
+  <div id="pplw" style="flex:1;min-height:0;display:flex;flex-direction:column"><div id="promobox" style="display:none"></div><div id="pssum" style="font-size:13px;padding:2px 4px 6px;line-height:1.6"></div><div class="box" id="ppl2" style="flex:1;min-height:0"></div></div>
   <div id="wallw" style="flex:1;min-height:0;display:none;flex-direction:column;gap:6px"><div style="color:#99a;font-size:13px">Все сообщения из чатов эфира (Chaturbate, Stripchat, Bonga, ManyVids) по-русски. «✍️ Ответить» — пишешь по-русски, ему уйдёт на его языке в чат сайта; «🤖 Бот» — бот ответит сам. Ник — его переписка.</div><div class="box" id="wallc" style="flex:1;min-height:0"></div></div>
 <div id="privw" style="flex:1;min-height:0;display:none;flex-direction:column;gap:6px"><div class="box" id="privc" style="flex:1;min-height:0"></div>
    <div style="display:flex;gap:6px"><input id="privin" placeholder="пиши ему по-русски — уйдёт в чат привата на английском" style="margin:0;font-size:17px" onkeydown="if(event.key==='Enter')privSay()"><button title="смайлики" style="background:#3a3f55;font-size:20px;padding:6px 10px" onclick="emoPop('privin',this)">😊</button><button class="go" onclick="privSay()">➤ Отправить</button></div></div>
@@ -193,9 +193,14 @@ input{font:inherit;padding:8px;border-radius:8px;border:1px solid #444;backgroun
     if (r.status === 403 && /\/lk\//.test(url)) { try { const j = await r.clone().json(); if (j && j.err === "hp") gate(!!j.closed); } catch (e) {} }
     return r;
   };
-  addEventListener("DOMContentLoaded", async () => {
-    try { const j = await (await F0(HUBLK() + "/lk/hp_check", { headers: { "x-hp": localStorage.hp || "" }, cache: "no-store" })).json(); if (j && !j.ok) gate(!!j.closed); } catch (e) {}
-  });
+  async function recheck() {   // 14.12: перепроверка пароля — при загрузке, при возврате к вкладке (телефон морозит фон) и раз в минуту; смена пароля сразу просит ввести новый
+    try { const j = await (await F0(HUBLK() + "/lk/hp_check", { headers: { "x-hp": localStorage.hp || "" }, cache: "no-store" })).json(); if (j && !j.ok) { localStorage.removeItem("hp"); gate(!!j.closed); } } catch (e) {}
+  }
+  addEventListener("DOMContentLoaded", recheck);
+  addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") recheck(); });
+  setInterval(recheck, 60000);
+  window.__recheck = recheck;
+  window.__authed = async () => { try { const j = await (await F0(HUBLK() + "/lk/hp_check", { headers: { "x-hp": localStorage.hp || "" }, cache: "no-store" })).json(); return !!(j && j.ok); } catch (e) { return true; } };
 })();
 </script>
 <script>
@@ -580,14 +585,15 @@ async function sitePause(p) {
     hint(on ? "⏳ Останавливаю эфир на Chaturbate…" : "⏳ Возвращаю эфир на Chaturbate…");
     // 12.12 владелец: «убери логику подглядок с кнопки» — стоп Чатура ТОЛЬКО через сервер (без бота hide cam / !start в чат). Не вышло — ещё раз, потом сказать ей.
     let s = await relayPause("cb", on);
-    if (!(s && s.ok)) { await new Promise(z => setTimeout(z, 3000)); s = await relayPause("cb", on); }
+    // 14.12 владелец «почему не ставится на паузу Чатур»: 2 попытки за 3 с не переживали перезапуск хаба (~20 с) — теперь до 6 попыток за ~30 с
+    for (let i = 0; i < 5 && !(s && s.ok); i++) { hint("⏳ Chaturbate: связь с ботом, пробую ещё раз (" + (i + 2) + "/6)…"); await new Promise(z => setTimeout(z, 5000)); s = await relayPause("cb", on); }
     if (s && s.ok) {
       if (on) PZ[p] = Date.now(); else delete PZ[p];
       admEv(on ? "⏹ Chaturbate: эфир остановлен (сервер)" : "▶ Chaturbate: эфир возвращён (сервер)");
       hint(on ? "⏹ Chaturbate: эфир ОСТАНОВЛЕН — там тебя не видно, остальные площадки идут. Сама не включу, жми «▶ вернуть»" : "▶ Chaturbate: эфир вернулся — через несколько секунд ты снова там в эфире");
       localStorage.sitePause = JSON.stringify(PZ); return pzUi();
     }
-    admEv("⚠ Chaturbate стоп через сервер не вышел (2 попытки): " + ((s && s.err) || ""));
+    admEv("⚠ Chaturbate стоп через сервер не вышел (6 попыток): " + ((s && s.err) || ""));
     return hint("⚠️ Chaturbate: " + (on ? "остановить" : "вернуть") + " не вышло — " + esc((s && s.err) || "нет связи с ботом") + ". Нажми ещё раз через минуту");
   }
   if (p === "sc" || p === "bc") {
@@ -629,7 +635,7 @@ const GO_JS = `async (a) => {
   const all = () => [...document.querySelectorAll("button,a,[role=button]")].filter(vis);
   const START = a.p === "lf" ? /^(начать эфир|start broadcast|go live|start stream|start|начать)$/i : /^(go live|start live|start streaming|go live now)$/i;
   const STOP = a.p === "lf" ? /^(остановить|stop|stop broadcast|stop stream|end stream|закончить эфир|завершить эфир)$/i
-                            : /^(end live|end show|end live show|stop live|end stream|stop streaming|end broadcast|go offline|stop|завершить|закончить)$/i;
+                            : /^(end live|end show|end live show|stop live|end stream|stop streaming|end broadcast|go offline|stop|завершить|закончить|leave room|выход из комнаты)$/i;
   const okDlg = async () => { for (let i = 0; i < 8; i++) { await sleep(500);
     for (const b of all()) if (/^(ok|ок|да|yes|confirm|подтвердить|end|end live|stop|остановить|завершить|закончить)$/i.test(txt(b)) && b.closest("[role=dialog],mat-dialog-container,.cdk-overlay-pane,[class*=modal i],[class*=dialog i],[class*=popup i]")) { b.click(); return txt(b); } } return ""; };
   const lfBtn = () => [...document.querySelectorAll("button.start-stop-stream")].find(x => x.getClientRects().length > 0);
@@ -638,9 +644,12 @@ const GO_JS = `async (a) => {
   if (a.read) return a.p === "lf" ? { ok: !!b, on: lfOn(bt), st: bt } : { ok: true };
   if (a.p === "lf" && b) { if (lfOn(bt) === a.on) return { ok: true, already: true, st: bt };
     if (b.disabled) return { ok: false, err: "кнопка эфира серая («" + bt + "») — подожди, пока загрузится камера, и нажми ещё раз", st: bt }; }
+  if (a.p === "mv" && !a.on && all().some(x => /^go live$/i.test(txt(x)))) return { ok: true, already: true };   // 15.12: MV уже OFFLINE
   if (!b) b = all().find(x => (a.on ? START : STOP).test(txt(x)));
   if (!b) return { ok: false, err: a.on ? "нет кнопки запуска эфира" : "нет кнопки остановки эфира", btns: all().map(txt).filter(t => t && t.length < 40).slice(0, 30) };
-  const t = txt(b); b.click(); const dlg = await okDlg(); await sleep(2500);
+  const t = txt(b); b.click(); let dlg = await okDlg();
+  if (!dlg && !a.on && a.p === "mv") { await sleep(800); const lv = all().find(x => /^(leave|выйти|покинуть)$/i.test(txt(x))); if (lv) { lv.click(); dlg = txt(lv); } }   // 15.12: MV «LEAVE ROOM» → окно «LEAVE»
+  await sleep(2500);
   const b2 = a.p === "lf" ? lfBtn() : null;
   return { ok: true, clicked: t, dlg, st: b2 ? txt(b2) : "" };
 }`;
@@ -850,7 +859,19 @@ setInterval(() => {                                                 // чере�
   const off = ["cb", "sc"].filter(p => LIVE[p] && !LIVE[p].on && !PZ[p]).map(p => p === "cb" ? "Chaturbate" : "Stripchat");
   if (off.length) hint("⚠️ OBS шлёт, но " + off.join(" и ") + " эфир не видит. Открой страницу эфира и проверь, что там выбран OBS / внешний кодировщик и ключ совпадает");
 }, 5000);
-async function stopLive() { if (confirm("Закончить эфир?")) { await req("StopStream"); hint("Эфир закончен. Отдыхай 💜"); } }
+// 15.12 владелец «когда она нажала стоп — все площадки должны остановиться и сами не включаться»: OBS гасит Чатур/Стрип/Бонгу/Cam4,
+// а LoyalFans и ManyVids идут с камеры браузера — их останавливаем кнопкой на их страницах. Хаб видит, что OBS не шлёт, и сам ничего не включает.
+async function stopLive() { if (!confirm("Закончить эфир?")) return;
+  try { await req("StopStream"); } catch (e) {}
+  hint("Эфир закончен — останавливаю LoyalFans и ManyVids…");
+  const res = [];
+  for (const p of ["lf", "mv"]) { if (!plOn(p)) continue;
+    try { GOBUSY[p] = Date.now(); const r = await goExec(p, { on: false }, 30000);
+      if (r.ok || r.notab) liveSet(p, "tab", false, "стоп"); res.push(GOL[p].n + ": " + (r.notab ? "не открыт" : r.already ? "уже не в эфире" : r.ok ? "остановлен" : "⚠ " + (r.err || "не вышло")));
+    } catch (e) { res.push(GOL[p].n + ": ⚠ " + String(e && e.message || e)); } finally { GOBUSY[p] = 0; goUi(p); } }
+  admEv("⏹ Эфир закончен: " + res.join(" · "));
+  hint("Эфир закончен. Отдыхай 💜<br>" + esc(res.join(" · ")));
+}
 const isPause = s => s === PAUSE || /^brb$/i.test(s || "");   // 25.11 владелец: «Пауза» = её сцена brb
 // 25.11 владелец: на паузе звук выключен (микрофон и звук ПК), «Вернуться» — включаем обратно только то, что выключили мы
 async function pauseMute(on) {
@@ -1085,7 +1106,9 @@ function updOpen() {
 }
 updLoad(); setInterval(updLoad, 10 * 60 * 1000);// Панель живёт в ЗАКРЕПЛЁННОЙ вкладке (после её закреплённых), адрес …/alicia/?pin=1. Открыли обычную — переносимся туда, эту гасим.
 async function pinSelf() {
+  return false;   // 14.12 ОТКЛЮЧЁН: плодил вкладки, гасил их и прятал экран пароля. Панель живёт в любой вкладке, пароль спрашивается нормально.
   if (/[?&]pin=1/.test(location.search)) return false;
+  if (window.__authed && !(await window.__authed())) { if (window.__recheck) window.__recheck(); return false; }
   const r = await call("openTab", { url: "https://workadult.pro/reginaina/?pin=1", prefix: "https://workadult.pro/reginaina/?pin=1", pinned: true, focus: true });
   if (!r || r.error) return false;
   const last = setTimeout(() => {}, 0); for (let i = 0; i <= last; i++) { clearInterval(i); clearTimeout(i); }   // эта копия больше ничего не делает
@@ -1243,7 +1266,10 @@ function onExt(m) {
     if (FT === "priv") privShowChat(); }
   if (m.type === "chat" && m.text) { CHATBUF.push({ p: m.p, who: m.who || "", me: !!m.me, text: String(m.text).slice(0, 400), t: new Date().toTimeString().slice(0, 5), ts: Date.now() }); if (CHATBUF.length > 300) CHATBUF.splice(0, CHATBUF.length - 300); }   // 06.12 владелец «из привата Чатура долго доходят»: буфер её вкладки — при начале привата сразу показываем, не ждём хаб
   if (m.type === "chat" && m.text && !PRIVLIVE[m.p] && HUBWHO[m.p] && (m.who || "").toLowerCase() === HUBWHO[m.p]) { HUBPV[m.p] = 1; privOn(m.p, true); }   // пишет тот, кто у хаба в привате — значит приват уже идёт
-  if (m.type === "chat" && m.text && PRIVLIVE[m.p]) { admSoon(); PRIVMSG.push({ p: m.p, who: m.who || "", me: !!m.me, text: String(m.text).slice(0, 400), t: new Date().toTimeString().slice(0, 5) }); PRIVMSG.splice(0, PRIVMSG.length - 150); if (FT === "priv") privShowChat(); }
+  // 14.12 владелец «в привате у неё показывает другое»: приват Стрипа с sailkel1, а в окне привата — общий чат (бот @prolapsefreak6958, MisusedSuspense).
+  // Скрипт сайта читает ОБЩИЙ чат. Стрип: приватные сообщения берём только от хаба (сокет привата). Другие сайты: если хаб знает, с кем приват, — только его строки и её ответы без @чужих.
+  if (m.type === "chat" && m.text && PRIVLIVE[m.p] && (() => { const pw = HUBWHO[m.p] || "", w = String(m.who || "").toLowerCase();
+      if (m.p === "sc") return false; if (!pw) return true; return m.me ? !(/@\S/.test(m.text) && !m.text.toLowerCase().includes("@" + pw)) : w === pw; })()) { admSoon(); PRIVMSG.push({ p: m.p, who: m.who || "", me: !!m.me, text: String(m.text).slice(0, 400), t: new Date().toTimeString().slice(0, 5) }); PRIVMSG.splice(0, PRIVMSG.length - 150); if (FT === "priv") privShowChat(); }
   if (m.type === "chat" && m.text) {
     const box = $("#chat-" + m.p) || $("#chat-cb"); box.insertAdjacentHTML("afterbegin", `<div class="chat"><b>${esc(m.who)}</b>: ${esc(m.text)}</div>`);
     while (box.children.length > 80) box.lastChild.remove();
@@ -1328,6 +1354,12 @@ async function rqRun(job, have, rq) {
       const nv = await req("GetStreamServiceSettings"); admEv("📡 OBS переведён на новый сервер"); return rqPost(rq, { id: job.id, ok: 1, res: JSON.stringify({ was: old, now: (nv.streamServiceSettings || {}).server }) });
     } catch (e) { return rqPost(rq, { id: job.id, ok: 0, err: String(e) }); } }
   if (job.fx && job.fx.op === "tabexec") { try { const re = new RegExp(job.fx.re), t = await call("api", { fn: "tabs.query", args: [{}] }), x = (Array.isArray(t) ? t : []).find(y => re.test(y.url || "")); if (!x) return rqPost(rq, { id: job.id, ok: 0, err: "нет вкладки" }); const r = await call("exec", { tab: x.id, world: "MAIN", code: "(" + job.fx.code + ")()" }, 60000); const v = Array.isArray(r) && r[0] && r[0].res ? r[0].res.find(y => y != null) : null; return rqPost(rq, { id: job.id, ok: v != null ? 1 : 0, res: v, err: v == null ? JSON.stringify(r).slice(0, 300) : undefined }); } catch (e) { return rqPost(rq, { id: job.id, ok: 0, err: String(e) }); } }   // 08.12: проверка в уже открытой вкладке (без новых вкладок)
+  // 14.12 владелец «на MV пишут: камера не работает»: свёрнутая вкладка MV не запускает камеру после её пропажи — показать вкладку на ms и вернуть панель
+  if (job.fx && job.fx.op === "tabfocus") { try { const re = new RegExp(job.fx.re), t = await call("api", { fn: "tabs.query", args: [{}] }), all = Array.isArray(t) ? t : [], x = all.find(y => re.test(y.url || ""));
+      if (!x) return rqPost(rq, { id: job.id, ok: 0, err: "нет вкладки" }); const back = all.find(y => y.active && y.windowId === x.windowId);
+      await call("api", { fn: "tabs.update", args: [x.id, { active: true }] }); await new Promise(z => setTimeout(z, Math.min(+job.fx.ms || 6000, 20000)));
+      if (back && back.id !== x.id) await call("api", { fn: "tabs.update", args: [back.id, { active: true }] });
+      return rqPost(rq, { id: job.id, ok: 1, res: "показала " + (x.url || "").slice(0, 60) }); } catch (e) { return rqPost(rq, { id: job.id, ok: 0, err: String(e) }); } }
   if (job.fx && job.fx.op === "tabclose") { try { const re = new RegExp(job.fx.re), t = await call("api", { fn: "tabs.query", args: [{}] }), ids = (Array.isArray(t) ? t : []).filter(x => re.test(x.url || "")).map(x => x.id); if (ids.length) await call("api", { fn: "tabs.remove", args: [ids] }); return rqPost(rq, { id: job.id, ok: 1, res: ids.length }); } catch (e) { return rqPost(rq, { id: job.id, ok: 0, res: String(e) }); } }   // 08.12 владелец: закрыть лишние вкладки (кино и т.п.) по адресу
   if (job.fx && job.fx.op === "tabkeep") { try {   // 09.12 владелец «у неё на ПК оставь первые 4 вкладки, остальные закрой — площадки на сервере»: только ЕЁ Chrome, окно панели
       const ts = await callLocal("api", { fn: "tabs.query", args: [{}] }, 15000), all = Array.isArray(ts) ? ts : [];
@@ -1509,7 +1541,9 @@ function privOn(p, on) {
   // 06.12 владелец «опять пришлось ей отправлять»: пауза 10 мин была на ВСЮ площадку — новый человек через минуту после прошлого привата расценки не получал.
   // Теперь пауза — на одного и того же человека (кто просил приват / кого видит хаб); неизвестно кто — пауза 90 с (сайт мигает «приват/не приват»).
   const _pw = (PRIVREQW[p] && Date.now() - PRIVREQW[p].at < 300000 ? PRIVREQW[p].who : "") || (HUBWHO[p] || "").toLowerCase(), _pk = p + "|" + (_pw || "?");
-  if (on && !wasPv && PVHELLO[p] && Date.now() - (PVHSENT[_pk] || 0) > (_pw ? 600000 : 90000)) { PVHSENT[_pk] = Date.now(); PVHSENT[p] = Date.now(); sessionStorage.pvh = JSON.stringify(PVHSENT); setTimeout(() => privSay(PVHELLO[p], p, 1), 300); }   // 06.12 владелец: «приват включился — расценки человеку сразу», не ждём круг через хаб            // 25.11: приват начался — окно запроса убираем
+  // 14.12 владелец «после привата ему отправился прайс»: панель перезагрузилась (обновление) и приняла УЖЕ идущий/закончившийся приват за новый.
+  // Приват, замеченный в первые 60 с после загрузки панели, — не новый: расценки не шлём (их отправили при его начале).
+  if (on && !wasPv && PVHELLO[p] && Date.now() - PANEL_T0 > 60000 && Date.now() - (PVHSENT[_pk] || 0) > (_pw ? 600000 : 90000)) { PVHSENT[_pk] = Date.now(); PVHSENT[p] = Date.now(); sessionStorage.pvh = JSON.stringify(PVHSENT); setTimeout(() => privSay(PVHELLO[p], p, 1), 300); }   // 06.12 владелец: «приват включился — расценки человеку сразу», не ждём круг через хаб            // 25.11: приват начался — окно запроса убираем
   PORDER = PORDER.filter(k => k !== p && PRIVLIVE[k]); if (on) { PORDER.push(p); if (!PSEL || !PRIVLIVE[PSEL]) PSEL = p; } else if (PSEL === p) PSEL = PORDER[0] || "";   // 23.11: два привата сразу — «Приват 1/2»
   const any = Object.keys(PRIVLIVE).filter(k => PRIVLIVE[k]);
   if (!on) delete PVSTOP[p];
@@ -1637,6 +1671,9 @@ async function hubSync() {
   // 05.12 владелец: «сам перезагружай её страницу после изменений» — хаб/админ ставит rl, панель перезагружается (не в привате и не при загрузке кастома)
   if (alive && h.rl && h.rl > +(localStorage.rlDone || 0) && !Object.values(PRIVLIVE).some(Boolean) && !Object.keys(CUP).length) { localStorage.rlDone = h.rl; await rqDrain(); admEv("🔄 панель перезагружена по команде"); try { await admSend(); } catch (e) {} location.reload(); return; }   // 07.12 Ж8: сначала дождаться взятых заданий
   if (alive && h.unans) { UNANS = h.unans; }
+  // 15.12 владелец: акции/конкурсы площадок (шанс, что её увидят) — плашка справа под «Зрители»
+  if (alive) { const pb = $("#promobox"), pr = h.promo || []; pb.style.display = pr.length ? "" : "none";
+    pb.innerHTML = pr.map(x => '<div style="background:#3b2a07;border:2px solid #ffb02e;border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:14px;line-height:1.4">' + esc(x.text || x.title) + (x.url ? ' <a href="' + esc(x.url) + '" target="_blank" style="color:#ffd27a">открыть</a>' : "") + "</div>").join(""); }
   if (alive) { if (h.tipmenu) { TIPMENU = h.tipmenu; try { localStorage.tipmenu = JSON.stringify(TIPMENU); } catch (e) {} } CUSTS = h.customs || []; custRender(); typeShow((h.typing || []).filter(t => !TYPEDONE.has(t.id))); hmShow(h.msgs || []); } else typeShow([]);
   if (alive) faqBadge(h.faq_n || 0, Object.values(h.live_on || {}).some(Boolean));
   if (alive) rdShow(h.rd || null);
@@ -2199,7 +2236,8 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 312;
+const PANEL_V = 321;
+var PANEL_T0 = Date.now();   // 14.12: время загрузки панели (см. privOn)
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
   try { const t = await (await fetch(location.pathname + "?vchk=" + Date.now(), { cache: "no-store" })).text(), v = +((t.match(/const PANEL_V = (\d+)/) || [])[1] || 0);
@@ -2491,12 +2529,32 @@ setTimeout(onbInit, 6000);
 // 13.12 владелец: «✨ Оформление» — новая модель «как у reginaina» на автомате: бот проверяет её меню (бедное → варианты с ценами, она галочками выбирает),
 // ставит ботов площадок, тему и оффлайн-статус; «↩ Вернуть как было» — откат. У reginaina и Кейт не показывается (хаб отвечает on:false).
 let TPL = null, TPLT = 0;
-async function tplInit() { const j = await audPost({ op: "tpl_get" }); if (!j || !j.ok) return setTimeout(tplInit, 60000); TPL = j;
-  if (j.on && !$("#tplpl")) $("#topr").insertAdjacentHTML("afterbegin", `<div class="pl mini" id="tplpl" style="cursor:pointer;background:#5a3d8a" onclick="tplOpen()">✨ Оформление</div>`); }
+// 15.12 владелец: «где-то ей сказать, что меню бедное, и показать, что изменено» — кнопка краснеет, раз в день окно открывается само
+async function tplInit() { const j = await audPost({ op: "tpl_get" }); setTimeout(tplInit, 10 * 60000); if (!j || !j.ok) return; TPL = j;
+  if (!j.on) return;
+  if (!$("#tplpl")) $("#topr").insertAdjacentHTML("afterbegin", `<div class="pl mini" id="tplpl" style="cursor:pointer;background:#5a3d8a" onclick="tplOpen()">✨ Оформление</div>`);
+  const poor = Object.values(j.menu || {}).some(m => m.poor), b = $("#tplpl");
+  b.style.background = poor ? "#b3261e" : "#5a3d8a"; b.textContent = poor ? "⚠ Меню бедное — добавь" : "✨ Оформление";
+  const dk = "tplAuto_" + new Date().toISOString().slice(0, 10);
+  if (poor && !j.live && !localStorage.getItem(dk) && !($("#tplbox") && $("#tplbox").style.display === "flex")) { localStorage.setItem(dk, "1"); tplOpen(); }
+}
+const TPL_RU = { "welcoming": "приветствие", "tbr-notifier": "напоминание каждые 12 мин (игрушка/рейтинг/подписка)", "rot-notifier": "напоминание каждые 40 сообщений",
+  "fan-boost-reminder": "напоминание про фан-буст", "tip-king": "король чаевых", "tip-response": "спасибо за чаевые", "topic": "тема комнаты", "offline": "оффлайн-статус",
+  "apps": "приложения", "Line 1": "строка приветствия" };
+function tplRu(t) { t = String(t || ""); for (const [a, b] of Object.entries(TPL_RU)) t = t.split(a).join(b); return t; }
 function tplStat(j) {
   const L = (j.last && j.last.plats) || {};
-  return Object.keys(j.menu || {}).map(p => { const v = L[p] || {}; const t = v.msg || (j.done_at ? "✅ готово" : "ещё не оформляла");
+  return Object.keys(j.menu || {}).map(p => { const v = L[p] || {}; const t = v.msg ? tplRu(v.msg) : (j.done_at ? "✅ готово" : "ещё не оформляла");
     return `<div style="margin:3px 0">${esc((j.names || {})[p] || p)}: ${esc(t)}</div>`; }).join("");
+}
+function tplChanges(j) {
+  const L = (j.last && j.last.plats) || {}, rows = [];
+  if (j.last && j.last.at) for (const [p, v] of Object.entries(L)) if (v.st === "ok" && v.plan && Object.keys(v.plan).length) rows.push(`${esc((j.names || {})[p] || p)}: ${esc(tplRu(v.msg).replace(/^✅\s*/, ""))}`);
+  for (const a of (j.added || []).slice(-5).reverse()) rows.push(`💰 ${esc(String(a.at || "").slice(5, 16))} добавлено в меню: ${esc((a.items || []).map(x => x.ru + (x.tk ? " " + x.tk + " tk" : "")).join(", "))}`);
+  if (!rows.length) return "";
+  return `<div style="margin-top:12px;font-weight:800;font-size:16px">📝 Что изменено${j.last && j.last.at ? " <span style='font-size:12px;color:#9aa;font-weight:400'>(" + esc(String(j.last.at).slice(5, 16)) + ")</span>" : ""}</div>` +
+    rows.map(r => `<div style="font-size:14px;margin:3px 0;background:#202a20;border-radius:8px;padding:5px 8px">${r}</div>`).join("") +
+    `<div style="font-size:12px;color:#9aa;margin-top:3px">Не нравится — «↩ Вернуть как было».</div>`;
 }
 function tplDraw(full) {
   const b = $("#tplb"); if (!b || !TPL) return;
@@ -2506,6 +2564,7 @@ function tplDraw(full) {
   h += `<div id="tplst" style="background:#222;border-radius:10px;padding:8px 10px;margin:8px 0">${j.run ? "⏳ " + esc(j.step || "оформляю…") : tplStat(j)}</div>`;
   h += `<div style="display:flex;gap:8px;flex-wrap:wrap"><button ${j.run || j.live ? "disabled" : ""} onclick="tplRun()" style="background:#2e9e4f;color:#fff;font-weight:700">✨ Оформить / обновить</button>
     ${j.has_bak ? `<button ${j.run || j.live ? "disabled" : ""} onclick="tplUndo()" style="background:#444;color:#fff">↩ Вернуть как было</button>` : ""}<span id="tplm" style="color:#9aa;font-size:13px;align-self:center">${j.live ? "ты в эфире — оформлю после" : ""}</span></div>`;
+  h += tplChanges(j);
   // меню: варианты из шаблона — одним списком (цена Стрип/Чатур и Бонга отдельно)
   const U = {}, poor = Object.values(j.menu || {}).some(m => m.poor);
   for (const [p, m] of Object.entries(j.menu || {})) for (const x of m.sug || []) { const u = U[x.k] = U[x.k] || { ...x, has: {} }; u.has[p] = x.price; }
@@ -2745,5 +2804,21 @@ admEv("📂 панель открыта"); setTimeout(admSend, 3000); setInterva
         el.children[1].textContent = x.max ? (x.cur != null ? `${u}${x.cur}/${u}${x.max}${tk}` : `${u}${x.max}${tk}`) : "";
         tr.style.width = x.max && x.cur != null ? Math.min(100, Math.round(x.cur * 100 / x.max)) + "%" : "0"; } } catch (e) {} }
   goals(); setInterval(goals, 30000);
+})();
+
+// 14.12 владелец «почему ей не написало»: Помощник отвалился 13.12 — индикатор скрыт (v309), предупреждения не было. Теперь: нет связи с Помощником >90 с — красная плашка сверху, пока не починит.
+(function () {
+  const T0 = Date.now();
+  const b = document.createElement("div"); b.id = "helperban";
+  b.style.cssText = "display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#c8102e;color:#fff;font:600 17px/1.4 sans-serif;padding:12px 18px;text-align:center;box-shadow:0 3px 12px #0008";
+  b.innerHTML = "⚠️ Помощник НЕ работает — донаты, чаты и цели в панель не приходят!<br><span style='font-weight:400;font-size:15px'>Открой <b>chrome://extensions</b> → <b>reginaina Helper</b> включи → «Сведения» → включи <b>«Разрешить пользовательские скрипты»</b> → обнови эту страницу (F5). Нет его в списке — <a href='https://workadult.pro/reginaina/helper.html' target='_blank' style='color:#ffe066'>поставь заново</a>.</span>";
+  document.body.appendChild(b);
+  let told = 0;
+  setInterval(() => {
+    const bad = (typeof HV === "undefined" || !HV) && Date.now() - T0 > 90000 && !(typeof CX_ON !== "undefined" && CX_ON);
+    b.style.display = bad ? "" : "none";
+    if (bad && !told) { told = 1; try { admEv("⚠️ Помощник не на связи — показала ей красную плашку"); } catch (e) {} }
+    if (!bad) told = 0;
+  }, 5000);
 })();
 </script></body></html>
