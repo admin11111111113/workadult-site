@@ -25,7 +25,7 @@
   const STREAM = P === "bc" ? /^(стримить|начать стрим|начать трансляцию|stream|start streaming|go live)$/i
                : P === "mv" ? /^(go live|start live|start streaming|go live now)$/i
                : P === "sc" ? (/start-broadcasting/.test(location.pathname)                // 05.12: страница настроек стрима — галочка «Правила для моделей» + «Начать»
-                   ? /^(настроить стрим|начать шоу|начать|start|set up (a )?stream|start (the )?show|thiết lập phát sóng|bắt đầu( (buổi diễn|show))?)$/i
+                   ? /^[^\p{L}\p{N}]*(настроить стрим|начать шоу|начать|start|set up (a )?stream|start (the )?show|thiết lập phát sóng|bắt đầu( (buổi diễn|show))?|go live|выйти в эфир)$/iu
                    : /^(настроить стрим|начать шоу|set up (a )?stream|start (the )?show|thiết lập phát sóng|bắt đầu (buổi diễn|show))$/i) : null;
   // 05.12 владелец: на SC перед «Начать» всегда нужна галочка «Поставив эту галочку, вы принимаете наши Правила для моделей» — ставим сами (только её, «Стриминг без лица» не трогаем)
   // (любой адрес страницы, SC и CB): есть такая галочка → ставим её, потом жмём «Начать»/«Start», когда кнопка оживёт
@@ -42,7 +42,7 @@
     }
     return page;
   };
-  const GO_BTN = /^(начать|start|начать шоу|начать трансляцию|start (the )?show|start broadcasting|bắt đầu)$/i;
+  const GO_BTN = /^[^\p{L}\p{N}]*(начать|start|начать шоу|начать трансляцию|start (the )?show|start broadcasting|bắt đầu|go live|выйти в эфир|в эфир)$/iu;   // 15.12: новое окно SC «📹 Go Live»
   const dialogs = () => [...document.querySelectorAll("[role=dialog],[role=alertdialog],.modal,dialog,[class*=modal i],[class*=dialog i],[class*=popup i],[class*=overlay i]")].filter(e => e.offsetParent !== null);
   const clicked = new WeakSet(), loadT = Date.now(), path = location.pathname;
   // второй шаг ждёт, пока OBS начнёт слать: Bonga /console — 2-е «Начать трансляцию» через 35 сек, SC комната — «Начать шоу» через 20 сек
