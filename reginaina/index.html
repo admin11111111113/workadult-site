@@ -882,7 +882,7 @@ setInterval(async () => {
 }, 15000);
 let LIVE_T = 0;
 setInterval(() => {                                                 // через 60 сек после старта: какие сайты так и не увидели эфир
-  if (!LIVE_T || Date.now() - LIVE_T < 60000) return; LIVE_T = 0;
+  if (!LIVE_T || Date.now() - LIVE_T < 100000) return; LIVE_T = 0;   // 16.12: 60→100 с — Стрип включается ~25 с, хаб узнаёт от площадки раз в 20 с
   const off = ["cb", "sc"].filter(p => LIVE[p] && !LIVE[p].on && !PZ[p]).map(p => p === "cb" ? "Chaturbate" : "Stripchat");
   if (off.length) hint("⚠️ OBS шлёт, но " + off.join(" и ") + " эфир не видит. Открой страницу эфира и проверь, что там выбран OBS / внешний кодировщик и ключ совпадает");
 }, 5000);
@@ -2301,7 +2301,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 358;
+const PANEL_V = 359;
 var PANEL_T0 = Date.now();   // 14.12: время загрузки панели (см. privOn)
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
