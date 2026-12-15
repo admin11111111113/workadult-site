@@ -52,7 +52,12 @@
   const SEL = "button,a,[role=button],input[type=button],input[type=submit],[class*=btn i],[class*=button i]";
   // берём самый внутренний подходящий элемент с точным текстом кнопки (не обёртку на полстраницы)
   const startBtns = () => !STREAM ? [] : [...document.querySelectorAll(SEL)].filter(b => vis(b) && STREAM.test(txt(b)) && ![...b.querySelectorAll(SEL)].some(c => vis(c) && STREAM.test(txt(c))));
+  // 16.12 владелец «эфира нет, а пишет: вижу START SHOW, нажму через 14 сек»: на Стрипе «Начать» жмём, только когда OBS уже шлёт
+  // (Стрип пишет «software is online / LIVE NOW using your OBS»). OBS не шлёт или выбран WebRTC — не жмём: иначе Стрип включит вебку браузера.
+  const scSafe = () => P !== "sc" || (!/software is offline|программа .{0,30}не в сети|webrtc is selected/i.test(document.body.innerText.slice(0, 30000)) && !SCRTC);
+  let SCRTC = false;
   function step() {
+    if (!scSafe()) return;
     // страница с галочкой правил = она открыла запуск эфира — жмём и вне окна автозапуска (сама открыла — значит хочет в эфир)
     // 15.12 владелец: «эфир пишет через SplitCam, не через OBS» — эфир кончился, Стрип показал окно Go Live, скрипт сам нажал START SHOW и включил вебкам-эфир.
     // Теперь «Начать» жмём только в окне автозапуска (её кнопка «Эфир» в панели), сами по себе — никогда.
@@ -103,8 +108,9 @@
     const obs = els.find(e => /^obs$/i.test(txt(e))), rtc = els.find(e => /^webrtc$/i.test(txt(e)));
     if (!obs || !rtc) return;
     const act = e => /active|selected|current|checked/i.test((e.className && e.className.baseVal != null ? e.className.baseVal : e.className) + " " + (e.parentElement ? e.parentElement.className : "")) || e.getAttribute("aria-selected") === "true";
-    if (act(obs) && !act(rtc)) { obsTries = 99; return; }
-    if (/^(camera|камера)/im.test(document.body.innerText.slice(0, 20000)) || act(rtc)) { obsTries++; obs.click(); log("Стрип: переключила эфир с WebRTC (вебка браузера) на OBS"); }
+    SCRTC = act(rtc) && !act(obs);
+    if (!SCRTC) return;                                    // 16.12: жмём только если ТОЧНО выбран WebRTC (раньше по слову «Camera» жала по кругу и сыпала в подсказки)
+    obsTries++; obs.click(); if (obsTries === 1) log("Стрип: переключила эфир с WebRTC (вебка браузера) на OBS");
   }, 3000);
   setInterval(step, 1000);
   // ── ПРИВАТ: запрос привата на странице сайта → окно в её панели (Принять/Отклонить); кнопку на сайте жмём по её команде.
