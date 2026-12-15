@@ -54,7 +54,7 @@
   const startBtns = () => !STREAM ? [] : [...document.querySelectorAll(SEL)].filter(b => vis(b) && STREAM.test(txt(b)) && ![...b.querySelectorAll(SEL)].some(c => vis(c) && STREAM.test(txt(c))));
   function step() {
     // страница с галочкой правил = она открыла запуск эфира — жмём и вне окна автозапуска (сама открыла — значит хочет в эфир)
-    if (scRules()) for (const b of [...document.querySelectorAll(SEL)].filter(b => vis(b) && GO_BTN.test(txt(b)) && ![...b.querySelectorAll(SEL)].some(c => vis(c) && GO_BTN.test(txt(c)))))
+    if (!tagsPending() && scRules()) for (const b of [...document.querySelectorAll(SEL)].filter(b => vis(b) && GO_BTN.test(txt(b)) && ![...b.querySelectorAll(SEL)].some(c => vis(c) && GO_BTN.test(txt(c)))))
       if (!clicked.has(b)) { const k = "aliciaGoBtn:" + location.pathname; if (Date.now() - +(sessionStorage[k] || 0) < 25000) continue;
         const t = txt(b); clicked.add(b); sessionStorage[k] = Date.now(); b.click(); log("нажала «" + t + "» (после галочки правил)"); }
     if (Date.now() > until()) return;
@@ -68,6 +68,30 @@
         const t = txt(b); clicked.add(b); sessionStorage[k] = Date.now(); b.click(); log("нажала «" + t + "»");
       }
   }
+  // 15.12 владелец: «теги вписывай сверху автоматически, если их нет» — Стрип, окно перед эфиром (Custom Tags). Теги модели вшивает панель (SC_TAGS).
+  const SCT = (typeof SC_TAGS !== "undefined" && Array.isArray(SC_TAGS)) ? SC_TAGS.map(t => String(t).replace(/^#/, "").trim()).filter(Boolean) : [];
+  let tagBusy = false;
+  const tagInp = () => [...document.querySelectorAll("input")].find(i => vis(i) && /find or add a tag|add a tag|тег/i.test(i.placeholder || ""));
+  const tagsEmpty = i => /no tags yet|тегов пока нет|нет тегов/i.test(((i.closest("[role=dialog],[class*=modal i]") || document.body).innerText) || "");
+  const tagKey = () => "aliciaTags:" + location.pathname;
+  const tagsPending = () => { if (P !== "sc" || !SCT.length) return false; if (tagBusy) return true; const i = tagInp(); return !!(i && tagsEmpty(i) && Date.now() - +(sessionStorage[tagKey()] || 0) > 120000); };
+  async function scTags() {
+    if (!tagsPending() || tagBusy) return;
+    const inp = tagInp(); if (!inp) return;
+    sessionStorage[tagKey()] = Date.now(); tagBusy = true;
+    const zz = ms => new Promise(z => setTimeout(z, ms)), done = [];
+    try {
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+      for (const t of SCT) {
+        inp.focus(); inp.click(); set.call(inp, t); inp.dispatchEvent(new Event("input", { bubbles: true })); await zz(1200);
+        const opt = [...document.querySelectorAll("[role=option],[class*=option i]")].find(o => vis(o) && txt(o).toLowerCase() === t.toLowerCase());
+        if (opt) opt.click(); else for (const ty of ["keydown", "keypress", "keyup"]) inp.dispatchEvent(new KeyboardEvent(ty, { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true }));
+        await zz(800); done.push(t);
+      }
+      log("вписала теги: " + done.join(", ") + (tagsEmpty(inp) ? " — ⚠ Стрип их не принял, впиши руками" : ""));
+    } catch (e) { log("теги: ⚠ " + String(e && e.message || e)); } finally { tagBusy = false; }
+  }
+  setInterval(() => { scTags(); }, 1500);
   setInterval(step, 1000);
   // ── ПРИВАТ: запрос привата на странице сайта → окно в её панели (Принять/Отклонить); кнопку на сайте жмём по её команде.
   // Запрос = видимая кнопка «Принять/Accept» внутри небольшого блока, где написано «приват/private». Сами ничего не принимаем.

@@ -743,6 +743,7 @@ let GO_UNTIL = 0; const GOLOG = [];
 // 16.12 model_generic: площадки модели известны СРАЗУ (до ответа хаба): у новой модели их вшивает mk_model.py (PPLATS0), потом — последний
 // ответ хаба из localStorage. Иначе при перезапуске справа мелькали Бонга/MV/Cam4 и описания чужих площадок. У Алисии PPLATS0 = null.
 const PPLATS0 = null;
+const SC_TAGS0 = null;   // 15.12: теги Стрипа модели (mk_model вшивает из model.json sc_tags)
 let PPLATS = null;
 function pplatsApply(list) {
   PPLATS = list;
@@ -1023,7 +1024,7 @@ async function pushScripts(o = {}) {
   const list = (await Promise.all(SITES.filter(x => (x.minHV || 1) <= HV).map(async x => {
     const code = CODE[x.file] || (CODE[x.file] = await (await fetch(x.file + "?v=" + Date.now(), { cache: "no-store" })).text());
     const doms = x.matches.map(dom), m = o.step1 ? o.step1.filter(s => doms.includes(dom(s))) : x.matches;
-    return { id: x.id, matches: m, allFrames: !!x.allFrames, world: x.world, runAt: x.runAt, code: (x.go ? "var GO_UNTIL=" + GO_UNTIL + ";\n" : "") + "var LOV_NEED=" + JSON.stringify(lovNeed()) + ";\n" + code };
+    return { id: x.id, matches: m, allFrames: !!x.allFrames, world: x.world, runAt: x.runAt, code: (x.go ? "var GO_UNTIL=" + GO_UNTIL + ";\n" : "") + "var LOV_NEED=" + JSON.stringify(lovNeed()) + ";\nvar SC_TAGS=" + JSON.stringify(SC_TAGS0) + ";\n" + code };
   }))).filter(x => x.matches.length);
   if (o.step1) { const r = await call("scripts", { list, reload: true }); await call("set", { key: "scriptsHash", val: "" }); return r; }
   if (o.cloud) { const hc = await hash(JSON.stringify(list)); if (localStorage.cxScripts !== hc) { const r = await cxCall("scripts", { list, reload: true }, 30000); if (!r || !r.error) localStorage.cxScripts = hc; } return; }
@@ -2257,7 +2258,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 325;
+const PANEL_V = 326;
 var PANEL_T0 = Date.now();   // 14.12: время загрузки панели (см. privOn)
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
