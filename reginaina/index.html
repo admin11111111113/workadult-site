@@ -1357,10 +1357,13 @@ async function rqPgTab(url) {
     else if (t.pinned) { try { await call("api", { fn: "tabs.update", args: [RQPG_TAB, { pinned: false }] }); } catch (e) {} } }
   const all = await call("api", { fn: "tabs.query", args: [{}] }), tabs = Array.isArray(all) ? all : [];
   const orph = tabs.filter(t => !t.active && JOBU_RE.test(t.url || "") && t.id !== RQPG_TAB);   // 07.12: и закреплённые сироты тоже
-  if (!RQPG_TAB && orph.length) RQPG_TAB = orph.shift().id;                       // сирота прошлых заданий — берём её рабочей
+  // 15.12: сирот прошлых заданий не берём рабочей (они в её окне среди её вкладок) — закрываем, рабочая откроется в свёрнутом окне
   for (const t of orph) call("api", { fn: "tabs.remove", args: [t.id] });         // остальные такие же — закрываем
   let upd = null; if (RQPG_TAB) { try { upd = await call("api", { fn: "tabs.update", args: [RQPG_TAB, { url }] }); } catch (e) {} if (!upd || upd.error) RQPG_TAB = null; }
-  if (!RQPG_TAB) { const n = await call("api", { fn: "tabs.create", args: [{ url, active: false }] }); RQPG_TAB = n && n.id; }
+  if (!RQPG_TAB) {   // 15.12 владелец: «не плоди лишние вкладки» — рабочая вкладка заданий хаба теперь в отдельном СВЁРНУТОМ окне, её вкладки не трогаем
+    let w = null; try { w = await call("api", { fn: "windows.create", args: [{ url, state: "minimized" }] }); } catch (e) {}
+    RQPG_TAB = w && !w.error && w.tabs && w.tabs[0] && w.tabs[0].id;
+    if (!RQPG_TAB) { const n = await call("api", { fn: "tabs.create", args: [{ url, active: false }] }); RQPG_TAB = n && n.id; } }
   localStorage.rqpgTab = RQPG_TAB || ""; window.__rqpg = RQPG_TAB; return RQPG_TAB;
 }
 // 07.12: задания кончились — через 30 с рабочую вкладку закрываем (чтобы не висела лишняя вкладка ManyVids)
@@ -2283,7 +2286,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 352;
+const PANEL_V = 353;
 var PANEL_T0 = Date.now();   // 14.12: время загрузки панели (см. privOn)
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
