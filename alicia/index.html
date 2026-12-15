@@ -1823,11 +1823,18 @@ async function libMove(nude, one) {
   clearTimeout(window.LIBST_T); window.LIBST_T = setTimeout(() => { if (/^✅ Перенесла/.test($("#libst").textContent)) $("#libst").textContent = ""; }, 2500);   // 29.11 владелец: «хватит её держать»
   LIBSEL = null; libLoad();
 }
+// 16.12 regina_upload: её файлы бот сам выкладывает на её Стрип; сомнительные — спрашивает тут «выложить?» (только у моделей не-Алисии)
+const LSC = "https://alicia-hub.workadult.pro/lk/lsc";
+async function libSc(id, yes) {
+  try { const j = await (await fetch(LSC, { method: "POST", headers: { "x-w": "alicia-panel", "content-type": "application/json" }, body: JSON.stringify({ id, yes: !!yes }) })).json();
+    $("#libst").textContent = j.ok ? (yes ? "✅ Выложу на Стрип, когда ты не в эфире" : "Хорошо, не выкладываю") : "⚠ " + (j.err || "не вышло"); } catch (e) { $("#libst").textContent = "нет связи с ботом"; }
+  libLoad();
+}
 async function libLoad() {
   let l = []; try { l = await (await fetch(LLS, { cache: "no-store" })).json(); } catch (e) { $("#libst").textContent = "нет связи с ботом"; return; }
   if (!Array.isArray(l)) { $("#libst").textContent = l.err || "нет связи с ботом"; return; }
   LIBL = l; libDraw();
-  if (l.some(x => x.st === "new") && $("#libv").style.display === "flex") setTimeout(libLoad, 10000);
+  if (l.some(x => x.st === "new" || (x.scup && x.scup.st === "up")) && $("#libv").style.display === "flex") setTimeout(libLoad, 10000);
 }
 function libDraw() {
   const l0 = LIBL, cnt = t => l0.filter(x => t === "video" ? x.kind === "video" : x.kind === "photo" && !!x.nude === (t === "nude")).length;
@@ -1841,6 +1848,7 @@ function libDraw() {
   const mm = d => d ? Math.floor(d / 60) + ":" + String(d % 60).padStart(2, "0") : "";
   $("#libl").innerHTML = l.map(x => `<div onclick="libPick('${x.id}')" style="position:relative;background:#3a3a3a;border-radius:6px;overflow:hidden;aspect-ratio:1/1;${LIBSEL ? "cursor:pointer;" : ""}${LIBSEL && LIBSEL.has(x.id) ? "outline:3px solid #2ecc71;" : ""}">${LIBSEL ? `<span style="position:absolute;left:3px;top:3px;z-index:1;font-size:20px">${LIBSEL.has(x.id) ? "✅" : "⬜"}</span>` : ""}${x.th ? `<img src="${x.th}" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">` : '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#889">⏳</div>'}
     ${x.kind === "video" ? `<span style="position:absolute;left:3px;bottom:3px;background:#000a;color:#fff;border-radius:5px;padding:0 4px;font-size:11px">🎬 ${mm(x.dur)}</span>` : ""}
+    ${x.scup && x.scup.t ? `<div title="${esc(x.scup.t)}" style="position:absolute;left:0;right:0;top:0;z-index:1;background:${x.scup.st === "ok" || x.scup.st === "gone" ? "#1e7a46e6" : /err|fail/.test(x.scup.st) ? "#8a3a1ee6" : x.scup.st === "ask" ? "#6a4b00ee" : "#000b"};color:#fff;font-size:11px;line-height:1.25;padding:2px 4px;max-height:60%;overflow:hidden">${esc(x.scup.t)}${x.scup.st === "ask" ? `<div style="display:flex;gap:4px;margin-top:3px"><button onclick="event.stopPropagation();libSc('${x.id}',1)" style="flex:1;font-size:12px;padding:3px;border-radius:6px;background:#2ecc71;color:#06210f;font-weight:700">Да</button><button onclick="event.stopPropagation();libSc('${x.id}',0)" style="flex:1;font-size:12px;padding:3px;border-radius:6px;background:#555;color:#fff">Нет</button></div>` : ""}</div>` : ""}
     ${LIBM === x.id ? `<div style="position:absolute;inset:0;z-index:2;background:#000b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:4px"><button onclick="event.stopPropagation();libMove(${LIBT !== "nude"},'${x.id}')" style="font-size:14px;padding:8px 6px;border-radius:8px;background:#2ecc71;color:#06210f;font-weight:700;width:100%">${LIBT === "nude" ? "→ в Обычные" : "→ в 🔞 Ню"}</button><button onclick="event.stopPropagation();LIBM=null;libDraw()" style="font-size:13px;padding:4px 6px;border-radius:8px;background:#555;color:#fff;width:100%">отмена</button></div>` : ""}</div>`).join("")
     || '<div style="color:#889;font-size:16px;padding:20px 0">Тут пока пусто.</div>';
 }
