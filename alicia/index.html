@@ -746,8 +746,6 @@ let PPLATS = null;
 function pplatsApply(list) {
   PPLATS = list;
   try { localStorage.pplats = JSON.stringify(list); } catch (e) {}
-  { const LN = { cb: "Chaturbate", sc: "Stripchat", bc: "BongaCams", mv: "ManyVids" }, need = list.filter(p => LN[p]).map(p => LN[p]);   // 15.12 владелец: Lovense — только сайты, отмеченные в админке
-    if (need.length && JSON.stringify(need) !== localStorage.lovneed) setTimeout(() => call("set", { key: "lovneed", val: need }).then(() => { try { localStorage.lovneed = JSON.stringify(need); } catch (e) {} }).catch(() => {}), 0); }
   if (!/^\/alicia\//.test(location.pathname)) {                 // 16.12: текст стены — её площадки (у Алисии как было)
     const NMS = { cb: "Chaturbate", sc: "Stripchat", bc: "Bonga", mv: "ManyVids", c4: "Cam4", lf: "LoyalFans" }, w = document.getElementById("wallpl");
     if (w) w.textContent = list.filter(p => NMS[p]).map(p => NMS[p]).join(", ");
@@ -1016,13 +1014,15 @@ async function cxSet(on) {
 }
 async function hash(s) { return [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].slice(0, 8).map(b => b.toString(16).padStart(2, "0")).join(""); }
 const CODE = {};
+const lovNeed = () => { const LN = { cb: "Chaturbate", sc: "Stripchat", bc: "BongaCams", mv: "ManyVids" };   // 15.12 владелец: Lovense — только сайты, отмеченные в админке
+  return PPLATS ? PPLATS.filter(p => LN[p]).map(p => LN[p]) : null; };
 async function pushScripts(o = {}) {
   // step1 = список адресов страниц эфира: все скрипты только на них + перезагрузка (только эти вкладки)
   const dom = u => u.split("/")[2].split(".").slice(-2).join(".");          // "https://*.stripchat.com/*", "https://*.mywebcamroom.com/*" → "stripchat.com"
   const list = (await Promise.all(SITES.filter(x => (x.minHV || 1) <= HV).map(async x => {
     const code = CODE[x.file] || (CODE[x.file] = await (await fetch(x.file + "?v=" + Date.now(), { cache: "no-store" })).text());
     const doms = x.matches.map(dom), m = o.step1 ? o.step1.filter(s => doms.includes(dom(s))) : x.matches;
-    return { id: x.id, matches: m, allFrames: !!x.allFrames, world: x.world, runAt: x.runAt, code: (x.go ? "var GO_UNTIL=" + GO_UNTIL + ";\n" : "") + code };
+    return { id: x.id, matches: m, allFrames: !!x.allFrames, world: x.world, runAt: x.runAt, code: (x.go ? "var GO_UNTIL=" + GO_UNTIL + ";\n" : "") + "var LOV_NEED=" + JSON.stringify(lovNeed()) + ";\n" + code };
   }))).filter(x => x.matches.length);
   if (o.step1) { const r = await call("scripts", { list, reload: true }); await call("set", { key: "scriptsHash", val: "" }); return r; }
   if (o.cloud) { const hc = await hash(JSON.stringify(list)); if (localStorage.cxScripts !== hc) { const r = await cxCall("scripts", { list, reload: true }, 30000); if (!r || !r.error) localStorage.cxScripts = hc; } return; }
