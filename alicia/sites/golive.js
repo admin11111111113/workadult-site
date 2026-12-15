@@ -94,6 +94,18 @@
     } catch (e) { log("теги: ⚠ " + String(e && e.message || e)); } finally { tagBusy = false; }
   }
   setInterval(() => { scTags(); }, 1500);
+  // 15.12 владелец: «у неё вкладка WebRTC, а не как у Алисии» — на Стрипе в блоке эфира переключатель WebRTC / OBS.
+  // Эфир у всех моделей идёт из OBS → если выбран WebRTC (вебка браузера, у Регины это заставка SplitCam), переключаем на «OBS». Эфир не запускаем.
+  let obsTries = 0;
+  setInterval(() => {
+    if (P !== "sc" || obsTries > 5) return;
+    const els = [...document.querySelectorAll("button,a,[role=tab],[role=button],li,div,span")].filter(e => vis(e) && e.children.length <= 2);
+    const obs = els.find(e => /^obs$/i.test(txt(e))), rtc = els.find(e => /^webrtc$/i.test(txt(e)));
+    if (!obs || !rtc) return;
+    const act = e => /active|selected|current|checked/i.test((e.className && e.className.baseVal != null ? e.className.baseVal : e.className) + " " + (e.parentElement ? e.parentElement.className : "")) || e.getAttribute("aria-selected") === "true";
+    if (act(obs) && !act(rtc)) { obsTries = 99; return; }
+    if (/^(camera|камера)/im.test(document.body.innerText.slice(0, 20000)) || act(rtc)) { obsTries++; obs.click(); log("Стрип: переключила эфир с WebRTC (вебка браузера) на OBS"); }
+  }, 3000);
   setInterval(step, 1000);
   // ── ПРИВАТ: запрос привата на странице сайта → окно в её панели (Принять/Отклонить); кнопку на сайте жмём по её команде.
   // Запрос = видимая кнопка «Принять/Accept» внутри небольшого блока, где написано «приват/private». Сами ничего не принимаем.
