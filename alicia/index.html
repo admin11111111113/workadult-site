@@ -628,14 +628,14 @@ setTimeout(relayPzSync, 4000); setInterval(relayPzSync, 30000);
 // Эфир включается только её нажатием тут — хаб сам эфир не запускает.
 const GOL = { lf: { n: "LoyalFans", re: /^https:\/\/(lf-mirror\.videorils\.workers\.dev|www\.loyalfans\.com)\/broadcast/, url: "https://lf-mirror.videorils.workers.dev/broadcast", pre: "https://lf-mirror.videorils.workers.dev/" },   // 09.12: в облачном режиме — настоящий www.loyalfans.com на сервере (cxSet меняет url/pre)
   mv: { n: "ManyVids", re: /^https:\/\/www\.manyvids\.com\/live\/cam\//i, url: "https://www.manyvids.com/live/cam/bad_secret", pre: "https://www.manyvids.com/live" },
-  sc: { n: "Stripchat", re: /^https:\/\/([^/]*\.)?(stripchat\.com|mywebcamroom\.com)\/(start-broadcasting|broadcast)/i, url: "https://ru.mywebcamroom.com/start-broadcasting", pre: "https://ru.mywebcamroom.com/" } };   // 15.12 владелец: «нажал стоп — Стрип остался в эфире»
+  sc: { n: "Stripchat", re: /^https:\/\/([^/]*\.)?(stripchat\.com|mywebcamroom\.com)\//i, url: "https://ru.mywebcamroom.com/start-broadcasting", pre: "https://ru.mywebcamroom.com/" } };   // 15.12 владелец: «нажал стоп — Стрип остался в эфире»
 const GOBUSY = {};
 const GO_JS = `async (a) => {
   const vis = e => e && e.getClientRects().length > 0 && !e.disabled;
   const txt = e => (e.innerText || e.value || "").replace(/\\s+/g, " ").trim();
   const sleep = ms => new Promise(z => setTimeout(z, ms));
   const all = () => [...document.querySelectorAll("button,a,[role=button]")].filter(vis);
-  const START = a.p === "lf" ? /^(начать эфир|start broadcast|go live|start stream|start|начать)$/i : /^(go live|start live|start streaming|go live now)$/i;
+  const START = a.p === "lf" ? /^(начать эфир|start broadcast|go live|start stream|start|начать)$/i : /^(go live|start live|start streaming|go live now|start show|начать шоу)$/i;
   const STOP = a.p === "lf" ? /^(остановить|stop|stop broadcast|stop stream|end stream|закончить эфир|завершить эфир)$/i
                             : /^[^\p{L}]*(end live|end show|end live show|stop live|stop show|end stream|stop streaming|stop broadcast(ing)?|end broadcast|go offline|finish( show)?|stop|завершить|закончить|закончить шоу|завершить шоу|остановить шоу|остановить трансляцию|выйти из эфира|стоп|leave room|выход из комнаты|kết thúc|dừng)$/iu;
   const okDlg = async () => { for (let i = 0; i < 8; i++) { await sleep(500);
@@ -658,11 +658,13 @@ const GO_JS = `async (a) => {
 async function goExec(p, arg, ms) {
   const g = GOL[p], tabs = await call("api", { fn: "tabs.query", args: [{}] });
   if (!Array.isArray(tabs)) return { ok: false, err: "помощник не ответил" };
-  const t = tabs.find(t => !t.discarded && g.re.test(t.url || ""));
-  if (!t) return { ok: false, notab: true, err: "страница эфира " + g.n + " не открыта" };
+  const ts = tabs.filter(t => !t.discarded && g.re.test(t.url || ""));
+  if (!ts.length) return { ok: false, notab: true, err: "страница эфира " + g.n + " не открыта" };
   const code = "(async()=>{try{return await (" + GO_JS + ")(" + JSON.stringify({ p, ...arg }) + ")}catch(e){return {ok:false,err:String(e&&e.message||e)}}})()";
-  const r = await call("exec", { tab: t.id, world: "MAIN", code }, ms || 30000), x = Array.isArray(r) ? r[0] : null;
-  return x && x.res && x.res[0] ? x.res[0] : { ok: false, err: (r && r.error) || "пустой ответ" };
+  let last = null;   // 15.12: у Стрипа вкладок бывает несколько (комната, сообщения) — пробуем все, пока не найдём кнопку
+  for (const t of ts) { const r = await call("exec", { tab: t.id, world: "MAIN", code }, ms || 30000), x = Array.isArray(r) ? r[0] : null;
+    last = x && x.res && x.res[0] ? x.res[0] : { ok: false, err: (r && r.error) || "пустой ответ" }; if (last.ok) return last; }
+  return last;
 }
 function goUi(p) { const b = $("#go-" + p); if (!b) return; const on = !!(LIVE[p] && LIVE[p].on);
   b.className = "pzb " + (on ? "g" : "r"); b.innerHTML = on ? PZI.play : PZI.stop; b.style.opacity = GOBUSY[p] ? .5 : 1;   // 06.12 владелец: на LF и MV как у Чатура — ▶ в эфире, красный квадрат — не в эфире
@@ -714,8 +716,9 @@ async function goLive1() {
   // стартует вместе с ним — галочка синхр. запуска), и через ~35 сек второе «Начать трансляцию» в консоли.
   GOLOG.length = 0;
   await Promise.race([sitesGo("pre").catch(e => admEv("⛔ sitesGo pre: " + String(e && e.message || e).slice(0, 200))), new Promise(z => setTimeout(z, 25000))]);
-  hint("⏳ Готовлю сайты (Bonga — «Начать трансляцию»)… через 12 сек запущу OBS");
-  await new Promise(z => setTimeout(z, 12000));
+  if (plOn("bc") || plOn("mv")) {   // 15.12 владелец: у модели без Бонги/MV — без лишнего ожидания и без «Bonga» в подсказке
+    hint("⏳ Готовлю сайты (" + [plOn("bc") ? "Bonga — «Начать трансляцию»" : "", plOn("mv") ? "ManyVids" : ""].filter(Boolean).join(", ") + ")… через 12 сек запущу OBS");
+    await new Promise(z => setTimeout(z, 12000)); }
   hint("⏳ Запускаю OBS…");
   const r = await reqS("StartStream"), s = r.requestStatus || {};
   if (!s.result && s.code !== 500) return hint("⚠️ OBS не запустил трансляцию: " + esc(s.comment || ("код " + s.code)) + "<br>Проверь в OBS: Настройки → Трансляция → сервис и ключ");
@@ -771,7 +774,8 @@ async function sitesGo(which) {
     if (keys.includes("mv")) call("openTab", { url: mv, prefix: "https://www.manyvids.com/live", pinned: true });      // любая уже открытая страница live — новую не плодим
   } else if (keys.includes("sc")) {
     const sc = "https://ru.mywebcamroom.com/start-broadcasting";     // её Stripchat — зеркало mywebcamroom (если её вкладка уже открыта — новую не открываем)
-    call("openTab", { url: sc, prefix: "https://ru.mywebcamroom.com/", pinned: true });
+    let tb = []; try { tb = (await call("api", { fn: "tabs.query", args: [{}] })) || []; } catch (e) {}   // 15.12 владелец: «Стрип второй вкладкой не открывай» — любая её вкладка Стрипа (и stripchat.com)
+    if (!tb.some(t => /^https:\/\/([^/]*\.)?(stripchat\.com|mywebcamroom\.com)\//.test(t.url || ""))) call("openTab", { url: sc, prefix: "https://ru.mywebcamroom.com/", pinned: true });
   }
 }
 // 04.12 владелец: «эфир Кам4 — на ЕЁ ПК, не на моём». Помощник 2.1 умеет настоящий клик (chrome.debugger) — Cam4 включаем в её Chrome.
@@ -794,7 +798,7 @@ const c4Dbg = (id, m, p) => call("api", { fn: "debugger.sendCommand", args: [{ t
 async function c4Find(id, code) { try { const r = await c4Dbg(id, "Runtime.evaluate", { expression: code, returnByValue: true }); return r && r.result ? r.result.value : null; } catch (e) { return null; } }
 async function c4Click(id, p) { for (const type of ["mouseMoved", "mousePressed", "mouseReleased"]) await c4Dbg(id, "Input.dispatchMouseEvent", { type, x: p.x, y: p.y, button: "left", clickCount: 1 }); }
 async function c4Go() {
-  if (C4BUSY) return; C4BUSY = true; C4GO = Date.now();
+  if (C4BUSY || !plOn("c4")) return;   // 15.12 владелец: нет Cam4 в её площадках — не открывать и не подсказывать C4BUSY = true; C4GO = Date.now();
   let id = null, att = false;
   try {
     let t = await c4Tab();
@@ -2258,7 +2262,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 326;
+const PANEL_V = 327;
 var PANEL_T0 = Date.now();   // 14.12: время загрузки панели (см. privOn)
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
