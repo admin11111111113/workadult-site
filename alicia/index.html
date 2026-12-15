@@ -996,7 +996,16 @@ function cxWhere(op, d) {                                       // "c" — об�
   }
   return "l";
 }
+var SCHOST = (() => { try { return localStorage.scHost || ""; } catch (e) { return ""; } })();
+const scFixU = u => (SCHOST && typeof u === "string") ? u.replace(/^https:\/\/([^/]*\.)?(stripchat\.com|mywebcamroom\.com)\//, "https://" + SCHOST + "/") : u;
+function scFix(op, d) {   // 15.12: адрес Стрипа — как у неё
+  if (!SCHOST || !d) return d;
+  if (op === "openTab") return { ...d, url: scFixU(d.url), prefix: scFixU(d.prefix) };
+  if (op === "api" && /^(tabs\.create|tabs\.update|windows\.create)$/.test(d.fn || "") && Array.isArray(d.args)) return { ...d, args: d.args.map(a => a && typeof a === "object" && a.url ? { ...a, url: scFixU(a.url) } : a) };
+  return d;
+}
 async function call(op, data = {}, tmo = 15000) {
+  data = scFix(op, data);
   if (!CX_ON) return callLocal(op, data, tmo);
   const w = cxWhere(op, data);
   if (w === "c") return cxCall(op, data, tmo);
@@ -1102,6 +1111,7 @@ async function ensureTabs() {
     tabs = tabs.filter(t => !mvT.includes(t) || t.id === keep.id);
   }
   for (const g of ["sc"]) { const gt = tabs.filter(t => TGRP(domOf(t.url)) === g && !isJobTab(t)), work = gt.filter(t => !TLOGIN(t.url));
+    if (work.length) { try { const h = new URL(work[0].url).host; if (h !== SCHOST) { SCHOST = h; localStorage.scHost = h; admEv("🌐 Стрип: работаю на её адресе " + h); } } catch (e) {} }   // 15.12: её адрес Стрипа
     if (work.length) for (const t of gt) if (TLOGIN(t.url)) { try { await call("api", { fn: "tabs.remove", args: [t.id] }); } catch (e) {} tabs = tabs.filter(x => x.id !== t.id); } }
   for (const t of tabs) { const d = domOf(t.url); if (!d || isJobTab(t)) continue; if (!TLOGIN(t.url)) cur[d] = (t.url || "").split("#")[0];
     if (!t.pinned) { try { await call("api", { fn: "tabs.update", args: [t.id, { pinned: true }] }); } catch (e) {} } }
