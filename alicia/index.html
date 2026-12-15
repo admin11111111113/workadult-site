@@ -627,7 +627,8 @@ setTimeout(relayPzSync, 4000); setInterval(relayPzSync, 30000);
 // Жмём кнопку эфира на ЕЁ странице сайта: LoyalFans — зеркало lf-mirror…/broadcast («Начать эфир»/«Остановить»), ManyVids — /live/cam/bad_secret («Go Live»/конец эфира).
 // Эфир включается только её нажатием тут — хаб сам эфир не запускает.
 const GOL = { lf: { n: "LoyalFans", re: /^https:\/\/(lf-mirror\.videorils\.workers\.dev|www\.loyalfans\.com)\/broadcast/, url: "https://lf-mirror.videorils.workers.dev/broadcast", pre: "https://lf-mirror.videorils.workers.dev/" },   // 09.12: в облачном режиме — настоящий www.loyalfans.com на сервере (cxSet меняет url/pre)
-  mv: { n: "ManyVids", re: /^https:\/\/www\.manyvids\.com\/live\/cam\//i, url: "https://www.manyvids.com/live/cam/bad_secret", pre: "https://www.manyvids.com/live" } };
+  mv: { n: "ManyVids", re: /^https:\/\/www\.manyvids\.com\/live\/cam\//i, url: "https://www.manyvids.com/live/cam/bad_secret", pre: "https://www.manyvids.com/live" },
+  sc: { n: "Stripchat", re: /^https:\/\/([^/]*\.)?(stripchat\.com|mywebcamroom\.com)\/(start-broadcasting|broadcast)/i, url: "https://ru.mywebcamroom.com/start-broadcasting", pre: "https://ru.mywebcamroom.com/" } };   // 15.12 владелец: «нажал стоп — Стрип остался в эфире»
 const GOBUSY = {};
 const GO_JS = `async (a) => {
   const vis = e => e && e.getClientRects().length > 0 && !e.disabled;
@@ -636,7 +637,7 @@ const GO_JS = `async (a) => {
   const all = () => [...document.querySelectorAll("button,a,[role=button]")].filter(vis);
   const START = a.p === "lf" ? /^(начать эфир|start broadcast|go live|start stream|start|начать)$/i : /^(go live|start live|start streaming|go live now)$/i;
   const STOP = a.p === "lf" ? /^(остановить|stop|stop broadcast|stop stream|end stream|закончить эфир|завершить эфир)$/i
-                            : /^(end live|end show|end live show|stop live|end stream|stop streaming|end broadcast|go offline|stop|завершить|закончить|leave room|выход из комнаты)$/i;
+                            : /^[^\p{L}]*(end live|end show|end live show|stop live|stop show|end stream|stop streaming|stop broadcast(ing)?|end broadcast|go offline|finish( show)?|stop|завершить|закончить|закончить шоу|завершить шоу|остановить шоу|остановить трансляцию|выйти из эфира|стоп|leave room|выход из комнаты|kết thúc|dừng)$/iu;
   const okDlg = async () => { for (let i = 0; i < 8; i++) { await sleep(500);
     for (const b of all()) if (/^(ok|ок|да|yes|confirm|подтвердить|end|end live|stop|остановить|завершить|закончить)$/i.test(txt(b)) && b.closest("[role=dialog],mat-dialog-container,.cdk-overlay-pane,[class*=modal i],[class*=dialog i],[class*=popup i]")) { b.click(); return txt(b); } } return ""; };
   const lfBtn = () => [...document.querySelectorAll("button.start-stop-stream")].find(x => x.getClientRects().length > 0);
@@ -875,9 +876,9 @@ setInterval(() => {                                                 // чере�
 // а LoyalFans и ManyVids идут с камеры браузера — их останавливаем кнопкой на их страницах. Хаб видит, что OBS не шлёт, и сам ничего не включает.
 async function stopLive() { if (!confirm("Закончить эфир?")) return;
   try { await req("StopStream"); } catch (e) {}
-  hint("Эфир закончен — останавливаю LoyalFans и ManyVids…");
+  hint("Эфир закончен — останавливаю площадки…");
   const res = [];
-  for (const p of ["lf", "mv"]) { if (!plOn(p)) continue;
+  for (const p of ["sc", "lf", "mv"]) { if (!plOn(p)) continue;
     try { GOBUSY[p] = Date.now(); const r = await goExec(p, { on: false }, 30000);
       if (r.ok || r.notab) liveSet(p, "tab", false, "стоп"); res.push(GOL[p].n + ": " + (r.notab ? "не открыт" : r.already ? "уже не в эфире" : r.ok ? "остановлен" : "⚠ " + (r.err || "не вышло")));
     } catch (e) { res.push(GOL[p].n + ": ⚠ " + String(e && e.message || e)); } finally { GOBUSY[p] = 0; goUi(p); } }
@@ -2256,7 +2257,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 324;
+const PANEL_V = 325;
 var PANEL_T0 = Date.now();   // 14.12: время загрузки панели (см. privOn)
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
