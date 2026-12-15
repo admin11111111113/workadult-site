@@ -739,7 +739,7 @@ async function goLive1() {
   for (let i = 0; i < 10; i++) {                                   // ждём, что поток реально пошёл
     await new Promise(z => setTimeout(z, 1000));
     const st = await req("GetStreamStatus");
-    if (st.outputActive && !st.outputReconnecting) { LIVE_T = Date.now(); await new Promise(z => setTimeout(z, 3000)); sitesGo("post"); return hint("✅ OBS шлёт поток. Сайты дожимаю сами: " + [plOn("sc") ? "Stripchat «Начать шоу» ~20 сек" : "", plOn("cb") ? "Chaturbate сам ~10 сек" : "", plOn("bc") ? "Bonga второе «Начать трансляцию» ~35 сек" : ""].filter(Boolean).join(", ") + "<br>Улыбнись и скажи «Hi guys, welcome!» 💋"); }
+    if (st.outputActive && !st.outputReconnecting) { LIVE_T = Date.now(); await new Promise(z => setTimeout(z, 3000)); sitesGo("post"); return hint("✅ OBS шлёт поток. Сайты дожимаю сами: " + [plOn("sc") ? "Stripchat ~10 сек" : "", plOn("cb") ? "Chaturbate сам ~10 сек" : "", plOn("bc") ? "Bonga второе «Начать трансляцию» ~35 сек" : ""].filter(Boolean).join(", ") + "<br>Улыбнись и скажи «Hi guys, welcome!» 💋"); }
   }
   hint("⚠️ OBS не смог подключиться к сайту (поток не пошёл). Проверь ключ трансляции в OBS и интернет");
 }
