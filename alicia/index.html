@@ -513,6 +513,7 @@ async function siteOut(p) {
 }
 PZN.bc = "Bongacams";
 const PZL = { cb: "⏹", sc: "👁", bc: "🔒" }; const PZT = { cb: "Стоп: выключить видео только на Chaturbate", sc: "Режим подглядывания на Stripchat", bc: "Подглядки на Bongacams (средний переключатель в консоли)" };
+const NEWM = !location.pathname.startsWith("/alicia/");   // 16.12: новая модель (не Алисия)
 const PZI = {
   stop: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>',
   play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>',
@@ -526,9 +527,9 @@ function pzUi() { for (const p of ["cb", "sc", "bc"]) { const b = $("#pz-" + p);
   // 06.12 владелец: подглядки (Стрип, Бонга) — глаз: синий = включены, белый = выключены; Чатур (стоп видео) — ▶ идёт, красный квадрат — остановлено
   // 07.12 владелец: логика как у MV/LF — зелёный ▶ только когда Чатур реально в эфире и камера не спрятана; не в эфире или спрятана — красный квадрат
   const cbl = p === "cb" && !!(LIVE.cb && LIVE.cb.on);
-  if (p === "cb") { b.className = "pzb " + (cbl && !on ? "g" : "r"); b.innerHTML = cbl && !on ? PZI.play : PZI.stop; }
+  if (p === "cb" && !NEWM) { b.className = "pzb " + (cbl && !on ? "g" : "r"); b.innerHTML = cbl && !on ? PZI.play : PZI.stop; }
   else { b.className = "pzb eyeb " + (on ? "on" : "off"); b.innerHTML = PZI.eye; }
-  b.title = p === "cb" ? (on ? "Chaturbate: эфир остановлен — нажми, чтобы вернуть" : !cbl ? "Chaturbate: не в эфире" : "Chaturbate в эфире — нажми, чтобы остановить эфир только на Чатуре")
+  b.title = p === "cb" && NEWM ? (on ? "Chaturbate: подглядки ВКЛ — нажми, чтобы снова показывать всем" : "Включить подглядки на Chaturbate (видят только кто дал чаевые)") : p === "cb" ? (on ? "Chaturbate: эфир остановлен — нажми, чтобы вернуть" : !cbl ? "Chaturbate: не в эфире" : "Chaturbate в эфире — нажми, чтобы остановить эфир только на Чатуре")
           : p === "sc" ? (on ? "Stripchat: режим подглядывания ВКЛ — нажми, чтобы вернуться в паблик" : "Включить режим подглядывания на Stripchat")
           : (on ? "Bongacams: подглядки ВКЛЮЧЕНЫ — нажми, чтобы выключить" : "Bongacams: подглядки выключены — нажми, чтобы включить");
   b.closest(".pl").classList.toggle("pz", on); } }
@@ -593,6 +594,14 @@ async function relayPause(p, on) {
   catch (e) { return { ok: false, err: "нет связи с ботом" }; }
 }
 async function sitePause(p) {
+  if (p === "cb" && NEWM) {   // 16.12 владелец: у новых моделей на Чатуре вместо стопа — подглядки (бот hide cam: её «!start» прячет камеру, кто дал чаевые — видит; «!stop» — снова всем)
+    const on = !PZ[p], cmd = on ? "!start" : "!stop", r = await sayDirect("cb", cmd);
+    admEv((on ? "👁 Chaturbate подглядки ВКЛ: " : "👁 Chaturbate подглядки ВЫКЛ: ") + cmd + (r && r.ok !== false ? "" : " — " + ((r && r.err) || "чат не ответил")));
+    if (!(r && r.ok !== false)) return hint("⚠️ Chaturbate: не смогла написать в чат " + cmd + " — открыта ли у тебя страница эфира Чатура?");
+    if (on) PZ[p] = Date.now(); else delete PZ[p];
+    hint(on ? "👁 Chaturbate: подглядки включены — камеру видят только те, кто дал чаевые. Сама не выключу, жми глаз ещё раз" : "▶ Chaturbate: подглядки выключены — тебя снова видят все");
+    localStorage.sitePause = JSON.stringify(PZ); return pzUi();
+  }
   if (p === "cb") {
     const on = !PZ[p];
     hint(on ? "⏳ Останавливаю эфир на Chaturbate…" : "⏳ Возвращаю эфир на Chaturbate…");
@@ -632,7 +641,7 @@ setTimeout(pzUi, 0);
 // 04.12: кнопка Чатура показывает то, что реально на сервере (стоп мог остаться с прошлого эфира / нажат с другого компа)
 let RLIVE = null;   // 04.12: до каких площадок сервер сейчас держит поток {t, live:{cb,sc,bc,fs}} — Bonga теперь без выхода в OBS
 async function relayPzSync() { try { const j = await (await fetch("https://alicia-hub.workadult.pro/lk/relay_pause?w=alicia-panel", { cache: "no-store" })).json();
-  if (!j || !j.ok) return; RLIVE = { t: Date.now(), live: j.live || {} }; const on = (j.paused || []).includes("cb");
+  if (!j || !j.ok) return; RLIVE = { t: Date.now(), live: j.live || {} }; if (NEWM) return; const on = (j.paused || []).includes("cb");
   if (on !== !!PZ.cb) { if (on) PZ.cb = PZ.cb || Date.now(); else delete PZ.cb; localStorage.sitePause = JSON.stringify(PZ); pzUi(); } } catch (e) {} }
 setTimeout(relayPzSync, 4000); setInterval(relayPzSync, 30000);
 // 30.11 владелец: «кнопку эфира включить/отключить на LoyalFans и такую же на ManyVids — как у Стрипа/Бонги/Чатура, но просто вкл/выкл».
