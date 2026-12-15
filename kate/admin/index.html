@@ -119,7 +119,7 @@ function tab(t) { $("#hubv").style.display = t === "hub" ? "flex" : "none"; $("#
   $("#tb-hub").classList.toggle("sel", t === "hub"); $("#tb-her").classList.toggle("sel", t === "her"); $("#tb-ct").classList.toggle("sel", t === "ct"); localStorage.admTab = t;
   if (t === "ct" && HUBURL && !$("#ctf").src) $("#ctf").src = HUBURL + "/full?set=content"; }
 // 04.12 владелец: вкладка «Сервер» — адреса и ключи площадок рестрим-сервера правит сам
-const SRV = () => "https://alicia-hub.workadult.pro/lk/relay";
+const SRV = () => HUBH() + "/lk/relay";   // 16.12 model_generic: сервер эфира — хаба этой модели
 let SRVT = [];
 async function srvReq(q, body) {
   const r = await fetch(SRV() + (q || ""), body ? { method: "POST", headers: { "x-k": localStorage.admk, "content-type": "application/json" }, body: JSON.stringify(body) } : { headers: { "x-k": localStorage.admk }, cache: "no-store" });
@@ -208,6 +208,16 @@ async function pplLoad(set) {
   if (!localStorage.admk) return;
   try { const r = await fetch(pplHost() + "/lk/panel_plats" + (set != null ? "?set=" + encodeURIComponent(set) : ""), { headers: { "x-k": localStorage.admk }, cache: "no-store" }); PPL = r.ok ? await r.json() : null; } catch (e) { PPL = null; }
   const v = $("#pplv"); if (v) v.textContent = PPL && PPL.on ? PPL.on.length + " шт" : "";
+  admPlApply();
+}
+// 16.12 model_generic: у новой модели в админке только её — облачный ПК / «☁️ Сервер» / «📡 Сервер» (рестрим) пока только у Алисии,
+// «Консоль ManyVids» и точки площадок — по её площадкам (PPL.on от её хаба). У Алисии — как было.
+function admPlApply() {
+  if (MDL() === "alicia") return;
+  for (const id of ["#tb-cloud", "#tb-cx", "#tb-srv"]) { const e = $(id); if (e) e.style.display = "none"; }
+  const on = PPL && PPL.on; if (!on) return;
+  const ct = $("#tb-ct"); if (ct) ct.style.display = on.includes("mv") ? "" : "none";
+  for (const p of ["cb", "sc", "bc", "mv", "c4", "lf", "fs"]) { const d = document.getElementById("d-" + p), r = d && d.closest(".pl"); if (r) r.style.display = on.includes(p) ? "" : "none"; }
 }
 async function pplPick(ev) {
   ev.stopPropagation(); await pplLoad();
@@ -231,7 +241,7 @@ async function srvSave() {
 let HUBURL = "";
 // 25.11 владелец: вторая модель — выбор модели; у каждой свой хаб (свой адрес в alicia-link /url?m=)
 // 25.11 владелец: у каждой модели своя ссылка — workadult.pro/alicia/admin/ и workadult.pro/kate/admin/ (один и тот же файл, модель — по адресу)
-const MODELS = [{"k": "alicia", "site": "alicia", "ru": "Алисии", "name": "Алисия", "hub": "https://alicia-hub.workadult.pro"}, {"k": "cherry", "site": "kate", "ru": "Кейт", "name": "Кейт", "hub": "https://kate-hub.workadult.pro"}, {"k": "reginaina", "site": "reginaina", "ru": "reginaina", "name": "reginaina", "hub": "https://reginaina-hub.workadult.pro"}];   // ➕ Новая модель: список пишет D:\alicia_hub\tools\mk_model.py
+const MODELS = [{"k": "alicia", "site": "alicia", "ru": "Алисии", "name": "Алисия", "hub": "https://alicia-hub.workadult.pro"}, {"k": "cherry", "site": "kate", "ru": "Кейт", "name": "Кейт", "hub": "https://kate-hub.workadult.pro"}, {"k": "reginaina", "site": "reginaina", "ru": "Регина", "name": "Регина", "hub": "https://reginaina-hub.workadult.pro"}];   // ➕ Новая модель: список пишет D:\alicia_hub\tools\mk_model.py
 const MPATH = Object.fromEntries(MODELS.map(m => [m.k, "/" + m.site + "/admin/"]));
 const MDL = () => (MODELS.find(m => location.pathname.startsWith("/" + m.site + "/")) || MODELS[0]).k;
 const HUBH = () => (MODELS.find(m => m.k === MDL()) || MODELS[0]).hub;   // 07.12: прямой адрес хаба модели (туннель kate-pc)
@@ -241,6 +251,7 @@ localStorage.mdl = MDL();
 function mdlUrl() {}
 const MDLRU = Object.fromEntries(MODELS.map(m => [m.k, m.ru]));
 function mdlUi() { mdlUrl(); const sel = $("#mdl"); if (!sel.options.length) sel.innerHTML = MODELS.map(m => `<option value="${m.k}">👩 ${m.name}</option>`).join("") + `<option value="+new">➕ Новая модель</option>`; sel.value = MDL(); $("#tb-hub").textContent = "🖥 Консоль " + MDLRU[MDL()]; $("#tb-ct").style.display = "";   // 25.11: у Кейт тоже ManyVids
+  admPlApply();
   }
 function mdlSet(k) { if (k === "+new") { $("#mdl").value = MDL(); return mnOpen(); } if (k !== MDL() && MPATH[k]) { location.href = MPATH[k]; return; } localStorage.mdl = k; HUBURL = ""; for (const i of ["#ctf", "#lbf"]) $(i).removeAttribute("src"); $("#hubf").src = "about:blank"; mdlUi(); tab("hub"); hubOpen(); privLoad(); }
 addEventListener("message", e => { if (e.data && e.data.hub_model && MDLRU[e.data.hub_model]) mdlSet(e.data.hub_model); });

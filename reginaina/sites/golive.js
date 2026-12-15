@@ -260,19 +260,19 @@
   const usersOnce = async () => {
     const ab = () => { const c = new AbortController(); setTimeout(() => c.abort(), 15000); return c.signal; };
     if (P === "cb" && /^\/b\//.test(location.pathname)) {
-      const room = location.pathname.split("/")[2] || "reginaina", LV = { t: 1, tr: 2, p: 3, l: 4 }   // 25.11: сверено с цветами на сайте: t=голубой(есть tk) tr=синий p=светло-фиол. l=тёмно-фиол.;
+      const room = location.pathname.split("/")[2] || "_temptress__", LV = { t: 1, tr: 2, p: 3, l: 4 }   // 25.11: сверено с цветами на сайте: t=голубой(есть tk) tr=синий p=светло-фиол. l=тёмно-фиол.;
       const t = await (await fetch("/api/getchatuserlist/?roomname=" + room + "&private=false&sort_by=a&exclude_staff=false", { signal: ab(), credentials: "include" })).text();
       return t.split(",").slice(2).map(x => x.split("|")).filter(a => a.length >= 2 && LV[a[1]]).map(a => ({ who: a[0], lvl: LV[a[1]] }));
     }
-    if (P === "sc" && /broadcast|reginaina/i.test(location.pathname)) {
-      const d = await (await fetch("/api/front/v2/models/0/members", { signal: ab(), credentials: "include" })).json();
+    if (P === "sc" && /broadcast|temptress/i.test(location.pathname)) {
+      const d = await (await fetch("/api/front/v2/models/114340750/members", { signal: ab(), credentials: "include" })).json();
       const lg = u => ((u.userRanking || {}).league || "grey").toLowerCase();
       const us = (d.members || []).map(m => m.user).filter(u => u && !u.isModel).map(u => ({ who: u.username, uid: String(u.id), lg: lg(u),
         lvl: Math.max(u.isUltimate ? 3 : 0, /royal|legend/.test(lg(u)) ? 4 : /diamond/.test(lg(u)) ? 3 : /gold/.test(lg(u)) ? 2 : /bronze|silver/.test(lg(u)) ? 1 : 0, u.isGreen ? 1 : 0) }));
       // 24.11 владелец: баланс СЕЙЧАС — Стрип отдаёт модели (то же, что в карточке при наведении): /models/{я}/users/{он}/info → tokens (null = скрыт)
       const now = Date.now(), need = us.filter(u => !(SCBAL[u.uid] && now - SCBAL[u.uid].t < 180000)).sort((x, y) => y.lvl - x.lvl).slice(0, 30);
       for (let i = 0; i < need.length; i += 6) await Promise.all(need.slice(i, i + 6).map(async u => { try {
-        const j = await (await fetch("/api/front/models/0/users/" + u.uid + "/info", { signal: ab(), credentials: "include" })).json();
+        const j = await (await fetch("/api/front/models/114340750/users/" + u.uid + "/info", { signal: ab(), credentials: "include" })).json();
         SCBAL[u.uid] = { t: now, bal: j.tokens === null || j.tokens === undefined ? null : Math.max(0, +j.tokens || 0), hid: j.tokens === null }; } catch (e) {} }));
       return us.map(u => { const b = SCBAL[u.uid]; return b ? { ...u, ...(b.hid ? { hid: 1 } : { bal: b.bal }) } : u; }).filter(u => u.lvl >= 1 || u.bal > 0 || u.hid);
     }
@@ -399,7 +399,7 @@
   }
   setInterval(async () => {
     // куда писать: CB /b/, SC — страница эфира или её комната, Bonga — консоль, MV — страница live
-    if (!(P === "bc" ? /^\/console/.test(location.pathname) : P === "sc" ? /broadcast|reginaina/i.test(location.pathname) : mine()) || !sayInput()) return;
+    if (!(P === "bc" ? /^\/console/.test(location.pathname) : P === "sc" ? /broadcast|temptress/i.test(location.pathname) : mine()) || !sayInput()) return;
     let c = await send({ type: "poll", ch: "say-" + P });           // помощник 1.1
     if (!(c && c.text) && Date.now() - (window.__sayW || 0) > 45000) try { window.__sayW = Date.now(); c = await (await fetch("https://reginaina-hub.workadult.pro/lk/say?p=" + P, { cache: "no-store" })).json(); } catch (e) { c = null; }   // помощник 1.0 — с сервера напрямую
     if (c && c.text) { const err = await say(c.text); send({ type: "saidres", p: P, id: c.id, ok: !err, err }); try { fetch("https://reginaina-hub.workadult.pro/lk/say?res=1", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: c.id, ok: !err, err: err || "" }) }); } catch (e) {} }

@@ -5,7 +5,7 @@
 (() => {
   if (window.__aliciaCB) return; window.__aliciaCB = 1;
   const seen = new WeakSet(), t0 = Date.now(), send = m => { try { chrome.runtime.sendMessage(m); } catch (e) {} };
-  const ME = /^_?reginaina_?$/i;
+  const ME = /^_?temptress_?$/i;
   const TIP = /(\S+)\s+tipped\s+(\d+)\s+tokens?(?:\s*--\s*(.+))?/i, MENUBUY = /(?:^|Notice:\s*)(\S+)\s+tipped for\s*(?:→|->)\s*(.+)$/i;
   const lvlOf = u => { const c = (u && u.className) || ""; return /tons/i.test(c) ? 4 : /alot/i.test(c) ? 3 : /tipped/i.test(c) ? 2 : /hastokens/i.test(c) ? 1 : 0; };
   function line(e) {
@@ -47,7 +47,7 @@
   }).observe(document.body, { childList: true, subtree: true });
   send({ type: "login", p: "cb", ok: !/login|auth/.test(location.pathname) });
   // видит ли Chaturbate эфир: room_status offline / public / private / away …
-  const room = (location.pathname.match(/^\/b\/([^/]+)/) || [])[1] || "reginaina";
+  const room = (location.pathname.match(/^\/b\/([^/]+)/) || [])[1] || "_temptress__";
   let PV = null, PVAPI = false, PVDOM = false, PVT = 0;              // приват: room_status = private / group (22.11)
   // 08.12 владелец «приват на Чатуре появляется в панели через 30 с»: статус API отстаёт — смотрим и на кнопку «Покинуть приватное шоу»
   // в её панели трансляции (видна только во время привата), раз в 1 с; при смене — в панель сразу

@@ -1,6 +1,7 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any"><title>Панель</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>
+<style>.notalicia .alonly{display:none!important}/* 16.12 model_generic */
+
 *{box-sizing:border-box}body{margin:0;font:16px/1.4 Segoe UI,Arial;background:#262626;color:#eee;height:100vh;display:flex;flex-direction:column}
 #top{display:flex;gap:8px;padding:8px;background:#313131;align-items:center;flex-wrap:wrap}#top{flex-wrap:nowrap!important}#top .pl.site{flex:1 1 0;min-width:0;max-width:250px;height:86px;box-sizing:border-box;overflow:hidden}#top .pl.site small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#topr{flex:none;display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:3px}#topr .pl.mini{padding:2px 9px;font-size:13px;border-radius:8px}#topr .pl.mini small{display:inline;margin-left:6px;font-size:11px}
 .pl{background:#3a3a3a;border-radius:10px;padding:6px 12px;font-weight:600}.pl small{display:block;font-weight:400;color:#9aa;font-size:12px}
@@ -136,7 +137,7 @@ input{font:inherit;padding:8px;border-radius:8px;border:1px solid #444;backgroun
   <!-- место под окно OBS «Проектор — предпросмотр» (видео в самой панели убрано — тормозило) -->
   <video id="camv" muted playsinline style="display:none;background:#000;border-radius:12px;width:100%;aspect-ratio:16/9;object-fit:contain"></video><img id="cam" alt="">
   <div class="prow"><button class="go" id="b-go" onclick="goLive()" title="Начать эфир">▶ Эфир</button><button class="y" id="b-pause" onclick="pause()" title="Пауза">⏸ Пауза</button><button class="st" onclick="stopLive()" title="Закончить эфир">⏹ Стоп</button><span id="lbat" title="сколько ты в эфире с 1-го числа месяца" style="display:none;position:relative;width:110px;height:24px;border:2px solid #ddd;border-radius:5px;box-sizing:border-box;align-self:center;margin-left:4px"><span id="lbatf" style="position:absolute;left:1px;top:1px;bottom:1px;width:0;background:#e74c3c;border-radius:3px"></span><span id="lbatt" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000"></span><span style="position:absolute;right:-7px;top:6px;width:5px;height:8px;background:#ddd;border-radius:0 2px 2px 0"></span></span><span id="st"></span><span style="flex:1"></span><button id="b-rec" onclick="rec()" title="запись её эфира (Chaturbate, со звуком) → боту; до 1 мин — в «Верификация»" style="background:#7a1f2b;color:#fff">⏺ REC</button></div>   <!-- 29.11 владелец: кнопки эфира выше, сразу под видео, маленькие и чёткие как REC (как значки плеера) -->
-  <div class="toy"><div class="tr1"><b>🎀 Игрушка</b><span class="pl" style="cursor:pointer;padding:4px 10px;display:inline-flex;align-items:center;gap:6px" onclick="lovOpen()" title="Открыть панель Lovense"><span class="dot" id="d-lov"></span>Lovense<small id="s-lov" style="display:inline">…</small></span><span style="flex:1"></span></div>
+  <div class="toy"><div class="tr1"><b>🎀 Игрушка</b><span class="pl" style="cursor:pointer;padding:4px 10px;display:inline-flex;align-items:center;gap:6px" onclick="lovOpen()" title="Открыть панель Lovense"><span class="dot" id="d-lov"></span>Lovense<small id="s-lov" style="display:inline">…</small></span><span style="flex:1"></span><button class="g alonly" onclick="lovLink()">🔗 Ссылка управления</button></div>
    <div class="tr2" id="lovcl" style="display:none"><b title="игрушка слушается сервер через приложение Lovense Remote на телефоне — без ПК и мостика">☁️ Через сервер</b><small id="s-lovcl">…</small><span style="flex:1"></span><button class="g" onclick="lovClQr()">🔗 Подключить Lovense Remote</button><button onclick="lovClTest()" style="background:#555">▶ Проверить</button><label class="au" style="display:inline"><input type="checkbox" id="a-lovcl" onchange="lovClOn(this.checked)"> чаевые → игрушка</label></div>
    <div id="lovqr" style="display:none;text-align:center;background:#fff;color:#000;border-radius:12px;padding:10px;margin-top:6px"><div style="font-size:15px;margin-bottom:6px"><b>На ПК:</b> в Lovense Remote (игрушка через флешку, Lovense Connect закрыт) введи код: <b id="lovqrc" style="font-size:22px;letter-spacing:3px"></b><br><b>На телефоне:</b> Lovense Remote → значок сканера → наведи на картинку.<br><small>Код живёт 4 часа. Установщик — в разделе «Обновления».</small></div><img id="lovqri" style="width:220px;height:220px" alt=""><div><button onclick="$('#lovqr').style.display='none'" style="background:#555;color:#fff;margin-top:6px">✕ закрыть</button></div></div><!-- 07.12 владелец: строку «Вибрация Тест/Слабо/Средне/Сильно/Стоп» убрать — никто не пользуется --></div>   <!-- 29.11 владелец: «тест/слабо/средне выглядит говняно» — аккуратная карточка, уровни одной полосой -->
   <div id="lovctl" style="display:none;align-items:center;gap:10px;background:#123224;border:2px solid #2ecc71;border-radius:12px;padding:8px 12px;font-size:17px">
@@ -166,7 +167,7 @@ input{font:inherit;padding:8px;border-radius:8px;border:1px solid #444;backgroun
 <div id="setup"><div><b>Подключение OBS</b><p style="color:#aab;font-size:14px">В OBS: Сервис → Настройки сервера WebSocket → включить сервер, нажать «Показать данные подключения», скопировать пароль сюда.</p>
  <input id="pw" type="password" placeholder="пароль WebSocket"><button onclick="savePw()">Подключить</button></div></div>
 <script>
-// 08.12 владелец: пароль её панели (меняет в админке «🔑 Пароль reginaina», может закрыть доступ). Ко всем запросам к хабу (/lk/) — заголовок x-hp.
+// 08.12 владелец: пароль её панели (меняет в админке «🔑 Пароль Регина», может закрыть доступ). Ко всем запросам к хабу (/lk/) — заголовок x-hp.
 (function () {
   const F0 = window.fetch.bind(window); let shown = false;
   const HUBLK = () => (typeof HUB_URL === "string" ? HUB_URL.replace(/\/lk\/hub$/, "") : "https://reginaina-hub.workadult.pro");
@@ -706,7 +707,7 @@ async function goLive() {
 async function goLive1() {
   GOING = Date.now();
   if (!ok) return hint("⚠️ OBS не подключён — запусти OBS и подожди, пока вверху OBS станет зелёным");
-  hint("⏳ Нажала «Эфир» — готовлю сайты…" + (port ? "" : "<br>⚠ Помощник (расширение) не на связи — сайты сама не включу, только OBS. Открой Chrome с панелью или включи «reginaina Helper» в расширениях"));
+  hint("⏳ Нажала «Эфир» — готовлю сайты…" + (port ? "" : "<br>⚠ Помощник (расширение) не на связи — сайты сама не включу, только OBS. Открой Chrome с панелью или включи «Helen Helper» в расширениях"));
   call("openTab", { url: LOV_PAGE, prefix: "https://rugextension.lovense.com/", pinned: true });
   // Порядок важен для Bonga: сначала на сайте «Начать трансляцию» (откроется консоль), ПОТОМ OBS (вывод bonga
   // стартует вместе с ним — галочка синхр. запуска), и через ~35 сек второе «Начать трансляцию» в консоли.
@@ -730,7 +731,7 @@ async function goLive1() {
 // а перезагрузку страниц эфира делает старая операция scripts(reload) — на шаге 1 все скрипты регистрируем
 // только на адреса страниц эфира и просим перезагрузить, на шаге 2 — обычный набор без перезагрузки.
 // SC: её комната (/имя) — там «Начать шоу»; если комната уже открыта, перезагружаем её же, а не ищем другую страницу
-const SC_ROOM = localStorage.sc_room || "reginaina";
+const SC_ROOM = localStorage.sc_room || "_temptress__";
 const GO_PAGES = { cb: ["https://chaturbate.com/b/*", "https://*.chaturbate.com/b/*"],
   sc: ["https://*.stripchat.com/*broadcast*", "https://*.mywebcamroom.com/*broadcast*", "https://*.stripchat.com/" + SC_ROOM + "*", "https://*.mywebcamroom.com/" + SC_ROOM + "*"],
   bc: ["https://*.bongamodels.com/*"], mv: ["https://www.manyvids.com/live/cam/*"] };
@@ -914,7 +915,7 @@ async function rec() {
 }
 obs();
 
-// ── помощник (расширение reginaina Helper 1.x — исполнитель; вся логика тут, на сайте)
+// ── помощник (расширение Helen Helper 1.x — исполнитель; вся логика тут, на сайте)
 let port = null, RID = 0, HV = 0; const WAIT = {};   // 0 = ещё не знаем (первые секунды после открытия) — владельцу не пишем «помощник v1»
 const SITES = [
   { id: "sc", file: "sites/sc.js", matches: ["https://*.stripchat.com/*", "https://*.mywebcamroom.com/*"] },
@@ -1036,7 +1037,7 @@ function ext() {
   call("ping").then(async r => {
     if (r.error) return;
     lovense();
-    if (!r.us) { dot("ext", false, "включи «Разрешить пользовательские скрипты»"); hint("⚙️ В chrome://extensions → reginaina Helper → Сведения включи «Разрешить пользовательские скрипты» (Allow user scripts), потом обнови эту страницу"); return; }
+    if (!r.us) { dot("ext", false, "включи «Разрешить пользовательские скрипты»"); hint("⚙️ В chrome://extensions → Helen Helper → Сведения включи «Разрешить пользовательские скрипты» (Allow user scripts), потом обнови эту страницу"); return; }
     HV = parseFloat(r.v) || 1; dot("ext", true, "на связи v" + r.v); updLoad();
     if (HV < 2) admEv("🧩 у неё старый помощник v" + r.v + " — нужен 2.0 (один раз): workadult.pro/reginaina/helper.zip");
     if (await pinSelf()) return;
@@ -1049,7 +1050,10 @@ let TABS_DONE = 0;
 // Закрепляем её вкладки площадок (Chrome сам восстановит их при перезапуске), гарантируем контент-площадки, свежим зеркало LoyalFans.
 const PLAT_RE = /bongamodels\.com|chaturbate\.com|mywebcamroom\.com|stripchat\.com|manyvids\.com|cam4\.com|my\.club|lf-mirror\.videorils\.workers\.dev/;   // 04.12 владелец: Fansly из закреплённых убрать, Cam4 добавить
 const domOf = u => (String(u || "").match(PLAT_RE) || [""])[0];
-const KNOWN_TABS = {};
+const KNOWN_TABS = { "manyvids.com": "https://www.manyvids.com/", "my.club": "https://my.club/" };
+// 16.12 model_generic: вкладка → площадка модели. Не её площадка (PPLATS от хаба) — не открываем, не запоминаем, закрываем. My.Club идёт вместе с ManyVids.
+const TAB_PL = { "manyvids.com": "mv", "my.club": "mv", "bongamodels.com": "bc", "cam4.com": "c4", "lf-mirror.videorils.workers.dev": "lf" };
+const IS_ALICIA = /^\/alicia\//.test(location.pathname); if (!IS_ALICIA) document.documentElement.classList.add("notalicia");   // 16.12 model_generic: мелочи основной модели (ссылка Lovense, её логин MV) — только в её панели
 // 07.12 владелец «у неё 4 вкладки ManyVids — оставь одну»: рабочие вкладки заданий (MV Activity, бот CB, меню Бонги) НЕ закрепляем и не запоминаем —
 // раньше ensureTabs закреплял их, а закреплённую рабочая логика не брала и открывала новую → копились. ManyVids держим ОДНУ.
 const JOBU_RE = /^https:\/\/(www\.manyvids\.com\/Activity\/|chaturbate\.com\/(v2apps|photo_videos)\/|([^/]*\.)?bongamodels\.com\/chatbots\/)/;
@@ -1070,13 +1074,12 @@ async function ensureTabs() {
     if (!t.pinned) { try { await call("api", { fn: "tabs.update", args: [t.id, { pinned: true }] }); } catch (e) {} } }
   let saved = {}; try { saved = JSON.parse((await call("get", { key: "savedTabs" })) || "{}"); } catch (e) {}
   Object.assign(saved, cur);                                   // текущие перезаписывают сохранённые
-  delete saved["fansly.com"];
-  { const NM = ["manyvids.com", "my.club"], PD = { "bongamodels.com": "bc", "cam4.com": "c4", "lf-mirror.videorils.workers.dev": "lf" };
-    if (PPLATS) for (const d in PD) if (!PPLATS.includes(PD[d])) NM.push(d);
-    for (const d of NM) delete saved[d];
-    for (const t of tabs) if (NM.includes(domOf(t.url))) { try { await call("api", { fn: "tabs.remove", args: [t.id] }); } catch (e) {} } }                                  // 04.12 владелец: Fansly больше не нужен — вкладку закрываем
+  delete saved["fansly.com"];                                  // 04.12 владелец: Fansly больше не нужен — вкладку закрываем
   for (const x of tabs) if (/^https:\/\/([^/]*\.)?fansly\.com\//.test(x.url || "")) { try { await call("api", { fn: "tabs.remove", args: [x.id] }); } catch (e) {} }
-  for (const d in KNOWN_TABS) if (!saved[d]) saved[d] = KNOWN_TABS[d];   // нужные площадки должны быть всегда
+  if (PPLATS) { const NM = Object.keys(TAB_PL).filter(d => !PPLATS.includes(TAB_PL[d]));   // 16.12 model_generic: чужие площадки — вон
+    for (const d of NM) delete saved[d];
+    for (const t of tabs) if (NM.includes(domOf(t.url)) && !isJobTab(t)) { try { await call("api", { fn: "tabs.remove", args: [t.id] }); } catch (e) {} } }
+  for (const d in KNOWN_TABS) if (!saved[d] && (IS_ALICIA || (PPLATS && PPLATS.includes(TAB_PL[d])))) saved[d] = KNOWN_TABS[d];   // нужные площадки (16.12: только её)
   try { await call("set", { key: "savedTabs", val: JSON.stringify(saved) }); } catch (e) {}
   // 2) дооткрыть+закрепить те, которых сейчас нет
   const open = new Set(Object.keys(cur));
@@ -1106,7 +1109,7 @@ function updOpen() {
       ${u.help ? ` <a href="${u.help}" target="_blank" style="color:#8cf;margin-left:10px">как поставить</a>` : ""}</div>`; }).join("") || "<div>пока нечего скачивать</div>";
   o.innerHTML = `<div style="background:#1b1b1b;color:#fff;border-radius:14px;padding:18px;width:min(520px,92vw);max-height:85vh;overflow:auto">
     <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">⬇️ Обновления</b><button onclick="this.closest('#updbox').remove()">✕</button></div>
-    <div style="color:#9aa;font-size:13px;margin-top:6px">Файл скачается в папку «Загрузки». Архив распакуй в C:\\reginainaHelper (не прямо на рабочий стол).</div>${rows}</div>`;
+    <div style="color:#9aa;font-size:13px;margin-top:6px">Файл скачается в папку «Загрузки». Архив распакуй в C:\\HelenHelper (не прямо на рабочий стол).</div>${rows}</div>`;
 }
 updLoad(); setInterval(updLoad, 10 * 60 * 1000);// Панель живёт в ЗАКРЕПЛЁННОЙ вкладке (после её закреплённых), адрес …/alicia/?pin=1. Открыли обычную — переносимся туда, эту гасим.
 async function pinSelf() {
@@ -1130,7 +1133,7 @@ async function lovense() {
   if (le && !le.enabled) { await call("enableExt", { id: le.id }); le.enabled = true; }
   let toys = null;
   for (const b of LBASES) {
-    const r = await call("fetch", { url: b + "/command", method: "POST", headers: { "content-type": "application/json", "X-platform": "Alicia" }, body: JSON.stringify({ command: "GetToys" }), timeout: 2500 });
+    const r = await call("fetch", { url: b + "/command", method: "POST", headers: { "content-type": "application/json", "X-platform": "Helen" }, body: JSON.stringify({ command: "GetToys" }), timeout: 2500 });
     if (r.error || !r.text) continue;
     try { const j = JSON.parse(r.text); let t = (j.data || {}).toys || {}; if (typeof t === "string") t = JSON.parse(t || "{}");
       toys = Object.values(t).map(x => ({ name: x.nickName || x.name, on: String(x.status) === "1", battery: x.battery })); LOV.base = b; break; } catch (e) {}
@@ -1153,7 +1156,7 @@ function lovOpen() { call("openTab", { url: LOV_PAGE, prefix: "https://rugextens
 async function lovCmd(action, timeSec, okMsg) {
   const bases = LOV.base ? [LOV.base, ...LBASES.filter(b => b !== LOV.base)] : LBASES;
   for (const b of bases) {
-    const r = await call("fetch", { url: b + "/command", method: "POST", headers: { "content-type": "application/json", "X-platform": "Alicia" },
+    const r = await call("fetch", { url: b + "/command", method: "POST", headers: { "content-type": "application/json", "X-platform": "Helen" },
       body: JSON.stringify({ command: "Function", action, timeSec, apiVer: 1 }), timeout: 3000 });
     if (r.error || !r.text) continue;
     let j = {}; try { j = JSON.parse(r.text); } catch (e) {}
@@ -1199,7 +1202,7 @@ function onExt(m) {
     else if (m.act === "panel") call("openTab", { url: location.href, prefix: location.origin + location.pathname, focus: true });
   }
   if (m.type === "login") { dot(m.p, m.ok);
-    if (m.p === "mv" && !m.ok) { $("#s-mv").textContent = "не вошла в аккаунт"; hint("🔑 ManyVids: ты не вошла в аккаунт — войди на вкладке ManyVids, потом снова «Начать эфир»"); } }
+    if (m.p === "mv" && !m.ok) { $("#s-mv").textContent = "не вошла в аккаунт"; hint("🔑 ManyVids: ты не вошла в аккаунт — войди на вкладке ManyVids" + (IS_ALICIA ? "" : "") + ", потом снова «Начать эфир»"); } }
   const NAME = { cb: "Chaturbate", sc: "Stripchat", bc: "Bonga", mv: "ManyVids" };
   if (m.type === "golog") {                                         // журнал запуска: последние 8 строк, не затираем
     GOLOG.push(new Date().toTimeString().slice(0, 8) + " " + NAME[m.p] + ": " + m.text); GOLOG.splice(0, GOLOG.length - 8);
@@ -1255,7 +1258,7 @@ function onExt(m) {
   }
   if (m.type === "saidres" && RSAYDONE.has(m.id)) { RSAID[m.id] = m.ok ? "ok" : (m.err || "не ушло"); }
   if (m.type === "saidres" && WSAY[m.id]) { WSAY[m.id].st = m.ok ? "✓ ушло" : "⚠ " + (m.err || "не ушло"); wallShow(true); if (!m.ok) panErr("ответ в чат " + (PN_ERR[WSAY[m.id].p] || WSAY[m.id].p || "") + " не ушёл", m.err || "не ушло"); }
-  if (m.type === "chat" && m.text && m.who && !m.me && !/^notice$/i.test(m.who) && !/^_?(reginaina)_?$/i.test(String(m.who).trim())) wallAdd(m);   // 27.11 владелец: её же строки в чате (бот → чат ушло) — не показывать, засоряет
+  if (m.type === "chat" && m.text && m.who && !m.me && !/^notice$/i.test(m.who) && !/^_?(temptress)_?$/i.test(String(m.who).trim())) wallAdd(m);   // 27.11 владелец: её же строки в чате (бот → чат ушло) — не показывать, засоряет
   if (m.type === "users" && Array.isArray(m.list)) { ROOMU2[m.p] = { t: Date.now(), list: m.list.filter(x => x && x.who && !/\s/.test(String(x.who).trim()) && !/^(всего|итого|чаевые|приват|полный приват|групповой|групповой приват|чат-боты|чат боты|подглядки|подглядывание|баланс|потрачено.*|заработано.*|total|tips|private|full private|group|group show|chat ?bots|spy|peek|balance|tokens spent|spent|earned)$/i.test(String(x.who).trim())).slice(0, 300) };   /* 24.11: не строки статистики Бонги */ pplShow(); }   // 24.11: зрители с токенами из её вкладок → хабу
   if (m.type === "saidres" && RSAYDONE.has(m.id) && !WSAY[m.id]) admEv((m.ok ? "📣 бот написал в общий чат " : "⚠ не ушло в общий чат ") + (PN4[m.p] || m.p) + (m.err ? ": " + m.err : ""));
   if (m.type === "chat" && m.text && m.who && !m.me && !/^notice$/i.test(m.who)) {   // кто пишет в чате комнаты — хабу (бот знакомится с ними в личке)
@@ -1700,7 +1703,7 @@ async function hubSync() {
     const pv = window.TKPV; if (pv) for (const k in cur) if (k !== "bc" && pv[k] != null && cur[k] > pv[k]) glowTip(k);   // 27.11 владелец «Бонга горит зелёным, когда нет донатов»: у Бонги счётчик дёргался от отчёта (отстаёт на час) и повторов — светим только по самим донатам из её чата   // 26.11: ключ пропал/появился (сбой счётчика) — не донат
     window.TKPV = { ...(pv || {}), ...cur }; }   // пропавший на миг ключ помним прежним; новый эфир/день — счёт с нуля
   if (alive) for (const c of h.rchat || []) if (!RCHSEEN.has(c.id)) { RCHSEEN.add(c.id);    // чат её комнат, который хаб видит сам (как зритель)
-    if (!/^_?(reginaina)_?$/i.test(String(c.who || "").trim()) && !WALLMSG.some(x => !x.me && x.p === c.p && x.who === c.who && x.text === c.text)) wallAdd({ ...c, fromHub: 1 }); }
+    if (!/^_?(temptress)_?$/i.test(String(c.who || "").trim()) && !WALLMSG.some(x => !x.me && x.p === c.p && x.who === c.who && x.text === c.text)) wallAdd({ ...c, fromHub: 1 }); }
   if (alive) vipIn(h.vipin);
   if (alive) { HUBPPL = h.ppl || []; GWH = {}; for (const r of HUBPPL) if (r.wh && r.wh.k === "кит") GWH[r.p] = 1; glow(); MHBM = h.mhb || {}; MVV = h.mvv || {}; pplShow(); for (const x of h.rsay || []) if (!RSAYDONE.has(x.id)) { RSAYDONE.add(x.id); /* хаб сам кладёт текст на сервер (/say), страница эфира забирает */
       // 24.11: что бот (или админ) написал в общий чат — тоже в ленту
@@ -2209,7 +2212,7 @@ setInterval(() => { if (PAIDQ.length && Date.now() - PAIDBEEP > 12000) { ding();
 // ── «В комнате — с токенами»: кто писал в чате эфира (её страницы) + что знает бот (траты, писал ли он уже) — с кнопкой «написать»
 // текст в чат сайта: на сервер (/say) — страница эфира забирает сама (помощник 1.0 не передаёт команды вкладкам)
 // 25.11: общий чат — сразу в её вкладку эфира (помощник exec), без постоянного скрипта на странице; не вышло — старый путь через сервер
-const SAY_RE = [["lf", /^https:\/\/lf-mirror\.videorils\.workers\.dev\/broadcast/], ["cb", /^https:\/\/([^/]*\.)?chaturbate\.com\/b\//], ["sc", /^https:\/\/([^/]*\.)?(stripchat|mywebcamroom)\.com\/(.*broadcast|[-_]?reginaina)/i], ["bc", /^https:\/\/([^/]*\.)?bongamodels\.com\/console/], ["mv", /^https:\/\/www\.manyvids\.com\/live\/cam\/-nomv-/i], ["c4", /^https:\/\/[^/]*cam4\.com\/broadcast/]];
+const SAY_RE = [["lf", /^https:\/\/lf-mirror\.videorils\.workers\.dev\/broadcast/], ["cb", /^https:\/\/([^/]*\.)?chaturbate\.com\/b\//], ["sc", /^https:\/\/([^/]*\.)?(stripchat|mywebcamroom)\.com\/(.*broadcast|[-_]?temptress)/i], ["bc", /^https:\/\/([^/]*\.)?bongamodels\.com\/console/], ["mv", /^https:\/\/www\.manyvids\.com\/live\/cam\/-nomv-/i], ["c4", /^https:\/\/[^/]*cam4\.com\/broadcast/]];
 let SAYJS = "";
 async function sayDirect(p, text) {
   if (HV < 2 || !port) return null;
@@ -2240,7 +2243,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 327;
+const PANEL_V = 329;
 var PANEL_T0 = Date.now();   // 14.12: время загрузки панели (см. privOn)
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
@@ -2302,7 +2305,7 @@ const TECH_URL = "https://reginaina-hub.workadult.pro/lk/tech";
 function techSave() { TECHH = TECHH.slice(-30); try { localStorage.techh = JSON.stringify(TECHH); } catch (e) {} }
 function techDraw() {
   const l = $("#techl"); if (!l) return;
-  l.innerHTML = (TECHH.length ? "" : `<div style="color:#9aa;padding:8px">Напиши, что не работает или что непонятно: OBS, панель, помощник, игрушка, как загрузить фото и видео, RustDesk… Можно приложить скрин 📎 или вставить его (Ctrl+V).</div>`) +
+  l.innerHTML = (TECHH.length ? "" : `<div style="color:#9aa;padding:8px">Напиши, что не работает или что непонятно: OBS, панель, помощник, игрушка, как загрузить фото и видео, RustDesk… Можно приложить скрин 📎 или вставить его (Ctrl+V).${IS_ALICIA ? "<br><br>Про токены, выплаты и фанов — это к админу (✉️ Админу)." : ""}</div>`) +
     TECHH.map(m => `<div style="margin:6px 0;display:flex;${m.me ? "justify-content:flex-end" : ""}"><div style="max-width:85%;white-space:pre-wrap;border-radius:12px;padding:8px 11px;font-size:15px;background:${m.me ? "#2c4a7a" : "#2b2b2b"}">${m.img ? "🖼 скрин<br>" : ""}${esc(m.t || "")}</div></div>`).join("");
   l.scrollTop = l.scrollHeight;
 }
@@ -2471,7 +2474,7 @@ async function pfSave() {
   const j = await audPost({ op: "prof_save", answers }); if (!j || !j.ok) { $("#pfm").textContent = "⚠️ не сохранилось — попробуй ещё раз"; return; }
   PFD = j.prof; pfDraw(); $("#pfm").textContent = "✅ сохранено"; admEv("👤 поменяла профиль");
   clearInterval(PFT); let n = 0; PFT = setInterval(async () => { const k = await audPost({ op: "prof_get" }); if (k && k.prof) { PFD.plats = k.prof.plats; const s = $("#pfst"); if (s) s.innerHTML = pfStat(); } if (++n > 30) clearInterval(PFT); }, 10000); }
-// 07.12 владелец: мастер «🚀 Начало» — первый вход новой модели. Шаги с галочками, которые зеленеют сами. У reginaina и Кейт не показывается (model.json onboarded).
+// 07.12 владелец: мастер «🚀 Начало» — первый вход новой модели. Шаги с галочками, которые зеленеют сами. У Регина и Кейт не показывается (model.json onboarded).
 let ONB = null, ONBT = 0;
 const ONB_LOGIN_RE = /login|signin|sign-in|auth|register|signup|join/i;
 const ONB_PN = { cb: "Чатур", sc: "Стрип", bc: "Бонга", mv: "ManyVids", c4: "Cam4", lf: "LoyalFans" };
@@ -2530,8 +2533,8 @@ function onbOpen() {
   o.style.display = "flex"; onbDraw(); clearInterval(ONBT); ONBT = setInterval(() => { if (!(document.activeElement && document.activeElement.closest && document.activeElement.closest("#onbb"))) onbDraw(); }, 5000);
 }
 setTimeout(onbInit, 6000);
-// 13.12 владелец: «✨ Оформление» — новая модель «как у reginaina» на автомате: бот проверяет её меню (бедное → варианты с ценами, она галочками выбирает),
-// ставит ботов площадок, тему и оффлайн-статус; «↩ Вернуть как было» — откат. У reginaina и Кейт не показывается (хаб отвечает on:false).
+// 13.12 владелец: «✨ Оформление» — новая модель «как у Регина» на автомате: бот проверяет её меню (бедное → варианты с ценами, она галочками выбирает),
+// ставит ботов площадок, тему и оффлайн-статус; «↩ Вернуть как было» — откат. У Регина и Кейт не показывается (хаб отвечает on:false).
 let TPL = null, TPLT = 0;
 // 15.12 владелец: «где-то ей сказать, что меню бедное, и показать, что изменено» — кнопка краснеет, раз в день окно открывается само
 async function tplInit() { const j = await audPost({ op: "tpl_get" }); setTimeout(tplInit, 10 * 60000); if (!j || !j.ok) return; TPL = j;
@@ -2585,7 +2588,7 @@ function tplDraw(full) {
   h += `<div style="margin-top:14px;font-weight:800;font-size:16px">💰 Твоё меню</div>`;
   for (const [p, m] of Object.entries(j.menu || {})) h += `<div style="font-size:14px;margin:2px 0">${m.poor ? "🟡" : "🟢"} ${esc((j.names || {})[p] || p)}: ${m.n} пунктов${m.min ? ", от " + m.min + " tk" : ""}${m.why && m.why.length ? " — " + esc(m.why.join("; ")) : ""}</div>`;
   if (list.length) {
-    h += `<div style="color:#bbb;font-size:13px;margin:6px 0">${poor ? "Меню бедное — новые зрители начинают платить с дешёвых пунктов (1–10 tk). " : ""}Лёгкие дешёвые (привет, подписка, рейтинг, комплименты) бот ставит сам. Что посерьёзнее — только если ты согласна: отметь, что готова делать (цены как у reginaina — от простого к сложному, можно поменять). «Сохранить» — бот сам впишет на все площадки. Пустая цена — на этой площадке не надо.</div>
+    h += `<div style="color:#bbb;font-size:13px;margin:6px 0">${poor ? "Меню бедное — новые зрители начинают платить с дешёвых пунктов (1–10 tk). " : ""}Лёгкие дешёвые (привет, подписка, рейтинг, комплименты) бот ставит сам. Что посерьёзнее — только если ты согласна: отметь, что готова делать (цены как у Регина — от простого к сложному, можно поменять). «Сохранить» — бот сам впишет на все площадки. Пустая цена — на этой площадке не надо.</div>
       <table id="tplsug" style="width:100%;border-collapse:collapse"><tr style="font-size:12px;color:#9aa;text-align:left"><th></th><th>Что</th><th>Стрип и Чатур</th><th>Бонга</th></tr>` +
       list.map(x => { const sc = x.has.sc ?? x.has.cb, bc = x.has.bc, on = x.rec && poor && x.g === "hi";   // 15.12 владелец: показ/игрушки — только её галочкой
         return `<tr data-k="${esc(x.k)}" style="border-top:1px solid #2a2a2a"><td><input type="checkbox" ${on ? "checked" : ""} style="width:19px;height:19px"></td>
@@ -2825,7 +2828,7 @@ admEv("📂 панель открыта"); setTimeout(admSend, 3000); setInterva
   const T0 = Date.now();
   const b = document.createElement("div"); b.id = "helperban";
   b.style.cssText = "display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#c8102e;color:#fff;font:600 17px/1.4 sans-serif;padding:12px 18px;text-align:center;box-shadow:0 3px 12px #0008";
-  b.innerHTML = "⚠️ Помощник НЕ работает — донаты, чаты и цели в панель не приходят!<br><span style='font-weight:400;font-size:15px'>Открой <b>chrome://extensions</b> → <b>reginaina Helper</b> включи → «Сведения» → включи <b>«Разрешить пользовательские скрипты»</b> → обнови эту страницу (F5). Нет его в списке — <a href='https://workadult.pro/reginaina/helper.html' target='_blank' style='color:#ffe066'>поставь заново</a>.</span>";
+  b.innerHTML = "⚠️ Помощник НЕ работает — донаты, чаты и цели в панель не приходят!<br><span style='font-weight:400;font-size:15px'>Открой <b>chrome://extensions</b> → <b>Helen Helper</b> включи → «Сведения» → включи <b>«Разрешить пользовательские скрипты»</b> → обнови эту страницу (F5). Нет его в списке — <a href='https://workadult.pro/reginaina/helper.html' target='_blank' style='color:#ffe066'>поставь заново</a>.</span>";
   document.body.appendChild(b);
   let told = 0;
   setInterval(() => {

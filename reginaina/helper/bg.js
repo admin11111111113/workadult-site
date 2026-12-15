@@ -1,4 +1,4 @@
-// reginaina Helper 2.0 — ставится ОДИН раз. Сам ничего не решает: вся логика приходит со страницы workadult.pro/reginaina,
+// Helen Helper 2.0 — ставится ОДИН раз. Сам ничего не решает: вся логика приходит со страницы workadult.pro/reginaina,
 // поэтому новые функции добавляются на сайте, а расширение переустанавливать не нужно.
 // 2.0 (24.11): общий вызов любого chrome.* (op "api"), выполнить код во вкладке (op "exec"), сведения о ПК (CPU/память),
 // не давать ПК уснуть в эфире, системные уведомления, сторож: панель всегда открыта (закреплённая вкладка) — значит
@@ -73,7 +73,7 @@ async function run(m) {
     }
     case "awake": if (m.on) chrome.power.requestKeepAwake("display"); else chrome.power.releaseKeepAwake(); return { ok: true };
     case "note": {                                      // системное уведомление Windows (видно поверх всех окон, даже если Chrome свёрнут)
-      const id = await chrome.notifications.create(m.id || "", { type: "basic", iconUrl: "icon.png", title: m.title || "reginaina", message: m.text || "", priority: 2, requireInteraction: !!m.sticky });
+      const id = await chrome.notifications.create(m.id || "", { type: "basic", iconUrl: "icon.png", title: m.title || "Регина", message: m.text || "", priority: 2, requireInteraction: !!m.sticky });
       return { id };
     }
     case "selfReload": setTimeout(() => chrome.runtime.reload(), 300); return { ok: true };

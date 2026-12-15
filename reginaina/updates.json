@@ -6,7 +6,7 @@
 "ver": "2.1",
 "url": "helper.zip",
 "help": "helper.html",
-"note": "2.1 — сам включает эфир Cam4 у тебя в Chrome. Обновить: скачай → распакуй с заменой в C:\\reginainaHelper → chrome://extensions → круглая стрелка у reginaina Helper."
+"note": "2.1 — сам включает эфир Cam4 у тебя в Chrome. Обновить: скачай → распакуй с заменой в C:\\HelenHelper → chrome://extensions → круглая стрелка у Helen Helper."
 },
 {
 "id": "stream_ready",
