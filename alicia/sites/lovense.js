@@ -2,7 +2,8 @@
 // читаем статус игрушек и отдаём всё в панель workadult.pro/alicia.
 (() => {
   if (window.__aliciaLV) return; window.__aliciaLV = 1;
-  const NEED = ["Chaturbate", "Stripchat", "BongaCams", "ManyVids"];
+  let NEED = ["Chaturbate", "Stripchat", "BongaCams", "ManyVids"];
+  try { chrome.storage.local.get("lovneed", r => { if (r && Array.isArray(r.lovneed) && r.lovneed.length) NEED = r.lovneed; }); } catch (e) {}   // 15.12: сайты модели (галочки в админке) — пишет её панель
   const send = m => { try { chrome.runtime.sendMessage(m); } catch (e) {} };
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const vis = e => e && e.offsetParent !== null;

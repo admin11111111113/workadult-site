@@ -746,6 +746,8 @@ let PPLATS = null;
 function pplatsApply(list) {
   PPLATS = list;
   try { localStorage.pplats = JSON.stringify(list); } catch (e) {}
+  { const LN = { cb: "Chaturbate", sc: "Stripchat", bc: "BongaCams", mv: "ManyVids" }, need = list.filter(p => LN[p]).map(p => LN[p]);   // 15.12 владелец: Lovense — только сайты, отмеченные в админке
+    if (need.length && JSON.stringify(need) !== localStorage.lovneed) setTimeout(() => call("set", { key: "lovneed", val: need }).then(() => { try { localStorage.lovneed = JSON.stringify(need); } catch (e) {} }).catch(() => {}), 0); }
   if (!/^\/alicia\//.test(location.pathname)) {                 // 16.12: текст стены — её площадки (у Алисии как было)
     const NMS = { cb: "Chaturbate", sc: "Stripchat", bc: "Bonga", mv: "ManyVids", c4: "Cam4", lf: "LoyalFans" }, w = document.getElementById("wallpl");
     if (w) w.textContent = list.filter(p => NMS[p]).map(p => NMS[p]).join(", ");
