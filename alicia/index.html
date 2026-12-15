@@ -324,7 +324,13 @@ async function camLive() {
       try { (await navigator.mediaDevices.getUserMedia({ video: true })).getTracks().forEach(t => t.stop()); } catch (e) {}
       dev = (await navigator.mediaDevices.enumerateDevices()).find(d => d.kind === "videoinput" && /obs/i.test(d.label));
     }
-    if (!dev) return;
+    if (!dev) {   // 16.12: видео в панели серое — сказать ей и админу почему (раз в 10 мин)
+      if (Date.now() - (window.CAMDIAG || 0) > 600000) { window.CAMDIAG = Date.now();
+        let pm = "?"; try { pm = (await navigator.permissions.query({ name: "camera" })).state; } catch (e) {}
+        const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput").map(d => d.label || "без названия").join(", ");
+        admEv("📷 видео в панели: камеры OBS нет. Разрешение камеры: " + pm + "; камеры: " + (cams || "нет") + "; вирт. камера OBS: " + (vc && vc.outputActive));
+        if (pm === "denied") hint("📷 Браузер запретил камеру для панели — видео тут не видно. Нажми на значок камеры/замка слева в адресной строке → Камера → «Разрешить», потом F5"); }
+      return; }
     const st = await navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: dev.deviceId }, width: 1280, height: 720, frameRate: 30 } });
     const v = $("#camv"); v.srcObject = st; await v.play(); CAMLIVE = true; CAMST = st; v.style.display = "block"; $("#cam").style.display = "none";
     st.getVideoTracks()[0].onended = () => { CAMLIVE = false; CAMST = null; v.style.display = "none"; $("#cam").style.display = ""; };
@@ -727,6 +733,7 @@ async function goLive1() {
     hint("⏳ Готовлю сайты (" + [plOn("bc") ? "Bonga — «Начать трансляцию»" : "", plOn("mv") ? "ManyVids" : ""].filter(Boolean).join(", ") + ")… через 12 сек запущу OBS");
     await new Promise(z => setTimeout(z, 12000)); }
   hint("⏳ Запускаю OBS…");
+  try { const vc = await req("GetVirtualCamStatus"); if (vc && vc.outputActive === false) { await req("StartVirtualCam"); admEv("📷 включила виртуальную камеру OBS (видео в панели)"); } setTimeout(camLive, 1500); } catch (e) {}   // 16.12 владелец: сначала виртуальная камера, потом эфир — видео в панели всегда
   const r = await reqS("StartStream"), s = r.requestStatus || {};
   if (!s.result && s.code !== 500) return hint("⚠️ OBS не запустил трансляцию: " + esc(s.comment || ("код " + s.code)) + "<br>Проверь в OBS: Настройки → Трансляция → сервис и ключ");
   for (let i = 0; i < 10; i++) {                                   // ждём, что поток реально пошёл
