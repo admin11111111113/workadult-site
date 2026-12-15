@@ -2551,7 +2551,7 @@ async function onbSet(x) { const j = await audPost({ op: "onb_set", ...x }); if 
   onbDraw(); }
 function onbOpen() {
   let o = $("#onbbox");
-  if (!o) { o = document.createElement("div"); o.id = "onbbox"; o.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9998;display:flex;align-items:center;justify-content:center";
+  if (!o) { o = document.createElement("div"); o.id = "onbbox"; o.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:2147483000;display:flex;align-items:center;justify-content:center";
     o.onclick = e => { if (e.target === o) { o.style.display = "none"; clearInterval(ONBT); } };
     o.innerHTML = `<div style="background:#1b1b1b;color:#fff;border-radius:14px;padding:16px;width:min(680px,95vw);max-height:90vh;display:flex;flex-direction:column">
       <div style="display:flex;align-items:center"><b style="font-size:19px;flex:1">🚀 Начало</b><button onclick="$('#onbbox').style.display='none';clearInterval(ONBT)">✕</button></div>
