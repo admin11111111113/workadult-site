@@ -26,7 +26,7 @@
     try { const d = await (await fetch(`/api/front/v2/models/${UID}/cam`, { credentials: "include" })).json(), u = d.user || d.cam || d;
       const st = (JSON.stringify(d).match(/"status":"([^"]+)"/) || [])[1] || "", on = /"isLive":true/.test(JSON.stringify(d)) || (st && st !== "off");
       send({ type: "live", p: "sc", on, st });
-      const pv = /priv|p2p|group|exclusive|spy/i.test(st) && !/virtual/i.test(st); /* 29.11: virtualPrivate = она в привате на другом сайте */ PV = pv; send({ type: "private", p: "sc", on: pv });   /* 06.12: каждые 5 с — панель после перезагрузки узнаёт сразу */ } catch (e) {}
+      const pv = /priv|p2p|exclusive|spy/i.test(st) && !/virtual|group|ticket/i.test(st); /* 16.12 владелец: тикет-шоу/групповое (status groupshow) — не приват */ send({ type: "show", p: "sc", on: /group|ticket/i.test(st) && !/virtual/i.test(st), st }); /* 29.11: virtualPrivate = она в привате на другом сайте */ PV = pv; send({ type: "private", p: "sc", on: pv });   /* 06.12: каждые 5 с — панель после перезагрузки узнаёт сразу */ } catch (e) {}
   }
   live(); setInterval(live, 5000);
 })();
