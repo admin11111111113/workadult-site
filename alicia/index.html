@@ -94,7 +94,7 @@ input{font:inherit;padding:8px;border-radius:8px;border:1px solid #444;backgroun
  <div class="pl site" style="display:none"><span class="dot" id="d-fs"></span>Fansly<small id="s-fs">через OBS</small><small id="t-fs"></small><label class="au"><input type="checkbox" id="a-fs" onchange="autoSet('fs',this.checked)"> авто</label></div>
  <div class="pl site" style="padding-right:112px"><span class="dot" id="d-lf"></span>LoyalFans<small id="s-lf">эфир с сайта</small><small id="t-lf"></small><label class="au"><input type="checkbox" id="a-lf" onchange="autoSet('lf',this.checked)"> авто</label><button class="pzb" id="lf-mir" style="right:68px;background:#3a3f4b;border-color:#777" onclick="lfMirror(this)" title="LoyalFans: запросить новое зеркало-вход (если перестало пускать)">🪞</button><button class="pzb tg off" id="go-lf" onclick="siteGoLive('lf')" title="LoyalFans: включить / выключить эфир"></button></div>
  <span style="margin-left:auto"></span>
- <div id="topr"> <div class="pl mini"><span class="dot" id="d-obs"></span>OBS<small id="s-obs">…</small></div> <div class="pl mini"><span class="dot" id="d-ext"></span>Помощник<small id="s-ext">…</small></div> <div class="pl mini" id="custpl" style="cursor:pointer" onclick="custOpen()" title="Видео на заказ">🎬 Кастом <span id="custn"></span><small id="custs">нет заказов</small></div> <div class="pl mini" style="cursor:pointer;background:#5a3d8a" onclick="audOpen()" title="Бот проверит твой профиль: манеру общения, прайс, платящих, заработок — и даст план">📊 Оценка<small id="s-aud">профиля</small></div> <div class="pl mini" style="cursor:pointer;background:#1f5f3a" onclick="techOpen()" title="Что-то не работает на ПК или в панели? Спроси — помощник подскажет (можно со скрином)">🛠 Помощь<small>если не работает</small></div> <div class="pl mini" style="cursor:pointer" onclick="updOpen()" title="Скачать обновления">⬇️ Обновления<small id="s-upd">скачать</small></div> <div class="pl mini" style="cursor:pointer" onclick="libOpen()" title="Её фото и видео — бот продаёт и дарит">📸 Фото и видео<small>загрузить</small></div> <div class="pl mini" id="cloudpl" style="cursor:pointer;background:#1d5a6e;display:none" onclick="cloudOpen()" title="Экран облачного ПК: войти в аккаунты площадок">🖥 Облачный ПК<small>войти в аккаунты</small></div> <div class="pl mini" style="cursor:pointer;background:#2b3f6e" onclick="verOpen()" title="Только для верификации — никуда не уходит">🔒 Верификация<small>фото и видео</small></div></div> <button id="thb" onclick="thSet(localStorage.theme==='dark')"></button>
+ <div id="topr"> <div class="pl mini" style="cursor:pointer" onclick="sndOpen()" title="Громкость и уведомления о привате">🔔<small>звук</small></div> <div class="pl mini"><span class="dot" id="d-obs"></span>OBS<small id="s-obs">…</small></div> <div class="pl mini"><span class="dot" id="d-ext"></span>Помощник<small id="s-ext">…</small></div> <div class="pl mini" id="custpl" style="cursor:pointer" onclick="custOpen()" title="Видео на заказ">🎬 Кастом <span id="custn"></span><small id="custs">нет заказов</small></div> <div class="pl mini" style="cursor:pointer;background:#5a3d8a" onclick="audOpen()" title="Бот проверит твой профиль: манеру общения, прайс, платящих, заработок — и даст план">📊 Оценка<small id="s-aud">профиля</small></div> <div class="pl mini" style="cursor:pointer;background:#1f5f3a" onclick="techOpen()" title="Что-то не работает на ПК или в панели? Спроси — помощник подскажет (можно со скрином)">🛠 Помощь<small>если не работает</small></div> <div class="pl mini" style="cursor:pointer" onclick="updOpen()" title="Скачать обновления">⬇️ Обновления<small id="s-upd">скачать</small></div> <div class="pl mini" style="cursor:pointer" onclick="libOpen()" title="Её фото и видео — бот продаёт и дарит">📸 Фото и видео<small>загрузить</small></div> <div class="pl mini" id="cloudpl" style="cursor:pointer;background:#1d5a6e;display:none" onclick="cloudOpen()" title="Экран облачного ПК: войти в аккаунты площадок">🖥 Облачный ПК<small>войти в аккаунты</small></div> <div class="pl mini" style="cursor:pointer;background:#2b3f6e" onclick="verOpen()" title="Только для верификации — никуда не уходит">🔒 Верификация<small>фото и видео</small></div></div> <button id="thb" onclick="thSet(localStorage.theme==='dark')"></button>
 </div>
 <div id="hmv" style="position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:60">
  <div style="background:#2b2b2b;border:4px solid #4aa3ff;border-radius:18px;padding:22px 26px;max-width:600px;width:92%;box-shadow:0 0 40px #4aa3ff88">
@@ -166,7 +166,7 @@ input{font:inherit;padding:8px;border-radius:8px;border:1px solid #444;backgroun
 </div>
 <div id="setup"><div><b>Подключение OBS</b><p style="color:#aab;font-size:14px">В OBS: Сервис → Настройки сервера WebSocket → включить сервер, нажать «Показать данные подключения», скопировать пароль сюда.</p>
  <input id="pw" type="password" placeholder="пароль WebSocket"><button onclick="savePw()">Подключить</button></div></div>
-<script>/* 16.12 владелец: «звук бота потише на 50%» — все пики/звонки панели (WebAudio) через общую громкость 0.5 */window.ISALI=location.pathname.indexOf('/ali'+'cia/')===0;window.SNDVOL=0.5;(()=>{try{const C=AudioNode.prototype.connect,M=new WeakMap();AudioNode.prototype.connect=function(d,...a){if(typeof AudioDestinationNode!=='undefined'&&d instanceof AudioDestinationNode){let g=M.get(d);if(!g){g=d.context.createGain();g.gain.value=window.SNDVOL;C.call(g,d);M.set(d,g)}return C.call(this,g,...a)}return C.call(this,d,...a)}}catch(e){}})();</script><script>
+<script>/* 16.12 владелец: «звук бота потише на 50%» — все пики/звонки панели (WebAudio) через общую громкость 0.5 */window.ISALI=location.pathname.indexOf('/ali'+'cia/')===0;window.SNDVOL=(()=>{try{const v=localStorage.getItem('sndvol');return v===null?0.5:+v}catch(e){return 0.5}})();window.SNDG=[];window.setVol=v=>{window.SNDVOL=v;try{localStorage.setItem('sndvol',v)}catch(e){}window.SNDG.forEach(g=>{try{g.gain.value=v}catch(e){}})};(()=>{try{const C=AudioNode.prototype.connect,M=new WeakMap();AudioNode.prototype.connect=function(d,...a){if(typeof AudioDestinationNode!=='undefined'&&d instanceof AudioDestinationNode){let g=M.get(d);if(!g){g=d.context.createGain();g.gain.value=window.SNDVOL;window.SNDG.push(g);C.call(g,d);M.set(d,g)}return C.call(this,g,...a)}return C.call(this,d,...a)}}catch(e){}})();</script><script>
 // 08.12 владелец: пароль её панели (меняет в админке «🔑 Пароль Алисии», может закрыть доступ). Ко всем запросам к хабу (/lk/) — заголовок x-hp.
 (function () {
   const F0 = window.fetch.bind(window); let shown = false;
@@ -1586,9 +1586,28 @@ function privShow(p, text) {
   window.PRIVAT = Date.now(); { const w = String(text || "").trim().match(/^@?([\w.-]{3,40})\s/); if (w) PRIVREQW[p] = { who: w[1].toLowerCase(), at: Date.now() }; }   // 06.12: кто просит приват — расценки этому человеку
   // 16.12 владелец: «убираем всплывающее окно привата в консоли (звенит и просит нажать там, хотя модель уже нажала на сайте) — оставить только уведомление Chrome».
   // Окно «Принять/Отклонить» и звон больше не показываем: модель принимает приват только на сайте.
+  // 16.12 владелец: режим выбирается в 🔔 Звук — «только уведомление» (по умолчанию) или «уведомление + звонок + окно Принять/Отклонить».
+  if (privMode() === "full") {
+    PRIVREQ = p; $("#privp").textContent = PN4[p] || p; $("#privt").textContent = text || ""; $("#privst").textContent = ""; $("#priv").style.display = "flex"; privRing(); titleFlash(true, "🔒 ПРИВАТ!"); sysNote("🔒 Запрос привата", (PN4[p] || p) + " — прими в панели или на сайте");
+    clearInterval(window.PRING); clearTimeout(window.PRING); let n = 0; window.PRING = setInterval(() => { if (!PRIVREQ || ++n > 15) { titleFlash(false); return clearInterval(window.PRING); } privRing(); }, 2500);
+  } else {
   PRIVREQ = p; titleFlash(true, "🔒 ПРИВАТ!"); sysNote("🔒 Запрос привата", (PN4[p] || p) + " — прими на сайте");
-  clearTimeout(window.PRING); window.PRING = setTimeout(() => titleFlash(false), 40000);
+  clearInterval(window.PRING); clearTimeout(window.PRING); window.PRING = setTimeout(() => titleFlash(false), 40000);
+  }
   admEv("🔒 запрос привата на " + (PN4[p] || p) + ": " + (text || ""));
+}
+function privMode() { try { return localStorage.getItem("privmode") || "note"; } catch (e) { return "note"; } }
+function sndOpen() {   // 16.12 владелец: громкость уведомлений и как сообщать о привате — у каждой модели на её ПК
+  let b = document.getElementById("sndbox"); if (b) { b.remove(); return; }
+  b = document.createElement("div"); b.id = "sndbox";
+  b.style.cssText = "position:fixed;top:60px;right:16px;z-index:60;background:#1d2130;border:2px solid #7c5cff;border-radius:14px;padding:14px 16px;width:340px;box-shadow:0 8px 30px #000a;font-size:16px";
+  const v = Math.round(window.SNDVOL * 100), m = privMode();
+  const vb = x => `<button onclick="setVol(${x / 100});sndOpen();sndOpen();ding()" style="flex:1;padding:8px 0;border-radius:8px;border:0;font-weight:700;${v === x ? "background:#7c5cff;color:#fff" : "background:#3a3f52;color:#ddd"}">${x ? x + "%" : "🔇"}</button>`;
+  const mb = (k, t) => `<label style="display:block;margin:6px 0;cursor:pointer"><input type="radio" name="pvm" ${m === k ? "checked" : ""} onchange="localStorage.setItem('privmode','${k}')"> ${t}</label>`;
+  b.innerHTML = `<div style="display:flex;align-items:center;margin-bottom:8px"><b style="flex:1;font-size:18px">🔔 Звук и уведомления</b><button onclick="sndOpen()">✕</button></div>
+    <div style="color:#aab;margin-bottom:6px">Громкость звуков панели</div><div style="display:flex;gap:6px;margin-bottom:12px">${[0, 25, 50, 75, 100].map(vb).join("")}</div>
+    <div style="color:#aab">Когда просят приват</div>${mb("note", "Только уведомление сбоку экрана")}${mb("full", "Уведомление + звонок + окно «Принять / Отклонить»")}`;
+  document.body.appendChild(b);
 }
 function privHide() { PRIVREQ = null; $("#priv").style.display = "none"; }
 async function privAns(act) {
@@ -2352,7 +2371,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 381;
+const PANEL_V = 382;
 var PANEL_T0 = Date.now();   // 14.12: время загрузки панели (см. privOn)
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
