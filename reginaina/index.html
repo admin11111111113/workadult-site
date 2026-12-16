@@ -126,6 +126,7 @@ input{font:inherit;padding:8px;border-radius:8px;border:1px solid #444;backgroun
   <div id="verst" style="color:#7fc4ff;font-size:16px;margin-bottom:8px"></div>
   <div id="verl" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px"></div></div></div>
 <div id="showbar" style="display:none;background:#f1c40f;color:#222;font-weight:800;font-size:18px;padding:6px 14px;text-align:center"></div>
+<div id="showppl" style="display:none;background:#f1c40f;color:#222;font-size:15px;padding:4px 14px 8px;max-height:40vh;overflow:auto"></div>
 <div id="privbar" style="display:none;background:#e8364f;color:#fff;font-weight:800;font-size:20px;padding:8px 14px;text-align:center"></div>
 <div id="priv" style="position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:50">
  <div style="background:#1f1020;border:4px solid #e8364f;border-radius:18px;padding:24px 28px;max-width:560px;text-align:center;box-shadow:0 0 40px #e8364f88">
@@ -1303,7 +1304,11 @@ function onExt(m) {
   if (m.type === "show") { const was = !!SHOWLIVE[m.p]; SHOWLIVE[m.p] = m.on ? Date.now() : 0;   // 16.12 владелец: тикет-шоу/групповое шоу ≠ приват
     const on = Object.keys(SHOWLIVE).filter(k => SHOWLIVE[k]);
     $("#showbar").style.display = on.length ? "block" : "none"; $("#showbar").textContent = "🎟 Идёт тикет-шоу / групповое шоу — " + on.map(k => PN4[k] || k).join(", ") + " (это не приват: смотрят все, кто купил билет)";
-    if (m.on && !was) admEv("🎟 началось шоу (тикет/групповое) на " + (PN4[m.p] || m.p)); if (!m.on && was) admEv("🎟 шоу на " + (PN4[m.p] || m.p) + " закончилось"); }
+    if (m.on && !was) { SHOWPPL[m.p] = {}; admEv("🎟 началось шоу (тикет/групповое) на " + (PN4[m.p] || m.p)); } if (!m.on && was) admEv("🎟 шоу на " + (PN4[m.p] || m.p) + " закончилось");
+    showDraw(); }
+  // 16.12 владелец «в тикет-шоу 3 человека — видеть каждого, писать каждому, с переводом»: кто купил билет / дал чаевые / пишет в чат во время шоу
+  if (m.type === "tip" && SHOWLIVE[m.p] && m.who && !/^(кто-то|\d+ донатов)$/.test(m.who)) showAdd(m.p, m.who, { tk: +m.tk || 0, what: (m.what || "") + " " + (m.src || ""), uid: m.uid });
+  if (m.type === "chat" && SHOWLIVE[m.p] && !m.me && m.who && m.text) showAdd(m.p, m.who, { text: String(m.text).slice(0, 300), uid: m.uid });
   if (m.type === "earn" && m.p === "mv") { if (ETK.mv && m.tk > ETK.mv) glowTip("mv"); ETK.mv = m.tk; showTot(); }
   if (m.type === "lovlog") hint("🎀 " + esc(m.text.replace(/^Lovense: /, "Lovense: ")));
   if (m.type === "lovsites") {
@@ -1633,7 +1638,29 @@ async function privAns(act) {
   admEv(act === "accept" ? "🔒 приняла приват" : "🔒 отклонила приват"); setTimeout(privHide, 6000);
   if (act === "accept") { const p = PRIVREQ; PVACC[p] = Date.now(); setTimeout(() => { if (!PRIVLIVE[p]) privOn(p, true); }, 1500); }   // 08.12 владелец «приват на Чатуре в панели через 30 с» — сразу после «Принять»
 }
-const PRIVIGN = {}, PVACC = {}, SHOWLIVE = {};
+const PRIVIGN = {}, PVACC = {}, SHOWLIVE = {}, SHOWPPL = {};
+function showAdd(p, who, x) {
+  const L = SHOWPPL[p] = SHOWPPL[p] || {}, k = who.toLowerCase(), e = L[k] = L[k] || { who, tk: 0, ticket: false, msgs: [], at: Date.now() };
+  e.at = Date.now(); if (x.uid) e.uid = String(x.uid);
+  if (x.tk) { e.tk += x.tk; if (/ticket|билет|group|групп/i.test(x.what || "") || !x.what) e.ticket = true; }
+  if (x.text) { const r = { text: x.text, ru: hasRu(x.text) ? x.text : "", t: new Date().toTimeString().slice(0, 5) }; e.msgs.push(r); e.msgs.splice(0, e.msgs.length - 4);
+    if (!r.ru) tr(x.text, "ru").then(v => { r.ru = v || ""; showDraw(); }).catch(() => {}); }
+  showDraw();
+}
+function showDraw() {
+  const b = $("#showppl"); if (!b) return;
+  const on = Object.keys(SHOWLIVE).filter(k => SHOWLIVE[k]);
+  const rows = []; for (const p of on) for (const e of Object.values(SHOWPPL[p] || {}).sort((a, c) => c.at - a.at)) rows.push([p, e]);
+  b.style.display = on.length ? "block" : "none";
+  if (!on.length) { b.innerHTML = ""; return; }
+  b.innerHTML = `<div style="font-weight:800;margin-bottom:4px">🎟 В шоу ${rows.length ? rows.length + " чел." : "— пока никто не писал и не платил"}</div>` + rows.map(([p, e]) => {
+    const w = esc(e.who).replace(/'/g, "");
+    return `<div style="background:#fff8d6;border-radius:8px;padding:6px 8px;margin:4px 0;color:#222;text-align:left"><b>${esc(e.who)}</b> ${e.ticket ? "🎟" : ""}${e.tk ? " · " + e.tk + " tk" : ""}` +
+      e.msgs.map(r => `<div style="font-size:14px;margin-top:2px"><span style="color:#888">${r.t}</span> ${emo(esc(r.ru || r.text))}${r.ru && r.ru !== r.text ? `<br><small style="color:#888">${emo(esc(r.text))}</small>` : ""}</div>`).join("") +
+      `<div style="margin-top:4px;display:flex;gap:6px"><button style="padding:4px 10px;font-size:13px;background:#4a6fb3;color:#fff" onclick="dlgOpen('${p}','${w}','${esc(e.uid || "")}')">✉ в личку (на его языке)</button>` +
+      `<button style="padding:4px 10px;font-size:13px;background:#2e9e4f;color:#fff" onclick="showSay('${p}','${w}')">💬 в чат шоу</button></div></div>`; }).join("");
+}
+async function showSay(p, who) { const t = prompt("Ответ " + who + " в чат шоу (пиши по-русски — уйдёт по-английски с @" + who + "):"); if (t && t.trim()) { await roomSay(p, who, fixLayout(t.trim()), "", false); admEv("💬 в чат шоу " + who + ": " + t.trim()); } }
 // 08.12: начало текущего привата по площадке и сообщения прошлых приватов (хаб по выписке Чатура ещё пару минут считает, что в привате прошлый человек)
 const PVSTART = {}, PVOLD = {};
 const pvKey = m => m.p + "|" + (m.me ? 1 : 0) + "|" + String(m.text || "").slice(0, 40);
@@ -2387,7 +2414,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 385;
+const PANEL_V = 386;
 var PANEL_T0 = Date.now();   // 14.12: время загрузки панели (см. privOn)
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
