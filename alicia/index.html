@@ -2068,13 +2068,14 @@ function ruOf(x) { if (!x.ru || hasRu(x.ru)) return; const o = x.ru; tr(o, "ru")
 function wallShow(force) { if (!DLG) feedShow(LASTFEED, force); }
 // 08.12 владелец «написано ВЫИГРАЛ — СДЕЛАЙ, а что сделать?»: ник «2Twins» (в нём «wins») + «подписался» давал ложный выигрыш.
 // Теперь: слова только целиком (не кусок ника), ник из текста убираем, подписки/фолловы — не выигрыш; что выиграл — пишем в плашке.
-const WINRE = /(?<![\p{L}\d])(выиграл[аи]?|победил[аи]?|won|wins|winner|prize|приз|jackpot|джекпот|wheel of fortune|колесо фортуны)(?![\p{L}\d])/iu;
+const WINRE = /(?<![\p{L}\d])(выиграл[аи]?|победил[аи]?|won|wins|winner|prize|приз|jackpot|джекпот|wheel of fortune|колесо фортуны)(?![\p{L}\d'’])/iu;   // 16.12: «I won't stop» — не выигрыш
 const WINNOT = /подписал|подписаться|subscrib|follow|фоллов|в друзья|friend/i;
 function winOf(x) {
   const nk = String(x.who || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), cut = t => nk ? String(t || "").replace(new RegExp(nk, "gi"), " ") : String(t || "");
   const ru = cut(x.ru), en = cut(x.text), all = ru + " " + en;
   if (!WINRE.test(all) || WINNOT.test(all)) return null;
-  const pz = t => { const m = /(?<![\p{L}\d])(?:выиграл[аи]?|won|wins|winner of|prize|приз|получил[аи]?|выпало|выпал[аи]?)(?![\p{L}\d])(?:\s*(?:приз|prize))?\s*[:\-–—]?\s*[«"']?([^«»"'.!\n]{2,70})/iu.exec(t); return m ? m[1].trim().replace(/[\s,;:]+$/, "") : ""; };
+  if (x.me || x.bot || /^\s*\[/.test(x.ru || "")) return null;   // 16.12: её/бота сообщение в чате («[Хелен] … I won't stop») — не выигрыш
+  const pz = t => { const m = /(?<![\p{L}\d])(?:выиграл[аи]?|won|wins|winner of|prize|приз|получил[аи]?|выпало|выпал[аи]?)(?![\p{L}\d'’])(?:\s*(?:приз|prize))?\s*[:\-–—]?\s*[«"']?([^«»"'.!\n]{2,70})/iu.exec(t); return m ? m[1].trim().replace(/[\s,;:]+$/, "") : ""; };
   return { prize: pz(ru) || pz(en) };
 }   // 05.12: выигрыши в играх сайтов — выделять
 function wallOne(x, n) {
