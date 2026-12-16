@@ -166,7 +166,7 @@ input{font:inherit;padding:8px;border-radius:8px;border:1px solid #444;backgroun
 </div>
 <div id="setup"><div><b>Подключение OBS</b><p style="color:#aab;font-size:14px">В OBS: Сервис → Настройки сервера WebSocket → включить сервер, нажать «Показать данные подключения», скопировать пароль сюда.</p>
  <input id="pw" type="password" placeholder="пароль WebSocket"><button onclick="savePw()">Подключить</button></div></div>
-<script>/* 16.12 владелец: «звук бота потише на 50%» — все пики/звонки панели (WebAudio) через общую громкость 0.5 */window.SNDVOL=location.pathname.indexOf('/ali'+'cia/')===0?1:0.5;(()=>{try{const C=AudioNode.prototype.connect,M=new WeakMap();AudioNode.prototype.connect=function(d,...a){if(typeof AudioDestinationNode!=='undefined'&&d instanceof AudioDestinationNode){let g=M.get(d);if(!g){g=d.context.createGain();g.gain.value=window.SNDVOL;C.call(g,d);M.set(d,g)}return C.call(this,g,...a)}return C.call(this,d,...a)}}catch(e){}})();</script><script>
+<script>/* 16.12 владелец: «звук бота потише на 50%» — все пики/звонки панели (WebAudio) через общую громкость 0.5 */window.ISALI=location.pathname.indexOf('/ali'+'cia/')===0;window.SNDVOL=window.ISALI?1:0.5;(()=>{try{const C=AudioNode.prototype.connect,M=new WeakMap();AudioNode.prototype.connect=function(d,...a){if(typeof AudioDestinationNode!=='undefined'&&d instanceof AudioDestinationNode){let g=M.get(d);if(!g){g=d.context.createGain();g.gain.value=window.SNDVOL;C.call(g,d);M.set(d,g)}return C.call(this,g,...a)}return C.call(this,d,...a)}}catch(e){}})();</script><script>
 // 08.12 владелец: пароль её панели (меняет в админке «🔑 Пароль Алисии», может закрыть доступ). Ко всем запросам к хабу (/lk/) — заголовок x-hp.
 (function () {
   const F0 = window.fetch.bind(window); let shown = false;
@@ -1357,7 +1357,7 @@ function onExt(m) {
   if (m.type === "chat" && m.text && PRIVLIVE[m.p] && m.p !== PSEL) { PUNREAD[m.p] = (PUNREAD[m.p] || 0) + 1; ding(); }
   // 24.11: Бонга — в привате он пишет в ЛИЧКУ (окошко в консоли), не в общий чат → golive шлёт type "pm"; в общий чат/бота НЕ идёт
   if (m.type === "pm" && m.text) { admSoon(); PRIVMSG.push({ p: m.p, who: m.who || "", me: !!m.me, text: "✉ " + String(m.text).slice(0, 400), t: new Date().toTimeString().slice(0, 5) }); PRIVMSG.splice(0, PRIVMSG.length - 150);
-    if (!m.me) { if (m.p !== PSEL || FT !== "priv") PUNREAD[m.p] = (PUNREAD[m.p] || 0) + 1; ding(); if (!PRIVLIVE[m.p]) admEv("✉ " + (NAME[m.p] || m.p) + " личка " + (m.who || "") + ": " + String(m.text).slice(0, 120)); }
+    if (!m.me) { if (m.p !== PSEL || FT !== "priv") PUNREAD[m.p] = (PUNREAD[m.p] || 0) + 1; if (window.ISALI) ding(); /* 16.12: у новых моделей без «тыртыр» на каждое сообщение лички */ if (!PRIVLIVE[m.p]) admEv("✉ " + (NAME[m.p] || m.p) + " личка " + (m.who || "") + ": " + String(m.text).slice(0, 120)); }
     if (FT === "priv") privShowChat(); }
   if (m.type === "chat" && m.text) { CHATBUF.push({ p: m.p, who: m.who || "", me: !!m.me, text: String(m.text).slice(0, 400), t: new Date().toTimeString().slice(0, 5), ts: Date.now() }); if (CHATBUF.length > 300) CHATBUF.splice(0, CHATBUF.length - 300); }   // 06.12 владелец «из привата Чатура долго доходят»: буфер её вкладки — при начале привата сразу показываем, не ждём хаб
   if (m.type === "chat" && m.text && !PRIVLIVE[m.p] && HUBWHO[m.p] && (m.who || "").toLowerCase() === HUBWHO[m.p]) { HUBPV[m.p] = 1; privOn(m.p, true); }   // пишет тот, кто у хаба в привате — значит приват уже идёт
@@ -1579,7 +1579,7 @@ function sysNote(title, body) { if (HV >= 2 && port) { call("note", { title, tex
   else if (Notification.permission !== "denied") Notification.requestPermission(); } catch (e) {} }
 document.addEventListener("click", () => { try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch (e) {} }, { once: true });
 function ding() { try { const a = new AudioContext(); [880, 1175, 1568, 1175, 1568].forEach((f, i) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = f; o.connect(g); g.connect(a.destination);
-  g.gain.setValueAtTime(.2, a.currentTime + i * .15); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + i * .15 + .14); o.start(a.currentTime + i * .15); o.stop(a.currentTime + i * .15 + .15); }); } catch (e) {} }
+  g.gain.setValueAtTime(window.ISALI ? .2 : .06, a.currentTime + i * .15); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + i * .15 + .14);   /* 16.12 владелец: «тыртыр громко и часто» — 30% */ o.start(a.currentTime + i * .15); o.stop(a.currentTime + i * .15 + .15); }); } catch (e) {} }
 function privShow(p, text) {
   if (PRIVLIVE[p]) return;                                            // 25.11 владелец: приват уже идёт — не звоним и не кидаем уведомления
   if (PRIVREQ === p && Date.now() - (window.PRIVAT || 0) < 90000) { $("#privt").textContent = text || ""; return; }   // тот же запрос — одно уведомление, не три
@@ -2313,7 +2313,7 @@ function vipIn(list) {
   for (const x of list || []) if (x && x.id && !VIPSEEN.has(x.id)) { VIPSEEN.add(x.id); VIPQ.push(x); ding(); VIPBEEP = Date.now(); }
   localStorage.setItem("vipseen", JSON.stringify([...VIPSEEN].slice(-100))); vipShow();
 }
-setInterval(() => { if (VIPQ.length && Date.now() - VIPBEEP > 12000) { ding(); VIPBEEP = Date.now(); } }, 3000);   // пищит, пока не нажмёт «Прочитала»
+setInterval(() => { if (window.ISALI && VIPQ.length && Date.now() - VIPBEEP > 12000) { ding(); VIPBEEP = Date.now(); } }, 3000);   // у Алисии пищит, пока не нажмёт «Прочитала»; 16.12 у новых — один раз, когда зашёл кит
 function paidOk(i) { const x = PAIDQ.splice(i, 1)[0]; if (x) admEv("✅ нажала OK: " + x.who + " — " + x.what); paidShow(); }
 setInterval(() => { if (PAIDQ.length && Date.now() - PAIDBEEP > 12000) { ding(); PAIDBEEP = Date.now(); } }, 3000);   // пищит, пока не нажмёт OK
 // ── «В комнате — с токенами»: кто писал в чате эфира (её страницы) + что знает бот (траты, писал ли он уже) — с кнопкой «написать»
