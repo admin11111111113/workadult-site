@@ -12,7 +12,9 @@ async (a) => {
       && !e.closest("[class*=messenger i],[class*=conversation i],[class*=private-message i],[class*=pm-chat i],[class*=dialog i],[class*=popup i],[class*=float i],[class*=modal i],[role=dialog],.bm_im_float_dialog,[class*=bm_im]"))
     .sort((x, y) => (SAYIN.test(ph(y)) ? 1 : 0) - (SAYIN.test(ph(x)) ? 1 : 0) || y.getBoundingClientRect().bottom - x.getBoundingClientRect().bottom)[0];
   // 06.12 20:5x: Chaturbate — поле чата .chat-input-field (подсказка «Введите «//»…» не похожа на чат) — берём его явно
-  const pick2 = () => { let el = pick();
+  // 16.12 ремонтник Регины: текст ДЛЯ ПРИВАТА (privSay панели, a.priv) на Стрипе — только в поле привата; вкладку «Паблик» не трогаем, в общий чат не шлём
+  const pvf = () => [...document.querySelectorAll(".model-chat-input textarea")].find(e => e.getClientRects().length && !e.disabled && !e.readOnly && /private/i.test(e.closest(".model-chat-input").className) && /приват|private/i.test(ph(e)));
+  const pick2 = () => { if (P === "sc" && a.priv) return pvf() || null; let el = pick();
   if (P === "cb") { const c = [...document.querySelectorAll("#ChatTabContents .chat-input-field[contenteditable],#ChatTabContents [contenteditable]")].find(e => e.getClientRects().length)
       || [...document.querySelectorAll(".chat-input-field[contenteditable],.chat-input-form [contenteditable]")].find(e => e.getClientRects().length && !e.closest("[id*=Message i],[id*=PM i],[class*=pm-]"));
     el = c || null; }   // 09.12: общий чат Чатура — только поле во вкладке «ЧАТ», не в личке (MESSAGES)
@@ -21,7 +23,7 @@ async (a) => {
   return el; };
   // 09.12 владелец «бот срёт ему в личку»: после эксклюзива на Стрипе открытой остаётся вкладка привата (ник) → общего поля нет →
   // текст для общего чата уходил в ЕГО приват. Общий чат = сперва вкладка «Паблик»; в поле привата — только если вкладки «Паблик» нет вовсе.
-  if (P === "sc") { const pub = [...document.querySelectorAll(".model-chat-nav-item")].find(e => e.getClientRects().length && /^\s*(Паблик|Public)\s*$/i.test(e.textContent || ""));
+  if (P === "sc" && !a.priv) { const pub = [...document.querySelectorAll(".model-chat-nav-item")].find(e => e.getClientRects().length && /^\s*(Паблик|Public)\s*$/i.test(e.textContent || ""));
     if (pub && !/selected/.test(pub.className)) { pub.click(); await new Promise(r => setTimeout(r, 900)); }
     if (pub) a.nopriv = true; }
   if (P === "cb") { const ct = document.querySelector(".chat-tab-default, #chat-tab-default");

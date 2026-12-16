@@ -2247,7 +2247,7 @@ async function privSay(ownerText, op, fromHub) {
   }
   const m = { me: true, by: ownerText ? "Админ" : "", p, text, out, t: new Date().toTimeString().slice(0, 5), st: "⏳", id: "s" + Date.now(), pend: !ownerText }; PRIVMSG.push(m); privShowChat();
   if (m.pend) { await new Promise(z => setTimeout(z, 3000)); if (m.cancel) return; m.pend = false; privShowChat(); }
-  await sayQ(p, m.id, out); if (RSAID[m.id]) { m.st = RSAID[m.id] === "ok" ? "✓ ушло" : "⚠ " + RSAID[m.id]; privShowChat(); }   // 06.12: было всегда «⚠ не ответила» через 8 с, хотя ушло
+  await sayQ(p, m.id, out, 1); if (RSAID[m.id]) { m.st = RSAID[m.id] === "ok" ? "✓ ушло" : "⚠ " + RSAID[m.id]; privShowChat(); }   // 06.12: было всегда «⚠ не ответила» через 8 с, хотя ушло
   admEv((ownerText ? "🔒 Админ написал в приват: " : "🔒 написала в приват: ") + text); setTimeout(admSend, 1500);
   setTimeout(() => { if (m.st === "⏳") { m.st = "⚠ страница сайта не ответила — напиши там"; privShowChat(); panErr("приват " + (PN_ERR[p] || p), "страница сайта не ответила за 8 с"); } }, 8000);
 }
@@ -2321,22 +2321,22 @@ setInterval(() => { if (PAIDQ.length && Date.now() - PAIDBEEP > 12000) { ding();
 // 25.11: общий чат — сразу в её вкладку эфира (помощник exec), без постоянного скрипта на странице; не вышло — старый путь через сервер
 const SAY_RE = [["lf", /^https:\/\/lf-mirror\.videorils\.workers\.dev\/broadcast/], ["cb", /^https:\/\/([^/]*\.)?chaturbate\.com\/b\//], ["sc", /^https:\/\/([^/]*\.)?(stripchat|mywebcamroom)\.com\/(.*broadcast|_?skitlstrynka)/i], ["bc", /^https:\/\/([^/]*\.)?bongamodels\.com\/console/], ["mv", /^https:\/\/www\.manyvids\.com\/live\/cam\/bad_secret/i], ["c4", /^https:\/\/[^/]*cam4\.com\/broadcast/]];
 let SAYJS = "";
-async function sayDirect(p, text) {
+async function sayDirect(p, text, priv) {
   if (HV < 2 || !port) return null;
   if (!SAYJS) try { SAYJS = await (await fetch("sites/say_direct.js?v=" + Date.now(), { cache: "no-store" })).text(); } catch (e) { return null; }
   const tabs = await call("api", { fn: "tabs.query", args: [{}] }); if (!Array.isArray(tabs)) return null;
   const re = (SAY_RE.find(x => x[0] === p) || [])[1], t = re && tabs.find(t => !t.discarded && re.test(t.url || "")); if (!t) return null;
-  const code = "(async()=>{try{return await (" + SAYJS + ")(" + JSON.stringify({ p, text }) + ")}catch(e){return {ok:false,err:String(e&&e.message||e)}}})()";
+  const code = "(async()=>{try{return await (" + SAYJS + ")(" + JSON.stringify(priv ? { p, text, priv: 1 } : { p, text }) + ")}catch(e){return {ok:false,err:String(e&&e.message||e)}}})()";
   const r = await call("exec", { tab: t.id, world: "MAIN", code }, 20000); const x = Array.isArray(r) ? r[0] : null;
   return x && x.res && x.res[0] ? x.res[0] : null;
 }
 // 06.12 владелец «одно ушло, второе нет — нельзя так»: два сообщения подряд шли в поле чата одновременно и мешали друг другу.
 // Теперь по очереди (на каждую площадку своя очередь) и одна повторная попытка, если страница не ответила/не нашла поле.
 const SAYCH = {};
-function sayQ(p, id, text) { const r = (SAYCH[p] || Promise.resolve()).then(() => sayQ1(p, id, text)).catch(() => {}); SAYCH[p] = r.then(() => new Promise(z => setTimeout(z, 400))); return r; }
-async function sayQ1(p, id, text) {
-  try { let v = await sayDirect(p, text);
-    if (!v || (!v.ok && !/в поле, но не ушёл/.test(v.err || ""))) { await new Promise(z => setTimeout(z, 1500)); v = await sayDirect(p, text) || v; }
+function sayQ(p, id, text, priv) { const r = (SAYCH[p] || Promise.resolve()).then(() => sayQ1(p, id, text, priv)).catch(() => {}); SAYCH[p] = r.then(() => new Promise(z => setTimeout(z, 400))); return r; }
+async function sayQ1(p, id, text, priv) {
+  try { let v = await sayDirect(p, text, priv);
+    if (!v || (!v.ok && !/в поле, но не ушёл/.test(v.err || ""))) { await new Promise(z => setTimeout(z, 1500)); v = await sayDirect(p, text, priv) || v; }
     if (v) { const w = WSAY[id]; if (w) { w.st = v.ok ? "✅" : "⚠ " + (v.err || "не ушло"); wallShow(true); } if (!v.ok) panErr("текст в чат " + (PN_ERR[p] || p || "") + " не ушёл", v.err || "не ушло"); RSAID[id] = v.ok ? "ok" : (v.err || "не ушло");
       fetch("https://alicia-hub.workadult.pro/lk/say?res=1", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, ok: !!v.ok, err: v.err || "" }) }).catch(() => {});
       if (v.ok) return; } } catch (e) {}
