@@ -384,6 +384,29 @@ setInterval(async () => { if (!ok) return; const st = await req("GetStreamStatus
   $("#b-go").disabled = !!st.outputActive; $("#b-pause").textContent = isPause(s) ? "▶ Вернуться" : "⏸ Пауза";
   }, 2000);   // 26.11 владелец: «Сохранить видео» непонятно — эфир не заканчивается, кончается только запись
 // 24.11 владелец: битрейт упал и эфир тупит ~30 сек подряд → подсказка «перезагрузи ПК и роутер» с кнопкой ОК (не во время привата, не чаще раза в 15 мин)
+// 16.12 владелец: «на Стрипе вылезло „Опаньки“ и белый фон, я перезагрузил — снова Стрип; боту надо видеть такой разрыв и самому перезагружать».
+// «Опаньки» = упала вкладка браузера (память/видео). Раз в 30 с проверяем вкладки площадок: код в вкладке не выполняется 2 раза подряд
+// (ошибка «Cannot access contents» / «crashed» / нет ответа) или адрес chrome-error → перезагружаем вкладку сами, пишем админу и в журнал хаба.
+const TABDEAD = {}, TABRL = {};
+setInterval(async () => { if (HV < 2 || !port) return;
+  let t; try { t = await call("api", { fn: "tabs.query", args: [{}] }, 10000); } catch (e) { return; } if (!Array.isArray(t)) return;
+  for (const x of t) { const u = x.url || "", pend = x.pendingUrl || "";
+    if (!/^https:\/\/([a-z]+\.)?(stripchat|chaturbate|bongacams|manyvids|loyalfans|cam4)\.com\//i.test(u) && !/^chrome-error:/.test(u)) continue;
+    if (x.discarded || x.status === "loading") { TABDEAD[x.id] = 0; continue; }
+    let bad = /^chrome-error:/.test(u) || /^chrome-error:/.test(pend);
+    if (!bad) { let r = null; try { r = await call("exec", { tab: x.id, world: "MAIN", code: "(()=>document.readyState)()" }, 8000); } catch (e) { r = { error: String(e) }; }
+      const ok = Array.isArray(r) && r[0] && Array.isArray(r[0].res) && r[0].res.some(v => v != null);
+      const er = JSON.stringify(r || {}).slice(0, 200);
+      bad = !ok && /Cannot access contents|crash|No tab with id|Frame with ID|error page|chrome-error|timeout|не ответ/i.test(er); }
+    if (!bad) { TABDEAD[x.id] = 0; continue; }
+    TABDEAD[x.id] = (TABDEAD[x.id] || 0) + 1; if (TABDEAD[x.id] < 2 || Date.now() - (TABRL[x.id] || 0) < 120000) continue;
+    const rl = (TABRL["n" + x.id] || []).filter(z => Date.now() - z < 900000); if (rl.length >= 3) { panErr("вкладка площадки", "падает 3-й раз за 15 мин — больше сама не перезагружаю, нужен перезапуск браузера/ПК"); continue; } rl.push(Date.now()); TABRL["n" + x.id] = rl;
+    TABRL[x.id] = Date.now(); TABDEAD[x.id] = 0;
+    try { await call("api", { fn: "tabs.reload", args: [x.id] }, 10000); } catch (e) {}
+    const site = (u.match(/(stripchat|chaturbate|bongacams|manyvids|loyalfans|cam4)/i) || ["", "площадки"])[1];
+    admEv("🔄 вкладка " + site + " упала («Опаньки»/белый экран) — перезагрузила сама. Память ПК свободно: " + (PCINFO && PCINFO.memFreeMB || "?") + " МБ, загрузка " + (PCINFO && PCINFO.cpu || "?") + "%");
+    try { panErr("вкладка " + site, "упала («Опаньки») — перезагрузила; ПК: " + (PCINFO ? PCINFO.cpu + "% / свободно " + PCINFO.memFreeMB + " МБ" : "?")); } catch (e) {} }
+}, 30000);
 let LOWN = 0, LOWAT = 0, PCINFO = null, PCTABS = null, AWAKE = null;
 // помощник 2.0: загрузка её ПК раз в 20 сек (видно владельцу) + не даём ПК/экрану уснуть, пока идёт эфир
 setInterval(async () => { if (HV < 2 || !port) return; const r = await call("sys"); if (r && !r.error) PCINFO = r;
