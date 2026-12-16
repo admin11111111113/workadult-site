@@ -321,7 +321,7 @@ async function hpCall(qs) { try { return await (await fetch(HPAPI + (qs ? "?" + 
 // 16.12 владелец: «в админку тоже оценку модели; настройки, платящие, фото и видео — в одно меню»
 window.esc = window.esc || (t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]));
 let AUDT = null;
-async function audCall(op) { try { return await (await fetch(HUBH() + "/lk/audit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ w: "alicia-panel", op }) })).json(); } catch (e) { return null; } }
+async function audCall(op) { try { return await (await fetch(HUBH() + "/lk/audit", { method: "POST", headers: { "content-type": "application/json", "x-k": localStorage.admk || "" }, body: JSON.stringify({ w: "alicia-panel", op }) })).json(); } catch (e) { return null; } }
 function audLi(a) { return (a || []).map(x => `<li style="margin:3px 0">${esc(String(x))}</li>`).join(""); }
 function audDraw(j) {
   const b = $("#audb"); if (!b) return;
@@ -360,7 +360,7 @@ function audDraw(j) {
   b.innerHTML = h;
 }
 async function audAbout() { const about = {}; document.querySelectorAll("#audab textarea[data-k]").forEach(t => about[t.dataset.k] = t.value);
-  const j = await (async () => { try { return await (await fetch(HUBH() + "/lk/audit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ w: "alicia-panel", op: "about_save", about }) })).json(); } catch (e) { return null; } })();
+  const j = await (async () => { try { return await (await fetch(HUBH() + "/lk/audit", { method: "POST", headers: { "content-type": "application/json", "x-k": localStorage.admk || "" }, body: JSON.stringify({ w: "alicia-panel", op: "about_save", about }) })).json(); } catch (e) { return null; } })();
   $("#audabm").textContent = j && j.ok ? "✅ сохранено — бот уже знает" : "⚠️ не сохранилось, попробуй ещё раз"; }
 async function audOpen() {
   let o = $("#audbox");
