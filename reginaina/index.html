@@ -2350,7 +2350,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 378;
+const PANEL_V = 379;
 var PANEL_T0 = Date.now();   // 14.12: время загрузки панели (см. privOn)
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
@@ -2459,7 +2459,7 @@ async function techSend() {
 // 07.12 владелец: «📊 Оценка профиля» — нажала, бот сам изучает её (манера, прайс, на что согласна, платящие, заработок) и показывает отчёт с планом
 const AUD_URL = "https://reginaina-hub.workadult.pro/lk/audit";
 let AUDT = 0;
-async function audCall(op) { try { return await (await fetch(AUD_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ w: "alicia-panel", op }) })).json(); } catch (e) { return null; } }
+async function audCall(op, x) { try { return await (await fetch(AUD_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ w: "alicia-panel", op }, x || {})) })).json(); } catch (e) { return null; } }
 function audLi(a) { return (a || []).map(x => `<li style="margin:3px 0">${esc(String(x))}</li>`).join(""); }
 function audDraw(j) {
   const b = $("#audb"); if (!b) return;
@@ -2490,13 +2490,30 @@ function audDraw(j) {
             ` Чаще всего возвращаются те, кто ушёл недавно.`; })()}</div>
         <div style="font-size:13px;display:flex;gap:14px;flex-wrap:wrap"><span><b style="color:#5c5">■</b> вернули ${bk}% (${w.back})</span><span><b style="color:#e9a23b">■</b> написали, ждём ${wr}% (${w.wrote - w.back})</span><span><b style="color:#888">■</b> ещё не писали ${rest}% (${w.gone - w.wrote})</span></div>
         ${hs.length > 1 ? `<div style="display:flex;align-items:flex-end;gap:3px;height:46px;margin-top:10px">${hs.map(([d, v]) => `<div title="${d}: вернули ${v.back}, написали ${v.wrote}" style="flex:1;background:#5c5;min-height:2px;height:${Math.round(v.back / mx * 100)}%;border-radius:2px 2px 0 0"></div>`).join("")}</div><div style="font-size:11px;color:#9aa">вернули по дням (обновляется каждый день)</div>` : `<div style="font-size:11px;color:#9aa;margin-top:6px">график по дням появится с завтрашнего дня</div>`}</div>`; }
-    h += sec("💬 Как ты общаешься (бот это перенял)", r.voice) + sec("💰 Твой прайс", r.menu) + lst("✅ Что делаешь", r.agrees) + lst("⛔ Чего не делаешь", r.no);
+    h += sec("💬 Как ты общаешься (бот это перенял)", r.voice) + sec("💰 Твой прайс", r.menu) + (j.acts ? "" : lst("✅ Что делаешь", r.agrees) + lst("⛔ Чего не делаешь", r.no));
   }
+  if (j.acts) h += audActs(j.acts);
   h += `<div id="audab" style="margin-top:14px;background:#222;border-radius:10px;padding:10px"><b>📝 О себе</b> <span style="color:#9aa;font-size:13px">— это бот будет знать и рассказывать фанам</span>` +
     (j.about_q || []).map(([k, t]) => `<div style="margin-top:8px"><div style="font-size:13px;color:#bbb">${esc(t)}</div><textarea data-k="${k}" style="width:100%;box-sizing:border-box;min-height:38px;padding:6px 8px;border-radius:8px;border:0;background:#2b2b2b;color:#fff;font-size:14px">${esc(ab[k] || "")}</textarea></div>`).join("") +
     `<div style="margin-top:8px;display:flex;gap:8px;align-items:center"><button onclick="audAbout()" style="background:#2e9e4f;color:#fff;font-weight:700">💾 Сохранить</button><span id="audabm" style="color:#9aa;font-size:13px">${ab.at ? "сохранено " + esc(ab.at) : ""}</span></div></div>`;
   b.innerHTML = h;
 }
+// 16.12 владелец: «сквирт не делает, а она делает — галочками, чтобы могла ответить и изменить, что делает, что не делает»
+let AUDA = null, AUDA_DIRTY = false;
+function audActs(a) {
+  if (!AUDA_DIRTY || !AUDA) AUDA = (a.list || []).map(x => [x[0], x[1], x[2]]);
+  const ic = v => v === true ? "✅" : v === false ? "⛔" : "▫️", bg = v => v === true ? "#1f4d2c" : v === false ? "#5a2626" : "#2b2b2b";
+  return `<div id="audacts" style="margin:12px 0;background:#222;border-radius:10px;padding:10px"><b>✅ Что делаешь / ⛔ чего не делаешь</b>
+    <div style="color:#9aa;font-size:13px;margin:4px 0 8px">Нажимай: ✅ делаю → ⛔ не делаю → ▫️ не знаю. Бот предлагает фанам только то, что с ✅.</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">${AUDA.map((x, i) => `<button onclick="audActT(${i})" style="background:${bg(x[2])};color:#fff;border:0;border-radius:8px;padding:7px 10px;font-size:14px">${ic(x[2])} ${esc(x[1])}</button>`).join("")}</div>
+    <div style="margin-top:8px;display:flex;gap:8px;align-items:center"><button onclick="audActSave()" style="background:#2e9e4f;color:#fff;font-weight:700">💾 Сохранить галочки</button><span id="audactm" style="color:#9aa;font-size:13px">${AUDA_DIRTY ? "есть изменения — нажми «Сохранить»" : (a.at ? "сохранено " + esc(a.at) : "")}</span></div></div>`;
+}
+function audActT(i) { const x = AUDA[i]; x[2] = x[2] === true ? false : x[2] === false ? null : true; AUDA_DIRTY = true;
+  const el = $("#audacts"); if (el) el.outerHTML = audActs({}); }
+async function audActSave() { const acts = {}; AUDA.forEach(x => { if (x[2] !== null) acts[x[0]] = x[2]; });
+  const j = await audCall("acts_save", { acts });
+  if (j && j.ok) { AUDA_DIRTY = false; const el = $("#audacts"); if (el) el.outerHTML = audActs(j.acts); $("#audactm").textContent = "✅ сохранено — бот уже знает"; }
+  else $("#audactm").textContent = "⚠️ не сохранилось, попробуй ещё раз"; }
 async function audAbout() { const about = {}; document.querySelectorAll("#audab textarea[data-k]").forEach(t => about[t.dataset.k] = t.value);
   const j = await (async () => { try { return await (await fetch(AUD_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ w: "alicia-panel", op: "about_save", about }) })).json(); } catch (e) { return null; } })();
   $("#audabm").textContent = j && j.ok ? "✅ сохранено — бот уже знает" : "⚠️ не сохранилось, попробуй ещё раз"; }
