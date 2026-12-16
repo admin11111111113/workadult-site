@@ -1602,13 +1602,24 @@ function sndOpen() {   // 16.12 владелец: громкость уведо�
   b = document.createElement("div"); b.id = "sndbox";
   b.style.cssText = "position:fixed;top:60px;right:16px;z-index:60;background:#1d2130;border:2px solid #7c5cff;border-radius:14px;padding:14px 16px;width:340px;box-shadow:0 8px 30px #000a;font-size:16px";
   const v = Math.round(window.SNDVOL * 100), m = privMode();
-  const vb = x => `<button onclick="setVol(${x / 100});sndOpen();sndOpen();ding()" style="flex:1;padding:8px 0;border-radius:8px;border:0;font-weight:700;${v === x ? "background:#7c5cff;color:#fff" : "background:#3a3f52;color:#ddd"}">${x ? x + "%" : "🔇"}</button>`;
-  const mb = (k, t) => `<label style="display:block;margin:6px 0;cursor:pointer"><input type="radio" name="pvm" ${m === k ? "checked" : ""} onchange="localStorage.setItem('privmode','${k}')"> ${t}</label>`;
+  const vb = x => `<button onclick="setVol(${x / 100});sndPush();sndOpen();sndOpen();ding()" style="flex:1;padding:8px 0;border-radius:8px;border:0;font-weight:700;${v === x ? "background:#7c5cff;color:#fff" : "background:#3a3f52;color:#ddd"}">${x ? x + "%" : "🔇"}</button>`;
+  const mb = (k, t) => `<label style="display:block;margin:6px 0;cursor:pointer"><input type="radio" name="pvm" ${m === k ? "checked" : ""} onchange="localStorage.setItem('privmode','${k}');sndPush()"> ${t}</label>`;
   b.innerHTML = `<div style="display:flex;align-items:center;margin-bottom:8px"><b style="flex:1;font-size:18px">🔔 Звук и уведомления</b><button onclick="sndOpen()">✕</button></div>
     <div style="color:#aab;margin-bottom:6px">Громкость звуков панели</div><div style="display:flex;gap:6px;margin-bottom:12px">${[0, 25, 50, 75, 100].map(vb).join("")}</div>
     <div style="color:#aab">Когда просят приват</div>${mb("note", "Только уведомление сбоку экрана")}${mb("full", "Уведомление + звонок + окно «Принять / Отклонить»")}`;
   document.body.appendChild(b);
 }
+// 16.12 владелец «девочка регулирует — и я должен регулировать»: настройки звука лежат на хабе, панель их подтягивает (кто менял последним — тот и прав)
+const SNDURL = "https://reginaina-hub.workadult.pro/lk/snd";
+async function sndPush() { try { const j = await (await fetch(SNDURL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ w: "alicia-panel", vol: window.SNDVOL, privmode: privMode() }) })).json(); if (j && j.ts) localStorage.setItem("snd_ts", j.ts); } catch (e) {} }
+async function sndPull() { try { const j = await (await fetch(SNDURL, { cache: "no-store" })).json();
+  if (!j || !j.ts) return sndPush();                                         // на хабе ещё пусто — отдаём её текущие
+  if (+j.ts <= +(localStorage.getItem("snd_ts") || 0)) return;
+  if (j.vol != null && +j.vol !== window.SNDVOL) setVol(+j.vol);
+  if (j.privmode) localStorage.setItem("privmode", j.privmode);
+  localStorage.setItem("snd_ts", j.ts);
+  if (document.getElementById("sndbox")) { sndOpen(); sndOpen(); } } catch (e) {} }
+setTimeout(sndPull, 3000); setInterval(sndPull, 20000);
 function privHide() { PRIVREQ = null; $("#priv").style.display = "none"; }
 async function privAns(act) {
   if (!PRIVREQ) return; $("#privst").textContent = act === "accept" ? "⏳ принимаю на сайте…" : "⏳ отклоняю…";
@@ -2371,7 +2382,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 383;
+const PANEL_V = 384;
 var PANEL_T0 = Date.now();   // 14.12: время загрузки панели (см. privOn)
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {

@@ -48,6 +48,7 @@ html.light{background:#fff}html.light body{background:#ecedf3}html.light body>*:
 <div id="herv">
 <div id="top">
  <div class="pl"><span class="dot" id="d-on"></span>Её панель<small id="s-on">…</small></div>
+ <div class="pl" style="cursor:pointer" onclick="sndAdm()" title="громкость её панели и как ей сообщать о привате — то же, что у неё в 🔔">🔔 Звук у неё<small id="s-snd">…</small></div>
  <div class="pl"><span class="dot" id="d-obs"></span>OBS<small id="s-obs">…</small></div>
  <div class="pl"><span class="dot" id="d-ext"></span>Помощник<small id="s-ext">…</small></div>
  <div class="pl"><span class="dot" id="d-lov"></span>🎀 Lovense<small id="s-lov">…</small></div>
@@ -167,6 +168,26 @@ function monthGoal(ym) {
   const [y, m] = ym.split("-").map(Number), dim = new Date(y, m, 0).getDate(), d0 = +st.slice(8, 10);
   return Math.max(1, Math.round(g * (dim - d0 + 1) / dim));
 }
+// 16.12 владелец «девочка регулирует — и я должен»: те же настройки, что в её панели (🔔 звук), через хаб
+let SNDA = null;
+async function sndAdmLoad(set) {
+  if (!localStorage.admk) return;
+  try { const r = await fetch(HUBH() + "/lk/snd", set ? { method: "POST", headers: { "x-k": localStorage.admk, "content-type": "application/json" }, body: JSON.stringify(set) } : { cache: "no-store" }); SNDA = r.ok ? await r.json() : null; } catch (e) { SNDA = null; }
+  const v = document.getElementById("s-snd");
+  if (v) v.textContent = SNDA && SNDA.ts ? (SNDA.vol === 0 ? "🔇" : Math.round((SNDA.vol ?? 0.5) * 100) + "%") + " · " + (SNDA.privmode === "full" ? "звонок+окно" : "уведомление") : "нет данных";
+  if (document.getElementById("sndadm")) sndAdmDraw();
+}
+function sndAdm() { let b = document.getElementById("sndadm"); if (b) { b.remove(); return; } b = document.createElement("div"); b.id = "sndadm";
+  b.style.cssText = "position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:80;background:#1d2130;color:#fff;border:2px solid #7c5cff;border-radius:14px;padding:14px 16px;width:360px;box-shadow:0 8px 30px #000a;font-size:15px";
+  document.body.appendChild(b); sndAdmDraw(); sndAdmLoad(); }
+function sndAdmDraw() { const b = document.getElementById("sndadm"); if (!b) return; const j = SNDA || {}, v = Math.round((j.vol ?? 0.5) * 100), m = j.privmode || "note";
+  const vb = x => `<button onclick="sndAdmLoad({vol:${x / 100}})" style="flex:1;padding:8px 0;border-radius:8px;border:0;font-weight:700;${v === x ? "background:#7c5cff;color:#fff" : "background:#3a3f52;color:#ddd"}">${x ? x + "%" : "🔇"}</button>`;
+  const mb = (k, t) => `<label style="display:block;margin:6px 0;cursor:pointer"><input type="radio" name="pvma" ${m === k ? "checked" : ""} onchange="sndAdmLoad({privmode:'${k}'})"> ${t}</label>`;
+  b.innerHTML = `<div style="display:flex;align-items:center;margin-bottom:8px"><b style="flex:1;font-size:17px">🔔 Звук в её панели</b><button onclick="sndAdm()">✕</button></div>
+    <div style="color:#aab;margin-bottom:6px">Громкость звуков её панели</div><div style="display:flex;gap:6px;margin-bottom:12px">${[0, 25, 50, 75, 100].map(vb).join("")}</div>
+    <div style="color:#aab">Когда её просят в приват</div>${mb("note", "Только уведомление сбоку экрана")}${mb("full", "Уведомление + звонок + окно «Принять / Отклонить»")}
+    <div style="color:#778;font-size:12px;margin-top:8px">${j.ts ? "последней меняла " + (j.by === "owner" ? "админка" : "она сама") + " · " + new Date(+j.ts).toLocaleString("ru") : ""}. У неё применится за ~20 с.</div>`; }
+setTimeout(sndAdmLoad, 3000); setInterval(sndAdmLoad, 60000);
 function liveBat() {
   const r = PRIVD && PRIVD.m, g = (PRIVD && +PRIVD.goal) || monthGoal(new Date().getFullYear() + "-" + String(new Date().getMonth() + 1).padStart(2, "0"));   // 16.12: цель — как у модели (её настройка «часов в месяц») if (!r) { $("#livebatt").textContent = ""; return; }
   const h = r.min / 60, pc = Math.min(100, h / g * 100);
