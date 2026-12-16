@@ -168,7 +168,7 @@ function monthGoal(ym) {
   return Math.max(1, Math.round(g * (dim - d0 + 1) / dim));
 }
 function liveBat() {
-  const r = PRIVD && PRIVD.m, g = monthGoal(new Date().getFullYear() + "-" + String(new Date().getMonth() + 1).padStart(2, "0")); if (!r) { $("#livebatt").textContent = ""; return; }
+  const r = PRIVD && PRIVD.m, g = (PRIVD && +PRIVD.goal) || monthGoal(new Date().getFullYear() + "-" + String(new Date().getMonth() + 1).padStart(2, "0"));   // 16.12: цель — как у модели (её настройка «часов в месяц») if (!r) { $("#livebatt").textContent = ""; return; }
   const h = r.min / 60, pc = Math.min(100, h / g * 100);
   $("#livebatt").textContent = Math.floor(h) + " из " + g + " ч";   // 07.12 владелец: прямо в батарейке «сколько из скольки»; до 1/3 красная, до 2/3 жёлтая, дальше зелёная
   $("#livebat").title = `с 1-го числа в эфире ${privFmt(r.min)} из ${g} ч — заполнено ${Math.floor(pc)}%`;
