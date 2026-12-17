@@ -285,6 +285,17 @@ function hint(t) { const h = $("#hint"); h.innerHTML = t; h.style.display = t ? 
   b.style.cssText = "float:right;cursor:pointer;font-size:22px;line-height:1;margin:-4px 0 4px 10px;color:#fff;opacity:.8";
   b.onclick = () => { HINTX = tx; hintOff(); }; h.prepend(b); try { linkNicks(h); } catch (e) {}
   clearTimeout(HINTT); HINTT = setTimeout(hintOff, 180000); }
+// 17.12 владелец «Регина жмёт Стоп — эфир не останавливается»: её браузер (ShineBrowser) глушит окно confirm() — оно сразу
+// возвращает «нет», кнопка молча ничего не делала (7 нажатий за 4 мин). ask(): если confirm ответил «нет» быстрее, чем человек
+// успел бы нажать (<350 мс), — окно заглушено, спрашиваем своим окном внутри панели.
+function ask(msg) { const t0 = Date.now(); let r = false; try { r = confirm(msg); } catch (e) {}
+  if (r || Date.now() - t0 > 350) return Promise.resolve(r);
+  return new Promise(z => { const d = document.createElement("div");
+    d.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:2147483647;display:flex;align-items:center;justify-content:center";
+    d.innerHTML = '<div style="background:#222;color:#fff;padding:22px 26px;border-radius:12px;font-size:20px;max-width:420px;text-align:center;box-shadow:0 4px 30px #000"><div style="margin-bottom:18px"></div><button style="font-size:20px;padding:8px 26px;margin:0 8px;background:#27ae60;color:#fff;border:0;border-radius:8px;cursor:pointer">Да</button><button style="font-size:20px;padding:8px 26px;margin:0 8px;background:#555;color:#fff;border:0;border-radius:8px;cursor:pointer">Нет</button></div>';
+    d.querySelector("div div").textContent = msg; const [y, n] = d.querySelectorAll("button");
+    const end = v => { d.remove(); z(v); }; y.onclick = () => end(true); n.onclick = () => end(false); d.onclick = e => { if (e.target === d) end(false); };
+    document.body.appendChild(d); y.focus(); }); }
 function hintOff() { clearTimeout(HINTT); $("#hint").innerHTML = ""; $("#hint").style.display = "none"; }   // 24.11 владелец: пустую рамку «подсказки появятся тут» не показывать
 function dot(k, on, txt) { $("#d-" + k).className = "dot " + (on ? "ok" : "no"); if (txt !== undefined && $("#s-" + k)) $("#s-" + k).textContent = txt; }
 
@@ -719,7 +730,7 @@ function goUi(p) { const b = $("#go-" + p); if (!b) return; const on = !!(LIVE[p
 async function siteGoLive(p) {
   const g = GOL[p]; if (!g || GOBUSY[p]) return;
   const on = !(LIVE[p] && LIVE[p].on);
-  if (!on && !confirm("Закончить эфир на " + g.n + "?")) return;
+  if (!on && !await ask("Закончить эфир на " + g.n + "?")) return;
   GOBUSY[p] = Date.now(); goUi(p);
   try {
     const r = await goExec(p, { on });
@@ -932,16 +943,24 @@ setInterval(() => {                                                 // чере�
 }, 5000);
 // 15.12 владелец «когда она нажала стоп — все площадки должны остановиться и сами не включаться»: OBS гасит Чатур/Стрип/Бонгу/Cam4,
 // а LoyalFans и ManyVids идут с камеры браузера — их останавливаем кнопкой на их страницах. Хаб видит, что OBS не шлёт, и сам ничего не включает.
-async function stopLive() { if (!confirm("Закончить эфир?")) return;
-  try { await req("StopStream"); } catch (e) {}
-  hint("Эфир закончен — останавливаю площадки…");
+async function stopLive() { if (!await ask("Закончить эфир?")) return;
+  // 17.12: проверяем, что OBS правда остановился; нет — повтор и видимая ошибка (раньше глоталось молча)
+  let obsMsg = "";
+  if (!ok) obsMsg = "⚠ OBS не подключён к панели — останови трансляцию прямо в OBS";
+  else { try { await Promise.race([req("StopStream"), new Promise(z => setTimeout(z, 8000))]); } catch (e) {}
+    let act = true; for (let i = 0; i < 6 && act; i++) { await new Promise(z => setTimeout(z, 1000)); try { const st = await req("GetStreamStatus"); act = !!st.outputActive; } catch (e) {} }
+    if (act) { const r = await reqS("StopStream"), s = r.requestStatus || {}; await new Promise(z => setTimeout(z, 2000));
+      try { act = !!(await req("GetStreamStatus")).outputActive; } catch (e) {}
+      if (act) obsMsg = "⚠ OBS не остановился" + (s.comment ? " (" + s.comment + ")" : "") + " — нажми «Остановить трансляцию» прямо в OBS"; } }
+  if (obsMsg) admEv("⛔ стоп: " + obsMsg);
+  hint((obsMsg ? esc(obsMsg) + "<br>" : "") + "Эфир закончен — останавливаю площадки…");
   const res = [];
   for (const p of ["sc", "lf", "mv"]) { if (!plOn(p)) continue;
     try { GOBUSY[p] = Date.now(); const r = await goExec(p, { on: false }, 30000);
       if (r.ok || r.notab) liveSet(p, "tab", false, "стоп"); res.push(GOL[p].n + ": " + (r.notab ? "не открыт" : r.already ? "уже не в эфире" : r.ok ? "остановлен" : "⚠ " + (r.err || "не вышло")));
     } catch (e) { res.push(GOL[p].n + ": ⚠ " + String(e && e.message || e)); } finally { GOBUSY[p] = 0; goUi(p); } }
   admEv("⏹ Эфир закончен: " + res.join(" · "));
-  hint("Эфир закончен. Отдыхай 💜<br>" + esc(res.join(" · ")));
+  hint((obsMsg ? esc(obsMsg) + "<br>" : "Эфир закончен. Отдыхай 💜<br>") + esc(res.join(" · ")));
 }
 const isPause = s => s === PAUSE || /^brb$/i.test(s || "");   // 25.11 владелец: «Пауза» = её сцена brb
 // 25.11 владелец: на паузе звук выключен (микрофон и звук ПК), «Вернуться» — включаем обратно только то, что выключили мы
@@ -1566,7 +1585,7 @@ function lovCtl(m) {
   el.querySelector("span").innerHTML = (m.on ? "🎮 <b>Мембер управляет игрушкой</b>" : "🎮 Ссылка управления создана, ждём мембера") + (m.code ? " · код <b>" + esc(m.code) + "</b>" : "") +
     (m.timer ? " · ⏱ <b>" + esc(m.timer) + "</b>" : "") + (m.limit ? " · " + esc(m.limit) : "") + ((m.toys || []).length ? "<br><small>" + esc(m.toys.join(" · ")) + "</small>" : "");
 }
-async function lovStop() { if (!LOVCTL || !confirm("Закончить управление игрушкой?")) return;
+async function lovStop() { if (!LOVCTL || !await ask("Закончить управление игрушкой?")) return;
   try { await fetch("https://alicia-hub.workadult.pro/lk/pcmd?p=" + LOVCTL.p, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ w: "alicia-panel", act: "lovstop" }) }); hint("⏳ Заканчиваю управление…"); } catch (e) {} }
 // ── ПРИВАТ: запрос с сайта → большое окно тут; «Принять/Отклонить» уходит на сайт (golive.js нажмёт кнопку сам)
 let PRIVREQW = {}, PRIVREQ = null, PRIVLIVE = {}, PORDER = [], PSEL = "", PUNREAD = {};
@@ -1679,7 +1698,7 @@ function pvBefore(p, t) {
 // 08.12 владелец: «кнопку закончить приват самой» — команда странице сайта (golive.js жмёт «Покинуть приватное шоу» и подтверждение)
 const PVSTOP = {};
 async function privStop(p) {
-  if (!PRIVLIVE[p] || !confirm("Закончить приват на " + (PN4[p] || p) + "?")) return;
+  if (!PRIVLIVE[p] || !await ask("Закончить приват на " + (PN4[p] || p) + "?")) return;
   PVSTOP[p] = Date.now(); privBarDraw();
   try { await fetch("https://alicia-hub.workadult.pro/lk/pcmd?p=" + p, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ w: "alicia-panel", act: "endpriv" }) }); }
   catch (e) { delete PVSTOP[p]; privBarDraw(); admEv("⚠ нет связи — закончи приват на сайте"); return; }
@@ -1924,7 +1943,7 @@ function custRender() {
 async function custUp(id, inp) {
   const f = inp.files && inp.files[0]; if (!f) return;
   const c = CUSTS.find(x => x.id === id) || {};
-  if (!confirm(`Отправить это видео (${Math.round(f.size / 1048576)} МБ) для ${c.who}?`)) return;
+  if (!await ask(`Отправить это видео (${Math.round(f.size / 1048576)} МБ) для ${c.who}?`)) return;
   const CH = 20 * 1048576, n = Math.max(1, Math.ceil(f.size / CH)), ext = ((f.name.split(".").pop() || "mp4").toLowerCase().match(/^(mp4|mov|m4v|webm)$/) || ["mp4"])[0];
   CUP[id] = 0; custRender(); admEv("📤 загружает кастом для " + c.who + " (" + Math.round(f.size / 1048576) + " МБ)");
   for (let i = 0; i < n; i++) {
@@ -2025,7 +2044,7 @@ async function verLoad() {
     || '<div style="color:#889;font-size:16px;padding:20px 0">Пока пусто — нажми «⬆ Загрузить».</div>';
 }
 async function verDel(f) {
-  if (!confirm("Удалить этот файл?")) return;
+  if (!await ask("Удалить этот файл?")) return;
   try { await fetch(VDEL, { method: "POST", headers: { "x-w": "alicia-panel", "content-type": "application/json" }, body: JSON.stringify({ f }) }); } catch (e) {}
   verLoad();
 }
@@ -2791,7 +2810,7 @@ function tplDraw(full) {
 }
 async function tplLoad(full) { const j = await audPost({ op: "tpl_get" }); if (j && j.ok) TPL = j; tplDraw(full); }
 async function tplRun() { $("#tplm").textContent = "⏳ начинаю…"; const j = await audPost({ op: "tpl_run" }); if (j && j.ok) TPL = j; else if (j) $("#tplm").textContent = "⚠️ " + (j.err || "не вышло"); tplDraw(true); admEv("✨ нажала «Оформить»"); }
-async function tplUndo() { if (!confirm("Вернуть ботов, тему и меню как было до оформления?")) return; $("#tplm").textContent = "⏳ возвращаю…";
+async function tplUndo() { if (!await ask("Вернуть ботов, тему и меню как было до оформления?")) return; $("#tplm").textContent = "⏳ возвращаю…";
   const j = await audPost({ op: "tpl_undo" }); $("#tplm").textContent = j && j.ok ? "✅ вернула как было" : "⚠️ " + ((j && j.err) || "не вышло"); admEv("↩ вернула оформление как было"); tplLoad(true); }
 async function tplSave() {
   const items = [...document.querySelectorAll("#tplsug tr[data-k]")].filter(r => r.querySelector("input[type=checkbox]").checked).map(r => { const o = { k: r.dataset.k };
