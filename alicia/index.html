@@ -2091,7 +2091,7 @@ async function libUp(inp) {
 let TYPESEEN = new Set(), TYPES = [], TYPEDONE = new Set();
 function typeShow(l) {
   TYPES = l || []; const fresh = TYPES.some(t => !TYPESEEN.has(t.id)); TYPES.forEach(t => TYPESEEN.add(t.id));
-  $("#typing").innerHTML = TYPES.map(t => `<div class="ty"><div class="t1">⌨️ Руки на клавиатуру — пишешь <span style="color:#ffd76a">${esc(t.who)}</span> (${esc(PNAME[t.p] || t.p)})</div>` +
+  $("#typing").innerHTML = TYPES.map(t => t.p === "rec" ? `<div class="ty"><div class="t1">⏺ Запись идёт — снимать дальше?</div><div class="t2">${esc(t.ru)}</div><div class="row"><button class="ok" onclick="typeGo('${esc(t.id)}',1)">✅ Снимать дальше</button><button onclick="typeGo('${esc(t.id)}',0)">⏹ Остановить</button><small>нет ответа — остановлю через ${t.left} сек</small></div></div>` : `<div class="ty"><div class="t1">⌨️ Руки на клавиатуру — пишешь <span style="color:#ffd76a">${esc(t.who)}</span> (${esc(PNAME[t.p] || t.p)})</div>` +
     `<div class="t2">«${esc(t.ru)}»</div><div class="row"><button class="ok" onclick="typeGo('${esc(t.id)}',1)">✅ OK</button><button onclick="typeGo('${esc(t.id)}',0)">✖ не надо</button>` +
     `<small>сам уйдёт через ${t.left} сек</small></div></div>`).join("");
   if (fresh) { admEv("⌨️ подсказка: пишешь " + TYPES.map(t => t.who).join(", ")); try { const a = new AudioContext(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = 990; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.15, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .3); o.start(); o.stop(a.currentTime + .3); } catch (e) {} }
