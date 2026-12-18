@@ -350,6 +350,28 @@ async function camLive() {
   } catch (e) { console.log("camLive", e); }
 }
 setInterval(camLive, 5000);
+// 18.12 владелец: у второй модели видео OBS → наш сервер идёт её домашним интернетом, мимо ВПН (ВПН нужен только сайтам/кам2кам).
+// OBS «Bind IP» = её адрес в домашней сети. Роутер перезагрузился и адрес сменился → панель сама находит новый перед запуском эфира
+// и при долгом переподключении OBS (если старый адрес пропал — ставит новый и перезапускает поток).
+async function lanIp() {
+  try { const ips = new Set(), pc = new RTCPeerConnection({ iceServers: [] }); pc.createDataChannel("x");
+    pc.onicecandidate = e => { if (e.candidate) { const a = e.candidate.candidate.split(" ")[4]; if (/^\d+\.\d+\.\d+\.\d+$/.test(a)) ips.add(a); } };
+    await pc.setLocalDescription(await pc.createOffer()); await new Promise(z => setTimeout(z, 1500)); pc.close();
+    const l = [...ips]; return l.find(a => /^192\.168\./.test(a)) || l.find(a => /^172\.(1[6-9]|2\d|3[01])\./.test(a)) || null;
+  } catch (e) { return null; } }
+async function obsBindLan(why) {
+  if (window.ISALI || !ok) return false;
+  const ip = (await lanIp()) || "default";
+  let cur = ""; try { cur = (await req("GetProfileParameter", { parameterCategory: "Output", parameterName: "BindIP" })).parameterValue; } catch (e) {}
+  if (cur === ip) return false;
+  try { await req("SetProfileParameter", { parameterCategory: "Output", parameterName: "BindIP", parameterValue: ip }); } catch (e) { return false; }
+  admEv("🌐 OBS → сервер через домашний интернет: адрес " + cur + " → " + ip + (why ? " (" + why + ")" : "")); return true; }
+let BINDREC = 0;
+setInterval(async () => { if (window.ISALI || !ok) return; let s; try { s = await req("GetStreamStatus"); } catch (e) { return; }
+  if (!(s && s.outputActive && s.outputReconnecting)) { BINDREC = 0; return; }
+  if (!BINDREC) { BINDREC = Date.now(); return; }
+  if (Date.now() - BINDREC < 30000) return; BINDREC = Date.now();
+  if (await obsBindLan("OBS не может переподключиться")) { try { await reqS("StopStream"); await new Promise(z => setTimeout(z, 3000)); await reqS("StartStream"); } catch (e) {} } }, 10000);
 setInterval(async () => { if (!ok || CAMLIVE) return; const s = await scene(); if (!s) return;
   const im = await req("GetSourceScreenshot", { sourceName: s, imageFormat: "jpg", imageWidth: 960, imageCompressionQuality: 70 });
   if (im.imageData) $("#cam").src = im.imageData; }, 700);
@@ -781,6 +803,7 @@ async function goLive1() {
     hint("⏳ Готовлю сайты (" + [plOn("bc") ? "Bonga — «Начать трансляцию»" : "", plOn("mv") ? "ManyVids" : ""].filter(Boolean).join(", ") + ")… через 12 сек запущу OBS");
     await new Promise(z => setTimeout(z, 12000)); }
   hint("⏳ Запускаю OBS…");
+  await obsBindLan("запуск эфира");
   try { const vc = await req("GetVirtualCamStatus"); if (vc && vc.outputActive === false) { await req("StartVirtualCam"); admEv("📷 включила виртуальную камеру OBS (видео в панели)"); } setTimeout(camLive, 1500); } catch (e) {}   // 16.12 владелец: сначала виртуальная камера, потом эфир — видео в панели всегда
   const r = await reqS("StartStream"), s = r.requestStatus || {};
   if (!s.result && s.code !== 500) return hint("⚠️ OBS не запустил трансляцию: " + esc(s.comment || ("код " + s.code)) + "<br>Проверь в OBS: Настройки → Трансляция → сервис и ключ");
@@ -2436,7 +2459,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 389;
+const PANEL_V = 390;
 var PANEL_T0 = Date.now();   // 14.12: время загрузки панели (см. privOn)
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
