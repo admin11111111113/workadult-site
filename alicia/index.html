@@ -429,7 +429,10 @@ function lowRate(st, kbn) {
   if (!st.outputActive) { LOWN = 0; return; }
   if (st.outputReconnecting || (kbn > 0 && kbn < 3000)) LOWN++; else if (kbn >= 3000) LOWN = 0;
   if (LOWN < 45 || Date.now() - LOWAT < 15 * 60000 || Object.values(PRIVLIVE).some(Boolean) || document.getElementById("lowrate")) return;
-  LOWAT = Date.now(); LOWN = 0; admEv("📉 эфир тормозит: " + (kbn || 0) + " кбит/с — подсказала перезагрузить ПК и роутер");
+  LOWAT = Date.now(); LOWN = 0;
+  // 18.12 владелец: у второй модели окно «перезагрузи ПК и роутер» не показывать (интернет у неё скачет сам, совет бесполезен) — только запись админу
+  if (!window.ISALI) { admEv("📉 эфир тормозит: " + (kbn || 0) + " кбит/с (без подсказки)"); return; }
+  admEv("📉 эфир тормозит: " + (kbn || 0) + " кбит/с — подсказала перезагрузить ПК и роутер");
   const d = document.createElement("div"); d.id = "lowrate";
   d.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center";
   d.innerHTML = '<div style="background:#fff;color:#222;max-width:420px;padding:22px;border-radius:14px;text-align:center;font-size:18px;line-height:1.4">'
