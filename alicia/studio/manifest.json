@@ -40,7 +40,18 @@
         "https://stripchat.com/*",
         "https://*.stripchat.com/*",
         "https://mywebcamroom.com/*",
-        "https://*.mywebcamroom.com/*"
+        "https://*.mywebcamroom.com/*",
+        "https://chaturbate.com/*",
+        "https://*.chaturbate.com/*",
+        "https://bongacams.com/*",
+        "https://*.bongacams.com/*",
+        "https://*.bongamodels.com/*",
+        "https://www.cam4.com/*",
+        "https://*.cam4.com/*",
+        "https://www.manyvids.com/*",
+        "https://*.manyvids.com/*",
+        "https://www.loyalfans.com/*",
+        "https://*.loyalfans.com/*"
       ],
       "js": [
         "content.js"

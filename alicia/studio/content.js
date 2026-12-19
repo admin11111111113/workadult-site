@@ -1,12 +1,16 @@
 // Studio Helper — оверлей на странице площадки (Stripchat). Рисует значок-колокольчик с лентой и колонку «Зрители».
 // Данных здесь нет: ники берутся со страницы, всё остальное — ответ сервера модели.
 (() => {
-  if (window.top !== window || document.getElementById("studio-helper-host")) return;
-  const P = "sc";
+  if (window.top !== window || !(globalThis.chrome && chrome.runtime && chrome.runtime.id)) return;
+  { const old = document.getElementById("studio-helper-host");          // осталась мёртвая копия (расширение перезагрузили) — забираем место
+    if (old) { if (Date.now() - (+old.dataset.alive || 0) < 15000) return; old.remove(); } }
+  // 20.12 владелец: значок и окна на всех площадках; расположение общее (хранилище расширения)
+  const HOSTP = [[/stripchat\.com$|mywebcamroom\.com$/, "sc"], [/chaturbate\.com$/, "cb"], [/bongacams\.com$|bongamodels\.com$/, "bc"], [/cam4\.com$/, "c4"], [/manyvids\.com$/, "mv"], [/loyalfans\.com$/, "lf"]];
+  const P = (HOSTP.find(x => x[0].test(location.hostname)) || [0, "sc"])[1];
   const SKIP = /^\/(terms|privacy|2257|parental-control|about|signup|login|couples|men|trans|girls|favorites|watch-history|report|become-a-model|tokens|app|user|settings|messages|tags|new|categories)(\/|$)/i;
-  const room = () => { const m = location.pathname.match(/^\/([A-Za-z0-9_\-]{3,40})\/?$/); return m && !SKIP.test(location.pathname) ? m[1] : ""; };
+  const room = () => { if (P !== "sc") return ""; const m = location.pathname.match(/^\/([A-Za-z0-9_\-]{3,40})\/?$/); return m && !SKIP.test(location.pathname) ? m[1] : ""; };
 
-  const host = document.createElement("div"); host.id = "studio-helper-host";
+  const host = document.createElement("div"); host.id = "studio-helper-host"; host.dataset.alive = Date.now();
   host.style.cssText = "all:initial;position:fixed;z-index:2147483646;top:0;left:0;width:0;height:0";
   document.documentElement.appendChild(host);
   const R = host.attachShadow({ mode: "closed" });
@@ -61,6 +65,7 @@
   .gr.rb{right:-3px;bottom:-3px;width:18px;height:18px;cursor:nwse-resize}.gr.lb{left:-3px;bottom:-3px;width:18px;height:18px;cursor:nesw-resize}
   .gr.rb:after{content:"";position:absolute;right:6px;bottom:6px;width:8px;height:8px;border-right:2px solid #777;border-bottom:2px solid #777}
   .win.mn .gr,.col.min .gr{display:none}
+  .pin .gr{display:none}.pin .wh,.pin .hd{cursor:default!important}.wb.pnb{filter:grayscale(1);opacity:.6}.pin .wb.pnb{filter:none;opacity:1;background:#ff3d8b}
   .win.mn{height:auto!important;width:auto!important;min-width:0;min-height:0;resize:none}.win.mn .wh span{flex:none}.win.mn>:not(.wh){display:none!important}
   .wb{background:#333;color:#fff;border:0;border-radius:6px;padding:3px 9px;cursor:pointer;font:700 13px Arial}.wb:hover{background:#ff3d8b}
   .col .hd .wb{padding:2px 8px}
@@ -84,9 +89,9 @@
     <div class="mi" data-a="viewers">👥 Зрители</div>
     <div class="mi" data-a="screen">🎥 Экран эфира</div>
     <div class="mi" data-a="all">🧩 Всё сразу</div></div>
-  <div class="win scrn"><div class="wh"><span>🎥 Экран эфира</span><button class="wb mnb" title="Свернуть">—</button><button class="wb xb" title="Закрыть">✕</button></div><div class="vid">Здесь будет экран эфира<br><small>(пока заглушка)</small></div></div>
-  <div class="win nbar"><div class="wh"><span>📢 Уведомления и диалоги</span><button class="wb mnb" title="Свернуть">—</button><button class="wb xb" title="Закрыть">✕</button></div><div class="bl"></div></div>
-  <div class="col"><div class="hd"><span class="ttl">👥 Зрители</span><span style="flex:1"></span><button class="wb mnb" title="Свернуть">—</button><button class="wb xb" title="Закрыть">✕</button></div><div class="body"></div></div>`;
+  <div class="win scrn"><div class="wh"><span>🎥 Экран эфира</span><button class="wb pnb" title="Закрепить: окно на этом месте и открыто на всех вкладках и площадках">📌</button><button class="wb mnb" title="Свернуть">—</button><button class="wb xb" title="Закрыть">✕</button></div><div class="vid">Здесь будет экран эфира<br><small>(пока заглушка)</small></div></div>
+  <div class="win nbar"><div class="wh"><span>📢 Уведомления и диалоги</span><button class="wb pnb" title="Закрепить: окно на этом месте и открыто на всех вкладках и площадках">📌</button><button class="wb mnb" title="Свернуть">—</button><button class="wb xb" title="Закрыть">✕</button></div><div class="bl"></div></div>
+  <div class="col"><div class="hd"><span class="ttl">👥 Зрители</span><span style="flex:1"></span><button class="wb pnb" title="Закрепить: окно на этом месте и открыто на всех вкладках и площадках">📌</button><button class="wb mnb" title="Свернуть">—</button><button class="wb xb" title="Закрыть">✕</button></div><div class="body"></div></div>`;
 
   const $ = s => R.querySelector(s);
   const bell = $(".bell"), feed = $(".feed"), col = $(".col"), body = $(".body"), scrn = $(".scrn"), nbar = $(".nbar"), menu = $(".menu");
@@ -163,7 +168,7 @@
   function makeDrag(k, h, onClick) {
     const el = WINS[k];
     h.addEventListener("pointerdown", e => {
-      if (e.target.closest("button")) return;
+      if (e.target.closest("button") || el.classList.contains("pin")) return;
       const r = el.getBoundingClientRect(), d = { dx: e.clientX - r.left, dy: e.clientY - r.top, m: false };
       try { h.setPointerCapture(e.pointerId); } catch (x) { }
       const mv = ev => {
@@ -213,9 +218,30 @@
   }
   for (const k of ["col", "scr", "bar"]) {
     WINS[k].querySelector(".mnb").addEventListener("click", e => { e.stopPropagation(); setMin(k, !MN[k]); });
-    WINS[k].querySelector(".xb").addEventListener("click", e => { e.stopPropagation(); setOn(k, false); });
+    WINS[k].querySelector(".xb").addEventListener("click", e => { e.stopPropagation(); setOn(k, false); if (PIN[k]) { PIN[k] = false; chrome.storage.local.set({ winPin: PIN }); applyPin(); } });
   }
   chrome.storage.local.get(["winMin"]).then(x => { const m = x.winMin || {}; for (const k in m) if (m[k] && WINS[k]) setMin(k, true); });
+  // 20.12 владелец: 📌 закрепить — окно стоит на месте (не двигается/не тянется) и само открыто на любой вкладке и площадке
+  let PIN = {};
+  function applyPin() {
+    for (const k of ["col", "scr", "bar"]) {
+      const v = !!PIN[k]; WINS[k].classList.toggle("pin", v);
+      const b = WINS[k].querySelector(".pnb"); b.title = v ? "Открепить" : "Закрепить: окно на этом месте и открыто на всех вкладках и площадках";
+      if (v && !isOn(k)) setOn(k, true);
+    }
+  }
+  for (const k of ["col", "scr", "bar"]) WINS[k].querySelector(".pnb").addEventListener("click", e => {
+    e.stopPropagation(); PIN[k] = !PIN[k]; if (PIN[k]) savePos(k); chrome.storage.local.set({ winPin: PIN }); applyPin();
+  });
+  chrome.storage.local.get(["winPin"]).then(x => { PIN = x.winPin || {}; applyPin(); });
+  // другие вкладки поменяли место/размер/закрепление — у нас то же сразу
+  chrome.storage.onChanged.addListener((ch, area) => {
+    if (area !== "local") return;
+    if (ch.winPos) { POS = ch.winPos.newValue || {}; applyPos(); place(); }
+    if (ch.winPin) { PIN = ch.winPin.newValue || {}; applyPin(); }
+    if (ch.winMin) { const m = ch.winMin.newValue || {}; for (const k of ["col", "scr", "bar"]) if (!!m[k] !== !!MN[k]) { MN[k] = !!m[k]; if (k === "col") col.classList.toggle("min", MN[k]); else WINS[k].classList.toggle("mn", MN[k]); const b = WINS[k].querySelector(".mnb"); b.textContent = MN[k] ? "▢" : "—"; } }
+    if (ch.bellPos && !docked()) { pos = ch.bellPos.newValue || pos; place(); }
+  });
   try { const ro = k => new ResizeObserver(() => { if (WINS[k].classList.contains("on") && WINS[k].style.left) savePos(k); if (k === "bar") place(); }).observe(WINS[k]); ro("scr"); ro("bar"); } catch (e) { }
   const isOn = k => k === "col" ? col.style.display !== "none" : WINS[k].classList.contains("on");
   function setOn(k, v) {
@@ -282,6 +308,8 @@
   };
   let RES = [], busy = false;
   async function tick(force) {
+    if (!(chrome.runtime && chrome.runtime.id)) { host.remove(); return; }   // расширение перезагрузили — эта копия умерла, уступаем
+    host.dataset.alive = Date.now();
     if (busy) return; busy = true;
     try {
       const s = await send({ op: "state" }); online = !!s.ok; $(".dot").classList.toggle("on", online);
