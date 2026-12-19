@@ -432,7 +432,7 @@
     await new Promise(r => setTimeout(r, 300));
     let box = el, btn = P === "c4" ? document.querySelector('button[class*=ChatInputHandlers__sendButton]:not([disabled])') || null : null;   // кнопка «Отправить» рядом с полем (19.12: у Кам4 — ChatInput)
     for (let i = 0; i < 5 && box.parentElement && !btn; i++) { box = box.parentElement;
-      btn = [...box.querySelectorAll("button,[role=button]")].find(b => vis(b) && (/^(send|отправить|gửi|say|post)$/i.test(txt(b)) || /send|отправ|submit/i.test((b.getAttribute("aria-label") || "") + (b.title || "") + (b.className || "")))); }
+      btn = [...box.querySelectorAll("button,[role=button]")].find(b => vis(b) && !/emoji|smile|gift/i.test((b.className || "") + " " + (b.getAttribute("aria-label") || "") + " " + (b.id || "")) && (/^(send|отправить|gửi|say|post)$/i.test(txt(b)) || /send|отправ|submit/i.test((b.getAttribute("aria-label") || "") + (b.title || "") + (b.className || "")))); }
     if (btn) btn.click();
     else for (const t of ["keydown", "keypress", "keyup"]) el.dispatchEvent((ev => { Object.defineProperty(ev, "keyCode", { get: () => 13 }); Object.defineProperty(ev, "which", { get: () => 13 }); return ev; })(new KeyboardEvent(t, { key: "Enter", code: "Enter", bubbles: true, cancelable: true })));
     await new Promise(r => setTimeout(r, 700));
