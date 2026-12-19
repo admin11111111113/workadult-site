@@ -784,6 +784,9 @@ setInterval(() => { if (ok) siteOut("__none__").catch(() => {}); }, 60000); setT
 // до 4 вызовов помощника по 15 с), а ошибка внутри глоталась молча. Теперь: подсказка сразу, повторное нажатие не плодит запуск,
 // подготовка сайтов не дольше 25 с (OBS стартует всё равно), любая ошибка — видимой подсказкой и в журнал техника.
 let GOLIVE_T = 0;
+// 19.12: помощник SplitCam на ПК модели (reginaina/sc_helper.ps1) — localhost:4466 /st /start /stop
+async function scHelp(op, ms) { try { const c = new AbortController(), t = setTimeout(() => c.abort(), ms || 3000);
+  const r = await (await fetch("http://localhost:4466/" + op, { signal: c.signal, cache: "no-store" })).json(); clearTimeout(t); return r; } catch (e) { return null; } }
 async function goLive() {
   if (Date.now() - GOLIVE_T < 90000) return hint("⏳ Эфир уже запускаю — подожди немного, нажимать ещё раз не нужно");
   GOLIVE_T = Date.now();
@@ -792,7 +795,10 @@ async function goLive() {
 }
 async function goLive1() {
   GOING = Date.now();
-  if (!ok) return hint("⚠️ OBS не подключён — запусти OBS и подожди, пока вверху OBS станет зелёным");
+  // 19.12 владелец: «кнопки Эфир/Стоп в панели — включение SplitCam»: у не-Алисии, если на ПК стоит помощник SplitCam
+  // (reginaina/splitcam.zip → localhost:4466) и SplitCam открыт (или OBS нет) — эфир жмём в SplitCam (Alt+Shift+S / GO LIVE)
+  const SCM = window.ISALI ? null : await scHelp("st"), useSC = !!(SCM && (SCM.run || !ok));
+  if (!ok && !useSC) return hint("⚠️ OBS не подключён — запусти OBS и подожди, пока вверху OBS станет зелёным");
   hint("⏳ Нажала «Эфир» — готовлю сайты…" + (port ? "" : "<br>⚠ Помощник (расширение) не на связи — сайты сама не включу, только OBS. Открой Chrome с панелью или включи Помощник в расширениях"));
   call("openTab", { url: LOV_PAGE, prefix: "https://rugextension.lovense.com/", pinned: true });
   // Порядок важен для Bonga: сначала на сайте «Начать трансляцию» (откроется консоль), ПОТОМ OBS (вывод bonga
@@ -802,6 +808,11 @@ async function goLive1() {
   if (plOn("bc") || plOn("mv")) {   // 15.12 владелец: у модели без Бонги/MV — без лишнего ожидания и без «Bonga» в подсказке
     hint("⏳ Готовлю сайты (" + [plOn("bc") ? "Bonga — «Начать трансляцию»" : "", plOn("mv") ? "ManyVids" : ""].filter(Boolean).join(", ") + ")… через 12 сек запущу OBS");
     await new Promise(z => setTimeout(z, 12000)); }
+  if (useSC) { hint("⏳ Запускаю SplitCam…"); const r = await scHelp("start", 60000);
+    if (r && r.live) { LIVE_T = Date.now(); admEv("▶ SplitCam: эфир пошёл (" + r.r + ")"); await new Promise(z => setTimeout(z, 3000)); sitesGo("post");
+      return hint("✅ SplitCam шлёт поток. Сайты дожимаю сами — подожди ~20 сек"); }
+    admEv("⛔ SplitCam не запустил эфир: " + JSON.stringify(r));
+    return hint("⚠️ SplitCam не запустил эфир" + (r && r.r === "nosc" ? " — не нашла SplitCam, открой его" : "") + "<br>Нажми GO LIVE прямо в SplitCam — сайты панель включит сама"); }
   hint("⏳ Запускаю OBS…");
   await obsBindLan("запуск эфира");
   try { const vc = await req("GetVirtualCamStatus"); if (vc && vc.outputActive === false) { await req("StartVirtualCam"); admEv("📷 включила виртуальную камеру OBS (видео в панели)"); } setTimeout(camLive, 1500); } catch (e) {}   // 16.12 владелец: сначала виртуальная камера, потом эфир — видео в панели всегда
@@ -972,7 +983,10 @@ setInterval(() => {                                                 // чере�
 async function stopLive() { if (!await ask("Закончить эфир?")) return;
   // 17.12: проверяем, что OBS правда остановился; нет — повтор и видимая ошибка (раньше глоталось молча)
   let obsMsg = "";
-  if (!ok) obsMsg = "⚠ OBS не подключён к панели — останови трансляцию прямо в OBS";
+  const SCS = window.ISALI ? null : await scHelp("st");
+  if (SCS && (SCS.live || !ok)) { const r = await scHelp("stop", 45000); admEv("⏹ SplitCam стоп: " + JSON.stringify(r));   // 19.12: эфир из SplitCam
+    if (!r || r.live) obsMsg = "⚠ SplitCam не остановился — нажми стоп прямо в SplitCam"; }
+  else if (!ok) obsMsg = "⚠ OBS не подключён к панели — останови трансляцию прямо в OBS";
   else { try { await Promise.race([req("StopStream"), new Promise(z => setTimeout(z, 8000))]); } catch (e) {}
     let act = true; for (let i = 0; i < 6 && act; i++) { await new Promise(z => setTimeout(z, 1000)); try { const st = await req("GetStreamStatus"); act = !!st.outputActive; } catch (e) {} }
     if (act) { const r = await reqS("StopStream"), s = r.requestStatus || {}; await new Promise(z => setTimeout(z, 2000));
