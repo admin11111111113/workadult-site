@@ -27,7 +27,7 @@
   .col{position:fixed;min-width:200px;top:70px;right:0;width:270px;max-height:calc(100vh - 90px);display:flex;flex-direction:column;background:#20232dee;color:#eee;border-radius:12px 0 0 12px;box-shadow:-4px 4px 18px rgba(0,0,0,.45);font-size:14px}
   .col.min{width:auto;min-width:170px}
   .col.min .body{display:none}
-  .col.min{height:auto!important}.col .body{flex:1;min-height:0}
+  .col.min{height:auto!important;width:auto!important;min-width:0}.col.min .hd>span[style]{display:none}.col .body{flex:1;min-height:0}
   .hd{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid #333847;cursor:pointer;user-select:none}
   .ttl{flex:1;font-weight:700;color:#ffd76a}
   .tg{font-size:16px;color:#aaa}
@@ -61,7 +61,7 @@
   .gr.rb{right:-3px;bottom:-3px;width:18px;height:18px;cursor:nwse-resize}.gr.lb{left:-3px;bottom:-3px;width:18px;height:18px;cursor:nesw-resize}
   .gr.rb:after{content:"";position:absolute;right:6px;bottom:6px;width:8px;height:8px;border-right:2px solid #777;border-bottom:2px solid #777}
   .win.mn .gr,.col.min .gr{display:none}
-  .win.mn{height:auto!important;min-height:0;resize:none}.win.mn>:not(.wh){display:none!important}
+  .win.mn{height:auto!important;width:auto!important;min-width:0;min-height:0;resize:none}.win.mn .wh span{flex:none}.win.mn>:not(.wh){display:none!important}
   .wb{background:#333;color:#fff;border:0;border-radius:6px;padding:3px 9px;cursor:pointer;font:700 13px Arial}.wb:hover{background:#ff3d8b}
   .col .hd .wb{padding:2px 8px}
   .win .wh{display:flex;align-items:center;gap:8px;padding:7px 12px;background:#1d2029;border-bottom:1px solid #2c2f3a;font-weight:700;color:#ff7fb0;cursor:grab;user-select:none;touch-action:none}
@@ -158,7 +158,8 @@
       if (p.w) { el.style.width = p.w + "px"; if (p.h) { el.style.height = p.h + "px"; if (el === col) el.style.maxHeight = "none"; } }
     }
   }
-  function savePos(k) { const el = WINS[k], r = el.getBoundingClientRect(); POS[k] = { x: Math.round(r.left), y: Math.round(r.top), w: el.offsetWidth, h: el.offsetHeight }; chrome.storage.local.set({ winPos: POS }); }
+  function savePos(k) { const el = WINS[k], r = el.getBoundingClientRect(), mnd = el.classList.contains("mn") || el.classList.contains("min"), o = POS[k] || {};
+    POS[k] = { x: Math.round(r.left), y: Math.round(r.top), w: mnd ? o.w : el.offsetWidth, h: mnd ? o.h : el.offsetHeight }; chrome.storage.local.set({ winPos: POS }); }
   function makeDrag(k, h, onClick) {
     const el = WINS[k];
     h.addEventListener("pointerdown", e => {
