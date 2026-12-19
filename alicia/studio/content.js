@@ -16,8 +16,7 @@
   const R = host.attachShadow({ mode: "closed" });
   R.innerHTML = `<style>
   *{box-sizing:border-box;font-family:Arial,sans-serif}
-  .bell{position:fixed;width:54px;height:54px;border-radius:50%;background:linear-gradient(145deg,#ff3d8b,#c2185b);box-shadow:0 4px 14px rgba(0,0,0,.45);
-    display:flex;align-items:center;justify-content:center;cursor:grab;user-select:none;font-size:26px;color:#fff;border:2px solid #fff3}
+  .bell{position:fixed;width:54px;height:54px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:grab;user-select:none}
   .bell:active{cursor:grabbing}
   .cnt{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#ffd400;color:#111;font:700 12px/22px Arial;text-align:center;display:none}
   .dot{position:absolute;bottom:2px;right:2px;width:11px;height:11px;border-radius:50%;background:#888;border:2px solid #fff}
@@ -82,7 +81,7 @@
   .tab.on{background:#ff3d8b;color:#fff}
   .toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:#ff3d8b;color:#fff;padding:10px 16px;border-radius:10px;font:600 14px Arial;box-shadow:0 6px 20px rgba(0,0,0,.5);max-width:420px}
   </style>
-  <div class="bell" title="Studio Helper — уведомления">🔔<span class="cnt"></span><span class="dot"></span></div>
+  <div class="bell" title="WorkAdult — уведомления, зрители, экран"><svg viewBox="0 0 32 32" width="54" height="54" style="display:block"><defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b5c"/><stop offset="1" stop-color="#b00020"/></linearGradient></defs><rect width="32" height="32" rx="7" fill="url(#wg)"/><text x="16" y="22" font-family="Arial Black,Arial" font-size="17" font-weight="900" fill="#fff" text-anchor="middle">W</text><circle cx="24.3" cy="7.7" r="4.1" fill="#fff"/><circle cx="24.3" cy="7.7" r="1.9" fill="#b00020"/></svg><span class="cnt"></span><span class="dot"></span></div>
   <div class="feed"><h4>Уведомления</h4><div class="list"><div class="note">Загрузка…</div></div></div>
   <div class="menu"><h4>ЧТО ОТКРЫТЬ <small style="color:#8b8fa3;font-weight:400">· окна можно двигать</small></h4>
     <div class="mi" data-a="feed">📢 Уведомления и диалоги</div>
