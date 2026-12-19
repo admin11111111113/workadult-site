@@ -38,7 +38,9 @@
     {
       "matches": [
         "https://stripchat.com/*",
-        "https://*.stripchat.com/*"
+        "https://*.stripchat.com/*",
+        "https://mywebcamroom.com/*",
+        "https://*.mywebcamroom.com/*"
       ],
       "js": [
         "content.js"
