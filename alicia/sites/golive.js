@@ -430,11 +430,11 @@
     else { const set = Object.getOwnPropertyDescriptor(el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype, "value").set;
       set.call(el, text); el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); }
     await new Promise(r => setTimeout(r, 300));
-    let box = el, btn = P === "c4" ? [...document.querySelectorAll('button')].filter(b => /ChatInput/.test(b.className) && !/Handlers/.test(b.className) && !b.disabled).pop() || null : null;   // кнопка «Отправить» рядом с полем (19.12: у Кам4 — ChatInput)
+    let box = el, btn = P === "c4" ? document.querySelector('button[class*=ChatInputHandlers__sendButton]:not([disabled])') || null : null;   // кнопка «Отправить» рядом с полем (19.12: у Кам4 — ChatInput)
     for (let i = 0; i < 5 && box.parentElement && !btn; i++) { box = box.parentElement;
       btn = [...box.querySelectorAll("button,[role=button]")].find(b => vis(b) && (/^(send|отправить|gửi|say|post)$/i.test(txt(b)) || /send|отправ|submit/i.test((b.getAttribute("aria-label") || "") + (b.title || "") + (b.className || "")))); }
     if (btn) btn.click();
-    else for (const t of ["keydown", "keypress", "keyup"]) el.dispatchEvent(new KeyboardEvent(t, { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true }));
+    else for (const t of ["keydown", "keypress", "keyup"]) el.dispatchEvent((ev => { Object.defineProperty(ev, "keyCode", { get: () => 13 }); Object.defineProperty(ev, "which", { get: () => 13 }); return ev; })(new KeyboardEvent(t, { key: "Enter", code: "Enter", bubbles: true, cancelable: true })));
     await new Promise(r => setTimeout(r, 700));
     const lf = () => (el.isContentEditable ? el.innerText : el.value).trim();
     for (let i = 0; i < 14 && lf() && lf() === text.trim(); i++) await new Promise(r => setTimeout(r, 200));   // как say_direct: MV чистит поле позже 0,7 с

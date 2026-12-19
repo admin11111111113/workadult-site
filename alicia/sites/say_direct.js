@@ -44,11 +44,11 @@ async (a) => {
   else { const set = Object.getOwnPropertyDescriptor(el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype, "value").set;
     set.call(el, text); el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); }
   await new Promise(r => setTimeout(r, 300));
-  let box = el, btn = P === "c4" ? [...document.querySelectorAll('button')].filter(b => /ChatInput/.test(b.className) && !/Handlers/.test(b.className) && !b.disabled).pop() || null : null;   // 19.12: Кам4 — его кнопка ChatInput
+  let box = el, btn = P === "c4" ? document.querySelector('button[class*=ChatInputHandlers__sendButton]:not([disabled])') || null : null;   // 19.12: Кам4 — его кнопка ChatInput
   for (let i = 0; i < 5 && box.parentElement && !btn; i++) { box = box.parentElement;
     btn = [...box.querySelectorAll("button[type=submit]")].find(vis) || [...box.querySelectorAll("button,[role=button]")].find(b => !/emoji|smile|gift/i.test(b.className || "") && vis(b) && (/^(send|отправить|gửi|say|post)$/i.test(txt(b)) || /send|отправ|submit/i.test((b.getAttribute("aria-label") || "") + (b.title || "") + (b.className || "")))); }
   if (btn) btn.click();
-  else for (const t of ["keydown", "keypress", "keyup"]) el.dispatchEvent(new KeyboardEvent(t, { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true }));
+  else for (const t of ["keydown", "keypress", "keyup"]) el.dispatchEvent((ev => { Object.defineProperty(ev, "keyCode", { get: () => 13 }); Object.defineProperty(ev, "which", { get: () => 13 }); return ev; })(new KeyboardEvent(t, { key: "Enter", code: "Enter", bubbles: true, cancelable: true })));
   await new Promise(r => setTimeout(r, 700));
   // 06.12 22:3x ремонтник: ManyVids очищает поле позже 0,7 с — текст в чате ушёл, а мы писали «не ушёл». Ждём очистки до ~3,5 с
   const lf = () => (el.isContentEditable ? el.innerText : el.value).trim();
