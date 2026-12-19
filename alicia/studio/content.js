@@ -96,7 +96,15 @@
     if (s.colMin) col.classList.add("min");
     seen = s.seenFeed || "";
   });
+  // 20.12 владелец: колокольчик закреплён слева от окна «Уведомления и диалоги» (пока оно открыто — ездит вместе с ним)
+  const docked = () => nbar.classList.contains("on");
+  function dock() {
+    let r = nbar.getBoundingClientRect();
+    if (r.left < 66) { nbar.style.left = "66px"; nbar.style.right = "auto"; r = nbar.getBoundingClientRect(); }
+    pos = { x: Math.round(r.left - 62), y: Math.round(r.top) };
+  }
   function place() {
+    if (docked()) dock();
     pos.x = Math.max(4, Math.min(window.innerWidth - 60, pos.x)); pos.y = Math.max(4, Math.min(window.innerHeight - 60, pos.y));
     bell.style.left = pos.x + "px"; bell.style.top = pos.y + "px";
     const fx = pos.x + 340 > window.innerWidth ? window.innerWidth - 350 : pos.x;
@@ -107,8 +115,10 @@
   window.addEventListener("resize", place); place();
   let drag = null, moved = false;
   bell.addEventListener("pointerdown", e => { drag = { dx: e.clientX - pos.x, dy: e.clientY - pos.y }; moved = false; bell.setPointerCapture(e.pointerId); });
-  bell.addEventListener("pointermove", e => { if (!drag) return; const nx = e.clientX - drag.dx, ny = e.clientY - drag.dy; if (Math.abs(nx - pos.x) + Math.abs(ny - pos.y) > 3) moved = true; pos = { x: nx, y: ny }; place(); });
-  bell.addEventListener("pointerup", () => { if (!drag) return; drag = null; if (moved) chrome.storage.local.set({ bellPos: pos }); else toggleMenu(); });
+  bell.addEventListener("pointermove", e => { if (!drag) return; const nx = e.clientX - drag.dx, ny = e.clientY - drag.dy; if (Math.abs(nx - pos.x) + Math.abs(ny - pos.y) > 3) moved = true; pos = { x: nx, y: ny };
+    if (docked()) { nbar.style.left = (nx + 62) + "px"; nbar.style.top = ny + "px"; nbar.style.right = "auto"; nbar.style.bottom = "auto"; nbar.classList.add("fl"); }
+    place(); });
+  bell.addEventListener("pointerup", () => { if (!drag) return; drag = null; if (moved) { if (docked()) savePos("bar"); else chrome.storage.local.set({ bellPos: pos }); } else toggleMenu(); });
 
   // --- лента ---
   let items = [], seen = "", open = false;
@@ -153,6 +163,7 @@
         if (!d.m && Math.abs(x - r.left) + Math.abs(y - r.top) > 4) d.m = true; if (!d.m) return;
         el.style.left = Math.max(0, Math.min(window.innerWidth - 60, x)) + "px"; el.style.top = Math.max(0, Math.min(window.innerHeight - 40, y)) + "px";
         el.style.right = "auto"; el.style.bottom = "auto"; el.classList.add("fl");
+        if (k === "bar") place();
       };
       const up = () => { h.removeEventListener("pointermove", mv); h.removeEventListener("pointerup", up); if (d.m) savePos(k); else if (onClick) onClick(); };
       h.addEventListener("pointermove", mv); h.addEventListener("pointerup", up);
@@ -173,11 +184,12 @@
     WINS[k].querySelector(".xb").addEventListener("click", e => { e.stopPropagation(); setOn(k, false); });
   }
   chrome.storage.local.get(["winMin"]).then(x => { const m = x.winMin || {}; for (const k in m) if (m[k] && WINS[k]) setMin(k, true); });
-  try { const ro = k => new ResizeObserver(() => { if (WINS[k].classList.contains("on") && WINS[k].style.left) savePos(k); }).observe(WINS[k]); ro("scr"); ro("bar"); } catch (e) { }
+  try { const ro = k => new ResizeObserver(() => { if (WINS[k].classList.contains("on") && WINS[k].style.left) savePos(k); if (k === "bar") place(); }).observe(WINS[k]); ro("scr"); ro("bar"); } catch (e) { }
   const isOn = k => k === "col" ? col.style.display !== "none" : WINS[k].classList.contains("on");
   function setOn(k, v) {
     if (k === "col") { col.style.display = v ? "" : "none"; return; }
     WINS[k].classList.toggle("on", v); if (v && k === "bar") { markSeen(); drawNbar(); }
+    if (k === "bar") { if (!v) chrome.storage.local.get(["bellPos"]).then(x => { if (x.bellPos) pos = x.bellPos; place(); }); else place(); }
   }
   function drawNbar() {
     if (!nbar.classList.contains("on")) return;
