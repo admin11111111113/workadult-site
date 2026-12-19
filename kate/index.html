@@ -2548,7 +2548,7 @@ function nowTk(r) {   // 24.11 владелец: «пиши сколько у н
 
 // ── переписка с человеком: нажала на ник (в ленте, донатах или списке) → весь диалог, «← Назад», можно написать самой
 let DLG = null;
-document.addEventListener("click", e => { const n = e.target.closest(".wh[data-p],.nm[data-p]"); if (!n) return; if (n.dataset.p === "c4") return showSay("c4", n.dataset.who); dlgOpen(n.dataset.p, n.dataset.who, n.dataset.uid || ""); });   // 19.12 владелец: Кам4 — ник в «Зрителях» → написать ему в общий чат эфира (как «на стену» в админке)
+document.addEventListener("click", e => { const n = e.target.closest(".wh[data-p],.nm[data-p]"); if (!n) return; if (n.dataset.p === "c4") return typeof showSay === "function" && showSay("c4", n.dataset.who); dlgOpen(n.dataset.p, n.dataset.who, n.dataset.uid || ""); });   // 19.12 владелец: Кам4 — ник в «Зрителях» → написать ему в общий чат эфира (как «на стену» в админке)
 async function dlgOpen(p, who, uid) {
   if (!["cb", "sc", "bc", "mv"].includes(p) || !who) return;
   DLG = { p, who, uid: uid || ((ROOM[p + "|" + who] || {}).uid) || "" };
