@@ -45,21 +45,48 @@
   .err{color:#ff6b6b;font-size:12px;margin-top:6px}
   .pl{color:#b39ddb;font-size:10px;font-weight:400}
   .bl{color:#ffd76a;font-size:11px;white-space:nowrap}
+  /* studio-menu-v2 (20.12 hermes): меню по значку; окна «Экран» и «Уведомления» и колонка «Зрители» — каждое открепляется и ставится куда хочешь */
+  .menu{position:fixed;width:240px;background:#1d1f27;color:#e8e8ee;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.55);display:none;overflow:hidden;font-size:14px}
+  .menu h4{margin:0;padding:8px 12px;font-size:12px;color:#ff7fb0;background:#262935}
+  .menu .mi{padding:10px 12px;border-top:1px solid #2b2e38;cursor:pointer;display:flex;justify-content:space-between}
+  .menu .mi:hover{background:#2a2333}.menu .mi small{color:#8b8fa3}
+  .menu .mi.on:after{content:"✓";color:#3ddc84;font-weight:700}
+  .win{position:fixed;background:#14161d;color:#e8e8ee;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.65);display:none;flex-direction:column;overflow:hidden;font-size:14px;resize:both;min-width:220px;min-height:110px;border:1px solid #2c2f3a}
+  .win.on{display:flex}
+  .win .wh{display:flex;align-items:center;gap:8px;padding:7px 12px;background:#1d2029;border-bottom:1px solid #2c2f3a;font-weight:700;color:#ff7fb0;cursor:grab;user-select:none;touch-action:none}
+  .win .wh:active{cursor:grabbing}.win .wh span{flex:1}.win .wh button{background:#333;color:#fff;border:0;border-radius:6px;padding:3px 9px;cursor:pointer}
+  .scrn{left:30px;top:120px;width:480px;height:300px}
+  .scrn .vid{flex:1;display:flex;align-items:center;justify-content:center;color:#887;text-align:center;line-height:1.7;background:linear-gradient(135deg,#2a1f3a,#0e0e14)}
+  .nbar{left:30px;bottom:20px;width:640px;height:170px}
+  .nbar .bl{flex:1;overflow:auto;background:#101218;padding:4px 0}
+  .col.fl{border-radius:12px}.col .hd{touch-action:none}
+  .tabs{display:flex;gap:4px;flex-wrap:wrap;padding:6px 10px}
+  .tab{font-size:11px;padding:3px 8px;border-radius:12px;background:#2b2e38;color:#aab;cursor:pointer;user-select:none}
+  .tab.on{background:#ff3d8b;color:#fff}
   .toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:#ff3d8b;color:#fff;padding:10px 16px;border-radius:10px;font:600 14px Arial;box-shadow:0 6px 20px rgba(0,0,0,.5);max-width:420px}
   </style>
   <div class="bell" title="Studio Helper — уведомления">🔔<span class="cnt"></span><span class="dot"></span></div>
   <div class="feed"><h4>Уведомления</h4><div class="list"><div class="note">Загрузка…</div></div></div>
+  <div class="menu"><h4>ЧТО ОТКРЫТЬ <small style="color:#8b8fa3;font-weight:400">· окна можно двигать</small></h4>
+    <div class="mi" data-a="feed">📢 Уведомления и диалоги</div>
+    <div class="mi" data-a="viewers">👥 Зрители</div>
+    <div class="mi" data-a="screen">🎥 Экран эфира</div>
+    <div class="mi" data-a="all">🧩 Всё сразу</div></div>
+  <div class="win scrn"><div class="wh"><span>🎥 Экран эфира</span><button>✕</button></div><div class="vid">Здесь будет экран эфира<br><small>(пока заглушка)</small></div></div>
+  <div class="win nbar"><div class="wh"><span>📢 Уведомления и диалоги</span><button>✕</button></div><div class="bl"></div></div>
   <div class="col"><div class="hd"><span class="ttl">👥 Зрители</span><span class="tg">⟩</span></div><div class="body"></div></div>`;
 
   const $ = s => R.querySelector(s);
-  const bell = $(".bell"), feed = $(".feed"), col = $(".col"), body = $(".body");
+  const bell = $(".bell"), feed = $(".feed"), col = $(".col"), body = $(".body"), scrn = $(".scrn"), nbar = $(".nbar"), menu = $(".menu");
+  let POS = {};
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const usd = v => (Math.round(v * 100) / 100).toString();
   const send = m => new Promise(res => { try { chrome.runtime.sendMessage({ ...m, studio: 1 }, r => res(r || { err: chrome.runtime.lastError?.message || "нет ответа" })); } catch (e) { res({ err: "ext" }); } });
 
   // --- значок: позиция и перетаскивание ---
   let pos = { x: 24, y: window.innerHeight - 110 };
-  chrome.storage.local.get(["bellPos", "colMin", "seenFeed"], s => {
+  chrome.storage.local.get(["bellPos", "colMin", "seenFeed", "winPos"], s => {
+    if (s.winPos) { POS = s.winPos; applyPos(); }
     if (s.bellPos) pos = s.bellPos; place();
     if (s.colMin) col.classList.add("min");
     seen = s.seenFeed || "";
@@ -76,9 +103,7 @@
   let drag = null, moved = false;
   bell.addEventListener("pointerdown", e => { drag = { dx: e.clientX - pos.x, dy: e.clientY - pos.y }; moved = false; bell.setPointerCapture(e.pointerId); });
   bell.addEventListener("pointermove", e => { if (!drag) return; const nx = e.clientX - drag.dx, ny = e.clientY - drag.dy; if (Math.abs(nx - pos.x) + Math.abs(ny - pos.y) > 3) moved = true; pos = { x: nx, y: ny }; place(); });
-  bell.addEventListener("pointerup", () => { if (!drag) return; drag = null; if (moved) chrome.storage.local.set({ bellPos: pos }); else toggleFeed(); });
-  col.querySelector(".hd").addEventListener("click", () => { col.classList.toggle("min"); chrome.storage.local.set({ colMin: col.classList.contains("min") }); });
-  col.addEventListener("click", () => { if (col.classList.contains("min")) { col.classList.remove("min"); chrome.storage.local.set({ colMin: false }); } });
+  bell.addEventListener("pointerup", () => { if (!drag) return; drag = null; if (moved) chrome.storage.local.set({ bellPos: pos }); else toggleMenu(); });
 
   // --- лента ---
   let items = [], seen = "", open = false;
@@ -86,7 +111,7 @@
   function toggleFeed() { open = !open; feed.style.display = open ? "block" : "none"; if (open) { drawFeed(); markSeen(); } }
   function markSeen() { if (items.length) { seen = key(items[items.length - 1]); chrome.storage.local.set({ seenFeed: seen }); } drawCnt(); }
   const key = x => x.t + "|" + x.k;
-  function drawCnt() { const n = items.filter(x => key(x) > seen).length; const c = $(".cnt"); c.textContent = n > 99 ? "99+" : n; c.style.display = n && !open ? "block" : "none"; }
+  function drawCnt() { const n = items.filter(x => key(x) > seen).length; const c = $(".cnt"); c.textContent = n > 99 ? "99+" : n; c.style.display = n && !open && !nbar.classList.contains("on") ? "block" : "none"; }
   function drawFeed() {
     const L = feed.querySelector(".list");
     if (!items.length) { L.innerHTML = '<div class="note">Пока пусто</div>'; return; }
@@ -101,8 +126,75 @@
     els.forEach(e => { const n = (e.textContent || "").trim(); if (n && n.length <= 40 && !/\s/.test(n)) NICKS.set(n, now); });
     for (const [n, t] of NICKS) if (now - t > 30 * 60 * 1000) NICKS.delete(n);
   }
+  // --- перетаскивание окон (шапка), позиции и размеры запоминаются; меню по значку ---
+  const WINS = { col: col, scr: scrn, bar: nbar };
+  function applyPos() {
+    for (const k in WINS) {
+      const p = POS[k], el = WINS[k]; if (!p) continue;
+      el.style.left = Math.max(0, Math.min(window.innerWidth - 60, p.x)) + "px"; el.style.top = Math.max(0, Math.min(window.innerHeight - 40, p.y)) + "px";
+      el.style.right = "auto"; el.style.bottom = "auto"; el.classList.add("fl");
+      if (el !== col && p.w) { el.style.width = p.w + "px"; el.style.height = p.h + "px"; }
+    }
+  }
+  function savePos(k) { const el = WINS[k], r = el.getBoundingClientRect(); POS[k] = { x: Math.round(r.left), y: Math.round(r.top), w: el.offsetWidth, h: el.offsetHeight }; chrome.storage.local.set({ winPos: POS }); }
+  function makeDrag(k, h, onClick) {
+    const el = WINS[k];
+    h.addEventListener("pointerdown", e => {
+      if (e.target.closest("button")) return;
+      const r = el.getBoundingClientRect(), d = { dx: e.clientX - r.left, dy: e.clientY - r.top, m: false };
+      try { h.setPointerCapture(e.pointerId); } catch (x) { }
+      const mv = ev => {
+        const x = ev.clientX - d.dx, y = ev.clientY - d.dy;
+        if (!d.m && Math.abs(x - r.left) + Math.abs(y - r.top) > 4) d.m = true; if (!d.m) return;
+        el.style.left = Math.max(0, Math.min(window.innerWidth - 60, x)) + "px"; el.style.top = Math.max(0, Math.min(window.innerHeight - 40, y)) + "px";
+        el.style.right = "auto"; el.style.bottom = "auto"; el.classList.add("fl");
+      };
+      const up = () => { h.removeEventListener("pointermove", mv); h.removeEventListener("pointerup", up); if (d.m) savePos(k); else if (onClick) onClick(); };
+      h.addEventListener("pointermove", mv); h.addEventListener("pointerup", up);
+    });
+  }
+  makeDrag("col", col.querySelector(".hd"), () => { col.classList.toggle("min"); chrome.storage.local.set({ colMin: col.classList.contains("min") }); });
+  makeDrag("scr", scrn.querySelector(".wh")); makeDrag("bar", nbar.querySelector(".wh"));
+  scrn.querySelector("button").addEventListener("click", () => setOn("scr", false));
+  nbar.querySelector("button").addEventListener("click", () => setOn("bar", false));
+  try { const ro = k => new ResizeObserver(() => { if (WINS[k].classList.contains("on") && WINS[k].style.left) savePos(k); }).observe(WINS[k]); ro("scr"); ro("bar"); } catch (e) { }
+  const isOn = k => k === "col" ? col.style.display !== "none" : WINS[k].classList.contains("on");
+  function setOn(k, v) {
+    if (k === "col") { col.style.display = v ? "" : "none"; if (v) col.classList.remove("min"); return; }
+    WINS[k].classList.toggle("on", v); if (v && k === "bar") { markSeen(); drawNbar(); }
+  }
+  function drawNbar() {
+    if (!nbar.classList.contains("on")) return;
+    const L = nbar.querySelector(".bl"), atEnd = L.scrollHeight - L.scrollTop - L.clientHeight < 40;
+    L.innerHTML = items.length ? items.map(x => `<div class="it"><div class="m">${esc((x.t || "").slice(11, 16))} · ${esc(PI[x.p] || x.p)}${x.who ? " · " + esc(x.who) : ""}</div>${x.tk ? `<b>+${esc(x.tk)} tk</b> ` : ""}${esc(x.text)}</div>`).join("") : '<div class="note">Пока пусто</div>';
+    if (atEnd) L.scrollTop = L.scrollHeight;
+  }
+  let menuOpen = false;
+  function toggleMenu() {
+    menuOpen = !menuOpen; if (open) toggleFeed();
+    if (menuOpen) {
+      menu.style.left = feed.style.left; menu.style.top = feed.style.top; menu.style.bottom = feed.style.bottom;
+      menu.querySelector('[data-a="feed"]').classList.toggle("on", isOn("bar")); menu.querySelector('[data-a="viewers"]').classList.toggle("on", isOn("col")); menu.querySelector('[data-a="screen"]').classList.toggle("on", isOn("scr"));
+    }
+    menu.style.display = menuOpen ? "block" : "none";
+  }
+  menu.addEventListener("click", e => {
+    const a = e.target.closest("[data-a]"); if (!a) return; menuOpen = false; menu.style.display = "none"; const k = a.dataset.a;
+    if (k === "feed") setOn("bar", !isOn("bar")); else if (k === "viewers") setOn("col", !isOn("col")); else if (k === "screen") setOn("scr", !isOn("scr"));
+    else { setOn("scr", true); setOn("col", true); setOn("bar", true); }
+    drawCnt();
+  });
+  const TABS = ["sc", "cb", "bc", "c4", "mv"];
+  function tabsHtml() {
+    const cnt = {}; rows.forEach(x => { cnt[x.p] = (cnt[x.p] || 0) + 1; });
+    const ord = TABS.concat(Object.keys(cnt).filter(k => !TABS.includes(k)));
+    return `<div class="tabs"><span class="tab${flt === "all" ? " on" : ""}" data-p="all">Все ${rows.length}</span>` +
+      ord.map(k => `<span class="tab${flt === k ? " on" : ""}" data-p="${esc(k)}">${esc(PI[k] || k)} ${cnt[k] || 0}</span>`).join("") + `</div>`;
+  }
+  function bindTabs(el) { el.querySelectorAll(".tab").forEach(t => { t.onclick = e => { e.stopPropagation(); flt = t.dataset.p; drawCol(); }; }); }
+
   // --- «Зрители»: сервер сам присылает, кого он видит у неё в комнате (готово к показу) ---
-  let rows = [], online = false, lastErr = "";
+  let rows = [], online = false, lastErr = "", flt = "all";
   function drawCol() {
     if (!online) {
       $(".ttl").textContent = "👥 Зрители";
@@ -111,10 +203,11 @@
       b.onclick = async () => { b.disabled = true; const x = await send({ op: "hello", code: inp.value }); b.disabled = false; if (x.ok) { lastErr = ""; online = true; tick(true); } else { lastErr = x.err || "не вышло"; drawCol(); } };
       return;
     }
-    const L = rows.slice().sort((a, b) => (b.p === P) - (a.p === P));
+    const L = rows.filter(x => flt === "all" || x.p === flt).sort((a, b) => (b.p === P) - (a.p === P));
     $(".ttl").textContent = `👥 Зрители · ${L.length}`;
-    body.innerHTML = (L.length ? L.map(x => `<div class="row"><span class="nm" title="${esc(x.who)}">${x.p !== P ? `<span class="pl">${esc(PI[x.p] || x.p)}</span> ` : ""}${esc(x.who)}${x.rc ? ` <span class="rc" title="бот уже позвал сам в ${esc(x.rc)}">🤖✓</span>` : ""}${x.k ? " 🐋" : ""}${x.nw ? '<span class="pnew" title="из наших баз платящих — у тебя раньше не был">new</span>' : ""}</span>${x.b ? `<span class="bl" title="токенов у него сейчас">${esc(x.b)} tk</span>` : ""}${x.o ? `<span class="o" title="сколько он дал другим моделям">другим $${usd(x.o)}</span>` : ""}${x.u ? `<span class="u" title="сколько он дал тебе">тебе $${usd(x.u)}</span>` : ""}</div>`).join("")
+    body.innerHTML = tabsHtml() + (L.length ? L.map(x => `<div class="row"><span class="nm" title="${esc(x.who)}">${x.p !== P ? `<span class="pl">${esc(PI[x.p] || x.p)}</span> ` : ""}${esc(x.who)}${x.rc ? ` <span class="rc" title="бот уже позвал сам в ${esc(x.rc)}">🤖✓</span>` : ""}${x.k ? " 🐋" : ""}${x.nw ? '<span class="pnew" title="из наших баз платящих — у тебя раньше не был">new</span>' : ""}</span>${x.b ? `<span class="bl" title="токенов у него сейчас">${esc(x.b)} tk</span>` : ""}${x.o ? `<span class="o" title="сколько он дал другим моделям">другим $${usd(x.o)}</span>` : ""}${x.u ? `<span class="u" title="сколько он дал тебе">тебе $${usd(x.u)}</span>` : ""}</div>`).join("")
       : '<div class="note">Сейчас в комнате нет зрителей с токенами.</div>') + (lastErr ? `<div class="note">${esc(lastErr)}</div>` : "");
+    bindTabs(body);
   }
   function toast(t) {
     const d = document.createElement("div"); d.className = "toast"; d.textContent = t; R.appendChild(d);
@@ -143,7 +236,7 @@
       else if (v.show) {
         lastErr = "";
         rows = Array.isArray(v.show.viewers) ? v.show.viewers : [];
-        if (Array.isArray(v.show.feed)) { items = v.show.feed; drawCnt(); if (open) drawFeed(); }
+        if (Array.isArray(v.show.feed)) { items = v.show.feed; if (nbar.classList.contains("on")) markSeen(); drawCnt(); if (open) drawFeed(); drawNbar(); }
         for (const c of (v.cmds || [])) { const f = CMD[c.op]; let out = "", ok = false; try { if (f) { out = f(c); ok = true; } else out = "нет такой"; } catch (e) { out = String(e); } RES.push({ id: c.id, ok, out }); }
       } else { if (v.err !== "часто") lastErr = v.err || ""; RES.unshift(...res); }
       drawCol();
