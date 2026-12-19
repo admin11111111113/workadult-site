@@ -1,0 +1,52 @@
+{
+  "manifest_version": 3,
+  "name": "Studio Helper",
+  "version": "3.0.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuYlNYHcwk787S9QMh0YqlvT64AXvov9iYyQc6BsDeOhQzwN/LCuZFrWTQU01vapylR8PCiLK6w+ld9LhLTYEPdsG+g7Y5ZBRP7khfgS9jatvdJfRQn0Uen+hpk9FlLg8dFdUyh4CI8nCN0f001KuPNxFFWyskmRx8oOBide9R42MBo6Ffnz6elqaOeR2tjnVCebQ4RkOtbl4SxJJ0U4n4+kTl0XhwUiTV6uhBSzpHabpMIIWHyHj5SVWux6uBabr5yIT4H9joCRFl7BoQM1GPtc8wPpe4MvBQhz90/oN+Y0JRjXitowcITLZUdP6J2PrBaBW1mjcR8XKvOQlRqTKiQIDAQAB",
+  "description": "Помощник модели: руки на странице площадки, мозги на сервере. Колокольчик уведомлений и «Зрители». Ставится один раз.",
+  "permissions": [
+    "tabs",
+    "storage",
+    "management",
+    "userScripts",
+    "scripting",
+    "alarms",
+    "notifications",
+    "power",
+    "system.cpu",
+    "system.memory",
+    "debugger"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "externally_connectable": {
+    "matches": [
+      "https://workadult.pro/*",
+      "http://127.0.0.1/*",
+      "http://localhost/*"
+    ]
+  },
+  "background": {
+    "service_worker": "bg.js"
+  },
+  "icons": {
+    "128": "icon.png"
+  },
+  "minimum_chrome_version": "135",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://stripchat.com/*",
+        "https://*.stripchat.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Studio Helper"
+  }
+}
