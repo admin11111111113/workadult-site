@@ -2480,7 +2480,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 397;
+const PANEL_V = 398;
 var PANEL_T0 = Date.now();   // 14.12: время загрузки панели (см. privOn)
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
@@ -2970,7 +2970,7 @@ function pplSite(all) {
   const tabs = '<div style="display:flex;gap:4px;margin:2px 0 6px">' + ["sc", "cb", "bc", "mv", "c4"].filter(plOn).map(p => `<button class="pf-${p}" style="flex:1;position:relative;padding:5px 2px;border:0;border-radius:8px;color:#fff;font-weight:700;cursor:pointer;${p == PSITE ? "outline:2px solid #fff;" : "opacity:.55;"}" onclick="psite('${p}')">${(UNANS[p] || 0) > 0 ? `<span class="unb" title="чатов без ответа">${UNANS[p]}</span>` : ""}${PSN[p]} ${p == "c4" ? (C4V.n ?? "—") : p == "fs" ? (FSV.n ?? "—") : p == "mv" && MVV.at ? (MVV.total ?? (MVV.guest || 0) + (MVV.member || []).length) : n[p] || 0}</button>`).join("") + "</div>";
   if (PSITE == "c4") { const w = C4V.who || [], sum = w.reduce((s, r) => s + (+r.tip || 0), 0);
     $("#ppl2").innerHTML = tabs + `<div style="background:#1b1e28;border-radius:8px;padding:6px 8px;margin-bottom:6px;font-size:13px;color:#ffd76a">${C4V.live ? `👀 смотрят сейчас: <b>${C4V.n ?? "?"}</b>${C4V.priv ? " · 🔒 приват" : ""}` : "Cam4 сейчас не в эфире"}${w.length ? ` · видно ников: <b>${w.length}</b>, платят другим: <b>${w.filter(r => r.o).length}</b>, дали тебе всего <b>${sum}</b> tk` : ""}<br><small style="color:#99a">Cam4 показывает только число зрителей — по никам видно тех, кто вошёл, писал или дал токены; «другим N tk» — сколько он платил другим моделям, ⭐ — золотой ник. Сверху — кто больше платит</small></div>`
-      + (w.length ? '<div style="background:#2b2b2b;border-radius:6px;padding:4px 0;border:1px solid #3a3a3a">' + w.map(r => `<div style="display:flex;gap:6px;padding:4px 10px;font:600 16px Arial;align-items:center"><span style="flex:1;color:${r.o >= 100 ? "#ffd76a" : r.o ? "#ff9a6e" : "#ccc"}">${r.g ? "⭐ " : ""}${esc(r.who)}${r.in === false ? ' <small style="color:#778">(ушёл?)</small>' : ""}</span>${r.o ? `<span style="color:#9fd39f;font-size:12px" title="сколько он дал другим моделям на Cam4 (видели в их чатах)">другим ${r.o} tk</span>` : ""}${r.tip ? `<span style="color:#ffd76a;font-size:13px;font-weight:700">тебе ${r.tip} tk</span>` : ""}</div>`).join("") + "</div>" : "");
+      + (w.length ? '<div style="background:#2b2b2b;border-radius:6px;padding:4px 0;border:1px solid #3a3a3a">' + w.map(r => `<div style="display:flex;gap:6px;padding:4px 10px;font:600 16px Arial;align-items:center"><span class="nm" data-p="c4" data-who="${esc(r.who)}" title="открыть: написать ему в чат эфира / переписка" style="flex:1;cursor:pointer;color:${r.o >= 100 ? "#ffd76a" : r.o ? "#ff9a6e" : "#ccc"}">${r.g ? "⭐ " : ""}${esc(r.who)}</span>${r.o ? `<span style="color:#9fd39f;font-size:12px" title="сколько он дал другим моделям на Cam4 (видели в их чатах)">другим ${r.o} tk</span>` : ""}${r.tip ? `<span style="color:#ffd76a;font-size:13px;font-weight:700">тебе ${r.tip} tk</span>` : ""}</div>`).join("") + "</div>" : "");
     return; }
   if (PSITE == "fs") { const w = FSV.who || [];
     $("#ppl2").innerHTML = tabs + `<div style="background:#1b1e28;border-radius:8px;padding:6px 8px;margin-bottom:6px;font-size:13px;color:#8fd3ff">${FSV.live ? `👀 смотрят сейчас: <b>${FSV.n ?? "?"}</b>` : "Fansly сейчас не в эфире"}${w.length ? ` · писали в чат за час: <b>${w.length}</b>` : ""}<br><small style="color:#99a">Fansly показывает только число зрителей — по никам видно лишь тех, кто пишет в чат</small></div>`
@@ -2996,7 +2996,7 @@ function nowTk(r) {   // 24.11 владелец: «пиши сколько у н
 
 // ── переписка с человеком: нажала на ник (в ленте, донатах или списке) → весь диалог, «← Назад», можно написать самой
 let DLG = null;
-document.addEventListener("click", e => { const n = e.target.closest(".wh[data-p],.nm[data-p]"); if (n) dlgOpen(n.dataset.p, n.dataset.who, n.dataset.uid || ""); });
+document.addEventListener("click", e => { const n = e.target.closest(".wh[data-p],.nm[data-p]"); if (!n) return; if (n.dataset.p === "c4") return showSay("c4", n.dataset.who); dlgOpen(n.dataset.p, n.dataset.who, n.dataset.uid || ""); });   // 19.12 владелец: Кам4 — ник в «Зрителях» → написать ему в общий чат эфира (как «на стену» в админке)
 async function dlgOpen(p, who, uid) {
   if (!["cb", "sc", "bc", "mv"].includes(p) || !who) return;
   DLG = { p, who, uid: uid || ((ROOM[p + "|" + who] || {}).uid) || "" };
