@@ -7,7 +7,7 @@ async (a) => {
   const ph = e => (e.placeholder || "") + (e.getAttribute("aria-label") || "") + (e.getAttribute("data-placeholder") || "");
   const pick = () => [...document.querySelectorAll("textarea,input[type=text],input:not([type]),[contenteditable=true],[contenteditable='']")]
     .filter(e => e.getClientRects().length && !e.disabled && !e.readOnly && !/search|поиск|tìm|приват|private|личн/i.test(ph(e) + (e.name || ""))
-      && e.type !== "password" && !/password|rules|subject|topic|descr|title|bio|price|goal|token|minute|member/i.test(e.name || "") && !/feedback/i.test(e.className || "")   /* 07.12 аудит: в консоли Бонги видны поля цен (voyeurChatTokensPerMinute, groupChatMinMembers) и «отзыв» */   // 06.12 20:5x: на cb видны поля настроек (password_for_cam, chat_rules) — текст уходил туда
+      && e.type !== "password" && !/password|rules|subject|topic|descr|title|bio|price|goal|token|minute|member/i.test(e.name || "") && !/goal|цел/i.test((e.className || "") + " " + (e.id || "") + " " + (e.placeholder || "")) && !/^BWRStep/.test(e.id || "") && !/feedback/i.test(e.className || "")   /* 07.12 аудит: в консоли Бонги видны поля цен (voyeurChatTokensPerMinute, groupChatMinMembers) и «отзыв» */   // 06.12 20:5x: на cb видны поля настроек (password_for_cam, chat_rules) — текст уходил туда
       && (P !== "sc" || !!e.closest(".model-chat-public")) && !((l => l && l !== document.documentElement && l !== document.body)(e.closest("[class*=lvs-]")))
       && !e.closest("[class*=messenger i],[class*=conversation i],[class*=private-message i],[class*=pm-chat i],[class*=dialog i],[class*=popup i],[class*=float i],[class*=modal i],[role=dialog],.bm_im_float_dialog,[class*=bm_im]"))
     .sort((x, y) => (SAYIN.test(ph(y)) ? 1 : 0) - (SAYIN.test(ph(x)) ? 1 : 0) || y.getBoundingClientRect().bottom - x.getBoundingClientRect().bottom)[0];
@@ -15,7 +15,7 @@ async (a) => {
   // 16.12 ремонтник Регины: текст ДЛЯ ПРИВАТА (privSay панели, a.priv) на Стрипе — только в поле привата; вкладку «Паблик» не трогаем, в общий чат не шлём
   const pvf = () => [...document.querySelectorAll(".model-chat-input textarea")].find(e => e.getClientRects().length && !e.disabled && !e.readOnly && /private/i.test(e.closest(".model-chat-input").className) && /приват|private/i.test(ph(e)));
   const pick2 = () => { if (P === "sc" && a.priv) return pvf() || null; let el = pick();
-  if (P === "c4") el = document.querySelector('input[class*=ChatInputMobileV2__chatInput]') || document.querySelector('input[placeholder*="печатать"]') || el;   // 19.12 владелец «написал привет — нет на Кам4»: поле чата Кам4, как у бота (C4_SAY_JS)
+  if (P === "c4") el = document.querySelector('input[class*=ChatInputMobileV2__chatInput]') || document.querySelector('input[placeholder*="печатать"]') || null;   // 19.12: на Кам4 ТОЛЬКО поле чата — иначе текст уходил в «Сообщение цели»   // 19.12 владелец «написал привет — нет на Кам4»: поле чата Кам4, как у бота (C4_SAY_JS)
   if (P === "cb") { const c = [...document.querySelectorAll("#ChatTabContents .chat-input-field[contenteditable],#ChatTabContents [contenteditable]")].find(e => e.getClientRects().length)
       || [...document.querySelectorAll(".chat-input-field[contenteditable],.chat-input-form [contenteditable]")].find(e => e.getClientRects().length && !e.closest("[id*=Message i],[id*=PM i],[class*=pm-]"));
     el = c || null; }   // 09.12: общий чат Чатура — только поле во вкладке «ЧАТ», не в личке (MESSAGES)
