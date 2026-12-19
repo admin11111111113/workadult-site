@@ -84,7 +84,12 @@ input{font:inherit;padding:8px;border-radius:8px;border:1px solid #444;backgroun
 #nxmenu .pl.mini{display:flex!important;flex-direction:column;align-items:flex-start;gap:4px;min-height:80px;padding:12px!important;border-radius:14px!important;font-size:15px!important;cursor:pointer;background:#33233e!important;color:#f4eaf1}
 #nxmenu .pl.mini small{display:block!important;margin:0!important;font-size:12px!important;color:#a893b0}
 #nxmenu .pl.mini[style*="display: none"],#nxmenu .pl.mini[style*="display:none"]{display:none!important}
-</style></head><body>
+</style><style>/* 19.12 new — он из наших баз платящих: тонкие красные буквы, белый снег сверху */
+.pnew{position:relative;display:inline-block;margin-left:6px;padding:3px 1px 0;font:400 12px/1 Arial;color:#ff3b4f;vertical-align:middle}
+.pnew:before{content:"";position:absolute;left:-2px;right:-2px;top:-1px;height:5px;background:#fff;border-radius:5px 5px 2px 2px;clip-path:polygon(0 0,100% 0,100% 50%,86% 100%,72% 55%,58% 100%,44% 50%,30% 100%,16% 55%,4% 100%,0 55%)}
+</style>
+<script>function usdF2(v){v=+v||0;return v<10?v.toFixed(2).replace(/\.00$/,''):Math.round(v)}</script>
+</head><body>
 <div id="top">
  <div class="pl site"><span class="dot" id="d-cb"></span>Chaturbate<small id="t-cb">0 tk</small><label class="au"><input type="checkbox" id="a-cb" onchange="autoSet('cb',this.checked)"> авто</label><button class="pzb" id="pz-cb" onclick="sitePause('cb')" title="Стоп эфира только на Chaturbate (остальные площадки идут)">⏹</button></div>
  <div class="pl site"><span class="dot" id="d-sc"></span>Stripchat<small id="t-sc">0 tk</small><label class="au"><input type="checkbox" id="a-sc" onchange="autoSet('sc',this.checked)"> авто</label><button class="pzb" id="pz-sc" onclick="sitePause('sc')" title="Режим подглядывания на Stripchat">👁</button></div>
@@ -2480,7 +2485,7 @@ function glow() { for (const k of ["cb", "sc", "bc", "mv", "fs", "c4"]) { const 
 setInterval(glow, 2000);
 let HUBPPL = [], RSAYDONE = new Set(), PPLHOLD = 0, RCHSEEN = new Set(), RSAID = {};
 // версия панели: хаб пишет в общий чат только через панель, которая это умеет (v ≥ 3); новая версия на сайте → панель обновится сама
-const PANEL_V = 399;
+const PANEL_V = 400;
 var PANEL_T0 = Date.now();   // 14.12: время загрузки панели (см. privOn)
 document.addEventListener("input", () => { window.LASTKEY = Date.now(); }, true);
 setInterval(async () => {
@@ -2971,7 +2976,7 @@ function pplSite(all) {
   const tabs = '<div style="display:flex;gap:4px;margin:2px 0 6px">' + ["sc", "cb", "bc", "mv", "c4"].filter(plOn).map(p => `<button class="pf-${p}" style="flex:1;position:relative;padding:5px 2px;border:0;border-radius:8px;color:#fff;font-weight:700;cursor:pointer;${p == PSITE ? "outline:2px solid #fff;" : "opacity:.55;"}" onclick="psite('${p}')">${(UNANS[p] || 0) > 0 ? `<span class="unb" title="чатов без ответа">${UNANS[p]}</span>` : ""}${PSN[p]} ${p == "c4" ? (C4V.n ?? "—") : p == "fs" ? (FSV.n ?? "—") : p == "mv" && MVV.at ? (MVV.total ?? (MVV.guest || 0) + (MVV.member || []).length) : n[p] || 0}</button>`).join("") + "</div>";
   if (PSITE == "c4") { const w = C4V.who || [], sum = w.reduce((s, r) => s + (+r.tip || 0), 0);
     $("#ppl2").innerHTML = tabs + `<div style="background:#1b1e28;border-radius:8px;padding:6px 8px;margin-bottom:6px;font-size:13px;color:#ffd76a">${C4V.live ? `👀 смотрят сейчас: <b>${C4V.n ?? "?"}</b>${C4V.priv ? " · 🔒 приват" : ""}` : "Cam4 сейчас не в эфире"}${w.length ? ` · видно ников: <b>${w.length}</b>, платят другим: <b>${w.filter(r => r.o).length}</b>, дали тебе всего <b>${sum}</b> tk` : ""}<br><small style="color:#99a">Cam4 показывает только число зрителей — по никам видно тех, кто вошёл, писал или дал токены; «другим N tk» — сколько он платил другим моделям, ⭐ — золотой ник. Сверху — кто больше платит</small></div>`
-      + (w.length ? '<div style="background:#2b2b2b;border-radius:6px;padding:4px 0;border:1px solid #3a3a3a">' + w.map(r => `<div style="display:flex;gap:6px;padding:4px 10px;font:600 16px Arial;align-items:center"><span class="nm" data-p="c4" data-who="${esc(r.who)}" title="открыть: написать ему в чат эфира / переписка" style="flex:1;cursor:pointer;color:${r.o >= 100 ? "#ffd76a" : r.o ? "#ff9a6e" : "#ccc"}">${r.g ? "⭐ " : ""}${esc(r.who)}</span>${r.o ? `<span style="color:#9fd39f;font-size:12px" title="сколько он дал другим моделям на Cam4 (видели в их чатах)">другим ${r.o} tk</span>` : ""}${r.tip ? `<span style="color:#ffd76a;font-size:13px;font-weight:700">тебе ${r.tip} tk</span>` : ""}</div>`).join("") + "</div>" : "");
+      + (w.length ? '<div style="background:#2b2b2b;border-radius:6px;padding:4px 0;border:1px solid #3a3a3a">' + w.map(r => `<div style="display:flex;gap:6px;padding:4px 10px;font:600 16px Arial;align-items:center"><span class="nm" data-p="c4" data-who="${esc(r.who)}" title="открыть: написать ему в чат эфира / переписка" style="flex:1;cursor:pointer;color:${r.o >= 100 ? "#ffd76a" : r.o ? "#ff9a6e" : "#ccc"}">${r.g ? "⭐ " : ""}${esc(r.who)}${r.nw ? '<span class="pnew" title="он из наших баз платящих — у тебя раньше не был">new</span>' : ""}</span>${r.o ? `<span style="color:#9fd39f;font-size:12px" title="сколько он дал другим моделям на Cam4 (видели в их чатах)">другим ${r.o} tk</span>` : ""}${r.tip ? `<span style="color:#ffd76a;font-size:13px;font-weight:700">тебе ${r.tip} tk</span>` : ""}</div>`).join("") + "</div>" : "");
     return; }
   if (PSITE == "fs") { const w = FSV.who || [];
     $("#ppl2").innerHTML = tabs + `<div style="background:#1b1e28;border-radius:8px;padding:6px 8px;margin-bottom:6px;font-size:13px;color:#8fd3ff">${FSV.live ? `👀 смотрят сейчас: <b>${FSV.n ?? "?"}</b>` : "Fansly сейчас не в эфире"}${w.length ? ` · писали в чат за час: <b>${w.length}</b>` : ""}<br><small style="color:#99a">Fansly показывает только число зрителей — по никам видно лишь тех, кто пишет в чат</small></div>`
@@ -2984,7 +2989,7 @@ function pplSite(all) {
     const col = r.p == "sc" ? scNick(r) : ((DKC[r.p] || {})[r.lvl] || (r.p == "mv" ? "#ff5aa0" : "#cfcfcf"));
     const dot = r.p == "sc" ? `<i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${NKL[r.lg || "grey"] || "#a0a0a0"};flex:none"></i>` : "";
     const tk = r.bal != null ? r.bal + " tk" : r.hid ? "скрыт" : nowTk(r);
-    return `<div style="display:flex;align-items:center;gap:6px;padding:4px 10px;font:${r.p == "cb" ? "700 15px" : "600 16px"} ${NKF[r.p] || "Arial"}">${dot}<span class="nm" data-p="${esc(r.p)}" data-who="${esc(r.who)}" data-uid="${esc(r.uid || "")}" style="flex:1;color:${col};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.who)}</span>${usdTag(r)}<span style="color:${r.bal > 0 ? "#ffd76a" : "#bdbdbd"};font-size:13px;font-weight:700;white-space:nowrap;margin-left:8px">${esc(tk)}</span></div>`; }).join("") + "</div>";
+    return `<div style="display:flex;align-items:center;gap:6px;padding:4px 10px;font:${r.p == "cb" ? "700 15px" : "600 16px"} ${NKF[r.p] || "Arial"}">${dot}<span class="nm" data-p="${esc(r.p)}" data-who="${esc(r.who)}" data-uid="${esc(r.uid || "")}" style="flex:1;color:${col};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.who)}${r.rc ? ' <span title="бот уже позвал сам в ' + esc(r.rc) + '" style="color:#7bd88f;font-size:11px">🤖✓</span>' : ""}${r.wh && r.wh.k == "кит" ? " 🐋" : ""}${r.wh && r.wh.us ? `<span style="color:#4cd964;font-size:12px"> тебе $${usdF2(r.wh.us)}</span>` : ""}${r.wh && (r.wh.peers || []).length ? `<span style="color:#5ac8fa;font-size:12px"> другим $${usdF2((r.wh.peers || []).reduce((a, q) => a + q.us, 0))}</span>` : ""}${r.nw ? '<span class="pnew" title="он из наших баз платящих — у тебя раньше не был">new</span>' : ""}</span>${usdTag(r)}<span style="color:${r.bal > 0 ? "#ffd76a" : "#bdbdbd"};font-size:13px;font-weight:700;white-space:nowrap;margin-left:8px">${esc(tk)}</span></div>`; }).join("") + "</div>";
   $("#ppl2").innerHTML = tabs + leg + list;
 }
 // 24.11 владелец: сколько у него токенов СЕЙЧАС. Точный баланс зрителя сайты не показывают никому — показываем то, что сайт даёт:
