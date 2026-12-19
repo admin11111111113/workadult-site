@@ -53,6 +53,12 @@ async (a) => {
   // 06.12 22:3x ремонтник: ManyVids очищает поле позже 0,7 с — текст в чате ушёл, а мы писали «не ушёл». Ждём очистки до ~3,5 с
   const lf = () => (el.isContentEditable ? el.innerText : el.value).trim();
   for (let i = 0; i < 14 && lf() && lf() === text.trim(); i++) await new Promise(r => setTimeout(r, 200));
+  // 19.12: Кам4 иногда не берёт первое нажатие (кнопка ещё серая) — до 3 повторов: «Отправить», потом Enter
+  for (let k = 0; k < 3 && P === "c4" && lf() && lf() === text.trim(); k++) {
+    await new Promise(r => setTimeout(r, 900)); el.focus(); el.dispatchEvent(new Event("input", { bubbles: true }));
+    const b2 = document.querySelector('button[class*=ChatInputHandlers__sendButton]:not([disabled])');
+    if (b2) b2.click(); else for (const t of ["keydown", "keypress", "keyup"]) el.dispatchEvent((ev => { Object.defineProperty(ev, "keyCode", { get: () => 13 }); Object.defineProperty(ev, "which", { get: () => 13 }); return ev; })(new KeyboardEvent(t, { key: "Enter", code: "Enter", bubbles: true, cancelable: true })));
+    for (let i = 0; i < 8 && lf() && lf() === text.trim(); i++) await new Promise(r => setTimeout(r, 200)); }
   const left = lf();
   return left && left === text.trim() ? { ok: false, err: "текст в поле, но не ушёл — нажми Enter на сайте" } : { ok: true };
 }
