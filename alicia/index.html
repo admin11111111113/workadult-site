@@ -360,7 +360,7 @@ async function lanIp() {
     const l = [...ips]; return l.find(a => /^192\.168\./.test(a)) || l.find(a => /^172\.(1[6-9]|2\d|3[01])\./.test(a)) || null;
   } catch (e) { return null; } }
 async function obsBindLan(why) {
-  if (!window.BINDLAN || window.ISALI || !ok) return false;   // 18.12 владелец «пока не переключать» — включить: window.BINDLAN = 1
+  if (window.BINDLAN === 0 || window.ISALI || !ok) return false;   // 19.12 владелец: OBS всегда через её домашний интернет (ВПН только браузер); выключить: window.BINDLAN = 0
   const ip = (await lanIp()) || "default";
   let cur = ""; try { cur = (await req("GetProfileParameter", { parameterCategory: "Output", parameterName: "BindIP" })).parameterValue; } catch (e) {}
   if (cur === ip) return false;
