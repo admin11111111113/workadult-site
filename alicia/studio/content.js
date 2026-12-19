@@ -24,9 +24,10 @@
   .it.nw{background:#2a2333}
   .it .m{color:#8b8fa3;font-size:11px}
   .it b{color:#ffd76a}
-  .col{position:fixed;top:70px;right:0;width:270px;max-height:calc(100vh - 90px);display:flex;flex-direction:column;background:#20232dee;color:#eee;border-radius:12px 0 0 12px;box-shadow:-4px 4px 18px rgba(0,0,0,.45);font-size:14px}
+  .col{position:fixed;min-width:200px;top:70px;right:0;width:270px;max-height:calc(100vh - 90px);display:flex;flex-direction:column;background:#20232dee;color:#eee;border-radius:12px 0 0 12px;box-shadow:-4px 4px 18px rgba(0,0,0,.45);font-size:14px}
   .col.min{width:auto;min-width:170px}
   .col.min .body{display:none}
+  .col.min{height:auto!important}.col .body{flex:1;min-height:0}
   .hd{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid #333847;cursor:pointer;user-select:none}
   .ttl{flex:1;font-weight:700;color:#ffd76a}
   .tg{font-size:16px;color:#aaa}
@@ -52,8 +53,14 @@
   .menu .mi{padding:10px 12px;border-top:1px solid #2b2e38;cursor:pointer;display:flex;justify-content:space-between}
   .menu .mi:hover{background:#2a2333}.menu .mi small{color:#8b8fa3}
   .menu .mi.on:after{content:"✓";color:#3ddc84;font-weight:700}
-  .win{position:fixed;background:#14161d;color:#e8e8ee;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.65);display:none;flex-direction:column;overflow:hidden;font-size:14px;resize:both;min-width:220px;min-height:110px;border:1px solid #2c2f3a}
+  .win{position:fixed;background:#14161d;color:#e8e8ee;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.65);display:none;flex-direction:column;overflow:hidden;font-size:14px;min-width:220px;min-height:110px;border:1px solid #2c2f3a}
   .win.on{display:flex}
+  .gr{position:absolute;z-index:5;touch-action:none}
+  .gr.r{top:0;right:-3px;width:9px;height:100%;cursor:ew-resize}.gr.l{top:0;left:-3px;width:9px;height:100%;cursor:ew-resize}
+  .gr.b{left:0;bottom:-3px;height:9px;width:100%;cursor:ns-resize}
+  .gr.rb{right:-3px;bottom:-3px;width:18px;height:18px;cursor:nwse-resize}.gr.lb{left:-3px;bottom:-3px;width:18px;height:18px;cursor:nesw-resize}
+  .gr.rb:after{content:"";position:absolute;right:6px;bottom:6px;width:8px;height:8px;border-right:2px solid #777;border-bottom:2px solid #777}
+  .win.mn .gr,.col.min .gr{display:none}
   .win.mn{height:auto!important;min-height:0;resize:none}.win.mn>:not(.wh){display:none!important}
   .wb{background:#333;color:#fff;border:0;border-radius:6px;padding:3px 9px;cursor:pointer;font:700 13px Arial}.wb:hover{background:#ff3d8b}
   .col .hd .wb{padding:2px 8px}
@@ -148,7 +155,7 @@
       const p = POS[k], el = WINS[k]; if (!p) continue;
       el.style.left = Math.max(0, Math.min(window.innerWidth - 60, p.x)) + "px"; el.style.top = Math.max(0, Math.min(window.innerHeight - 40, p.y)) + "px";
       el.style.right = "auto"; el.style.bottom = "auto"; el.classList.add("fl");
-      if (el !== col && p.w) { el.style.width = p.w + "px"; el.style.height = p.h + "px"; }
+      if (p.w) { el.style.width = p.w + "px"; if (p.h) { el.style.height = p.h + "px"; if (el === col) el.style.maxHeight = "none"; } }
     }
   }
   function savePos(k) { const el = WINS[k], r = el.getBoundingClientRect(); POS[k] = { x: Math.round(r.left), y: Math.round(r.top), w: el.offsetWidth, h: el.offsetHeight }; chrome.storage.local.set({ winPos: POS }); }
@@ -171,6 +178,30 @@
   }
   makeDrag("col", col.querySelector(".hd"));
   makeDrag("scr", scrn.querySelector(".wh")); makeDrag("bar", nbar.querySelector(".wh"));
+  // 20.12 владелец: все панели растягиваются и сужаются — за правый/левый/нижний край и нижние углы
+  function makeResize(k) {
+    const el = WINS[k];
+    for (const d of ["r", "l", "b", "rb", "lb"]) {
+      const g = document.createElement("div"); g.className = "gr " + d; el.appendChild(g);
+      g.addEventListener("pointerdown", e => {
+        e.preventDefault(); e.stopPropagation();
+        const r = el.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY, minW = k === "col" ? 200 : 220, minH = 110;
+        el.style.left = r.left + "px"; el.style.top = r.top + "px"; el.style.right = "auto"; el.style.bottom = "auto"; el.classList.add("fl");
+        if (k === "col") el.style.maxHeight = "none";
+        try { g.setPointerCapture(e.pointerId); } catch (x) { }
+        const mv = ev => {
+          const dx = ev.clientX - x0, dy = ev.clientY - y0;
+          if (d.includes("r")) el.style.width = Math.max(minW, Math.min(window.innerWidth - r.left, r.width + dx)) + "px";
+          if (d.includes("l")) { const w = Math.max(minW, r.width - dx); el.style.width = w + "px"; el.style.left = Math.max(0, r.right - w) + "px"; }
+          if (d.includes("b")) el.style.height = Math.max(minH, Math.min(window.innerHeight - r.top, r.height + dy)) + "px";
+          if (k === "bar") place();
+        };
+        const up = () => { g.removeEventListener("pointermove", mv); g.removeEventListener("pointerup", up); savePos(k); };
+        g.addEventListener("pointermove", mv); g.addEventListener("pointerup", up);
+      });
+    }
+  }
+  makeResize("col"); makeResize("scr"); makeResize("bar");
   // 20.12 владелец: у всех окон «свернуть» (—) и «закрыть» (✕); свёрнутое = одна полоска-шапка, состояние запоминается
   const MN = {};
   function setMin(k, v) {
