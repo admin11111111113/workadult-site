@@ -7,3 +7,4 @@ Disallow: /en/order.html
 Disallow: /index_tilda_orig.html
 
 Sitemap: https://workadult.pro/sitemap.xml
+Disallow: /admin/
