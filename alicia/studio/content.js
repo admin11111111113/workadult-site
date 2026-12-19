@@ -25,11 +25,12 @@
   .it .m{color:#8b8fa3;font-size:11px}
   .it b{color:#ffd76a}
   .col{position:fixed;top:70px;right:0;width:270px;max-height:calc(100vh - 90px);display:flex;flex-direction:column;background:#20232dee;color:#eee;border-radius:12px 0 0 12px;box-shadow:-4px 4px 18px rgba(0,0,0,.45);font-size:14px}
-  .col.min{width:38px;cursor:pointer}
-  .col.min .body,.col.min .ttl{display:none}
+  .col.min{width:auto;min-width:170px}
+  .col.min .body{display:none}
   .hd{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid #333847;cursor:pointer;user-select:none}
   .ttl{flex:1;font-weight:700;color:#ffd76a}
   .tg{font-size:16px;color:#aaa}
+  .col .ttl{white-space:nowrap}
   .body{overflow:auto;padding:4px 0}
   .row{display:flex;align-items:center;gap:6px;padding:4px 10px;font:600 14px Arial}
   .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -53,6 +54,9 @@
   .menu .mi.on:after{content:"✓";color:#3ddc84;font-weight:700}
   .win{position:fixed;background:#14161d;color:#e8e8ee;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.65);display:none;flex-direction:column;overflow:hidden;font-size:14px;resize:both;min-width:220px;min-height:110px;border:1px solid #2c2f3a}
   .win.on{display:flex}
+  .win.mn{height:auto!important;min-height:0;resize:none}.win.mn>:not(.wh){display:none!important}
+  .wb{background:#333;color:#fff;border:0;border-radius:6px;padding:3px 9px;cursor:pointer;font:700 13px Arial}.wb:hover{background:#ff3d8b}
+  .col .hd .wb{padding:2px 8px}
   .win .wh{display:flex;align-items:center;gap:8px;padding:7px 12px;background:#1d2029;border-bottom:1px solid #2c2f3a;font-weight:700;color:#ff7fb0;cursor:grab;user-select:none;touch-action:none}
   .win .wh:active{cursor:grabbing}.win .wh span{flex:1}.win .wh button{background:#333;color:#fff;border:0;border-radius:6px;padding:3px 9px;cursor:pointer}
   .scrn{left:30px;top:120px;width:480px;height:300px}
@@ -72,9 +76,9 @@
     <div class="mi" data-a="viewers">👥 Зрители</div>
     <div class="mi" data-a="screen">🎥 Экран эфира</div>
     <div class="mi" data-a="all">🧩 Всё сразу</div></div>
-  <div class="win scrn"><div class="wh"><span>🎥 Экран эфира</span><button>✕</button></div><div class="vid">Здесь будет экран эфира<br><small>(пока заглушка)</small></div></div>
-  <div class="win nbar"><div class="wh"><span>📢 Уведомления и диалоги</span><button>✕</button></div><div class="bl"></div></div>
-  <div class="col"><div class="hd"><span class="ttl">👥 Зрители</span><span class="tg">⟩</span></div><div class="body"></div></div>`;
+  <div class="win scrn"><div class="wh"><span>🎥 Экран эфира</span><button class="wb mnb" title="Свернуть">—</button><button class="wb xb" title="Закрыть">✕</button></div><div class="vid">Здесь будет экран эфира<br><small>(пока заглушка)</small></div></div>
+  <div class="win nbar"><div class="wh"><span>📢 Уведомления и диалоги</span><button class="wb mnb" title="Свернуть">—</button><button class="wb xb" title="Закрыть">✕</button></div><div class="bl"></div></div>
+  <div class="col"><div class="hd"><span class="ttl">👥 Зрители</span><span style="flex:1"></span><button class="wb mnb" title="Свернуть">—</button><button class="wb xb" title="Закрыть">✕</button></div><div class="body"></div></div>`;
 
   const $ = s => R.querySelector(s);
   const bell = $(".bell"), feed = $(".feed"), col = $(".col"), body = $(".body"), scrn = $(".scrn"), nbar = $(".nbar"), menu = $(".menu");
@@ -153,14 +157,25 @@
       h.addEventListener("pointermove", mv); h.addEventListener("pointerup", up);
     });
   }
-  makeDrag("col", col.querySelector(".hd"), () => { col.classList.toggle("min"); chrome.storage.local.set({ colMin: col.classList.contains("min") }); });
+  makeDrag("col", col.querySelector(".hd"));
   makeDrag("scr", scrn.querySelector(".wh")); makeDrag("bar", nbar.querySelector(".wh"));
-  scrn.querySelector("button").addEventListener("click", () => setOn("scr", false));
-  nbar.querySelector("button").addEventListener("click", () => setOn("bar", false));
+  // 20.12 владелец: у всех окон «свернуть» (—) и «закрыть» (✕); свёрнутое = одна полоска-шапка, состояние запоминается
+  const MN = {};
+  function setMin(k, v) {
+    const el = WINS[k]; MN[k] = v;
+    if (k === "col") el.classList.toggle("min", v); else el.classList.toggle("mn", v);
+    const b = el.querySelector(".mnb"); if (b) { b.textContent = v ? "▢" : "—"; b.title = v ? "Развернуть" : "Свернуть"; }
+    chrome.storage.local.set({ winMin: MN });
+  }
+  for (const k of ["col", "scr", "bar"]) {
+    WINS[k].querySelector(".mnb").addEventListener("click", e => { e.stopPropagation(); setMin(k, !MN[k]); });
+    WINS[k].querySelector(".xb").addEventListener("click", e => { e.stopPropagation(); setOn(k, false); });
+  }
+  chrome.storage.local.get(["winMin"]).then(x => { const m = x.winMin || {}; for (const k in m) if (m[k] && WINS[k]) setMin(k, true); });
   try { const ro = k => new ResizeObserver(() => { if (WINS[k].classList.contains("on") && WINS[k].style.left) savePos(k); }).observe(WINS[k]); ro("scr"); ro("bar"); } catch (e) { }
   const isOn = k => k === "col" ? col.style.display !== "none" : WINS[k].classList.contains("on");
   function setOn(k, v) {
-    if (k === "col") { col.style.display = v ? "" : "none"; if (v) col.classList.remove("min"); return; }
+    if (k === "col") { col.style.display = v ? "" : "none"; return; }
     WINS[k].classList.toggle("on", v); if (v && k === "bar") { markSeen(); drawNbar(); }
   }
   function drawNbar() {
