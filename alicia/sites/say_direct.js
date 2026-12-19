@@ -15,6 +15,7 @@ async (a) => {
   // 16.12 ремонтник Регины: текст ДЛЯ ПРИВАТА (privSay панели, a.priv) на Стрипе — только в поле привата; вкладку «Паблик» не трогаем, в общий чат не шлём
   const pvf = () => [...document.querySelectorAll(".model-chat-input textarea")].find(e => e.getClientRects().length && !e.disabled && !e.readOnly && /private/i.test(e.closest(".model-chat-input").className) && /приват|private/i.test(ph(e)));
   const pick2 = () => { if (P === "sc" && a.priv) return pvf() || null; let el = pick();
+  if (P === "c4") el = document.querySelector('input[class*=ChatInputMobileV2__chatInput]') || document.querySelector('input[placeholder*="печатать"]') || el;   // 19.12 владелец «написал привет — нет на Кам4»: поле чата Кам4, как у бота (C4_SAY_JS)
   if (P === "cb") { const c = [...document.querySelectorAll("#ChatTabContents .chat-input-field[contenteditable],#ChatTabContents [contenteditable]")].find(e => e.getClientRects().length)
       || [...document.querySelectorAll(".chat-input-field[contenteditable],.chat-input-form [contenteditable]")].find(e => e.getClientRects().length && !e.closest("[id*=Message i],[id*=PM i],[class*=pm-]"));
     el = c || null; }   // 09.12: общий чат Чатура — только поле во вкладке «ЧАТ», не в личке (MESSAGES)
@@ -43,7 +44,7 @@ async (a) => {
   else { const set = Object.getOwnPropertyDescriptor(el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype, "value").set;
     set.call(el, text); el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); }
   await new Promise(r => setTimeout(r, 300));
-  let box = el, btn = null;
+  let box = el, btn = P === "c4" ? [...document.querySelectorAll('button')].filter(b => /ChatInput/.test(b.className) && !/Handlers/.test(b.className) && !b.disabled).pop() || null : null;   // 19.12: Кам4 — его кнопка ChatInput
   for (let i = 0; i < 5 && box.parentElement && !btn; i++) { box = box.parentElement;
     btn = [...box.querySelectorAll("button[type=submit]")].find(vis) || [...box.querySelectorAll("button,[role=button]")].find(b => !/emoji|smile|gift/i.test(b.className || "") && vis(b) && (/^(send|отправить|gửi|say|post)$/i.test(txt(b)) || /send|отправ|submit/i.test((b.getAttribute("aria-label") || "") + (b.title || "") + (b.className || "")))); }
   if (btn) btn.click();

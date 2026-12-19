@@ -419,7 +419,7 @@
   }
   // 07.12 аудит: запасной путь (через сервер) отставал от say_direct.js — не знал новое поле Чатура (.chat-input-field) и поле привата Стрипа
   // («не нашла поле чата» 05.12 22:26–22:38 ×9, 06.12 22:18), не ждал очистки поля MV (писал «не ушёл» → хаб слал повтор → дубль у фана).
-  const sayInput = () => chatInput()
+  const sayInput = () => (P === "c4" ? document.querySelector('input[class*=ChatInputMobileV2__chatInput]') || document.querySelector('input[placeholder*="печатать"]') : null) || chatInput()   // 19.12: поле чата Кам4
     || (P === "cb" ? [...document.querySelectorAll(".chat-input-field[contenteditable],.chat-input-form [contenteditable]")].find(e => e.getClientRects().length) : null)
     || (P === "sc" ? [...document.querySelectorAll(".model-chat-input textarea")].find(e => e.getClientRects().length && !e.disabled && !e.readOnly && /private/i.test(e.closest(".model-chat-input").className) && /приват|private/i.test((e.placeholder || "") + (e.getAttribute("aria-label") || ""))) : null);
   async function say0(text) {
@@ -430,7 +430,7 @@
     else { const set = Object.getOwnPropertyDescriptor(el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype, "value").set;
       set.call(el, text); el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); }
     await new Promise(r => setTimeout(r, 300));
-    let box = el, btn = null;                                         // кнопка «Отправить» рядом с полем
+    let box = el, btn = P === "c4" ? [...document.querySelectorAll('button')].filter(b => /ChatInput/.test(b.className) && !/Handlers/.test(b.className) && !b.disabled).pop() || null : null;   // кнопка «Отправить» рядом с полем (19.12: у Кам4 — ChatInput)
     for (let i = 0; i < 5 && box.parentElement && !btn; i++) { box = box.parentElement;
       btn = [...box.querySelectorAll("button,[role=button]")].find(b => vis(b) && (/^(send|отправить|gửi|say|post)$/i.test(txt(b)) || /send|отправ|submit/i.test((b.getAttribute("aria-label") || "") + (b.title || "") + (b.className || "")))); }
     if (btn) btn.click();
