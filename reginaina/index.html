@@ -1361,7 +1361,7 @@ function onExt(m) {
   if (m.type === "login") { dot(m.p, m.ok);
     if (m.p === "mv" && !m.ok) { $("#s-mv").textContent = "не вошла в аккаунт"; hint("🔑 ManyVids: ты не вошла в аккаунт — войди на вкладке ManyVids" + (IS_ALICIA ? "" : "") + ", потом снова «Начать эфир»"); } }
   const NAME = { cb: "Chaturbate", sc: "Stripchat", bc: "Bonga", mv: "ManyVids" };
-  if (m.type === "golog") {                                         // журнал запуска: последние 8 строк, не затираем
+  if (m.type === "golog" && plOn(m.p)) {                                         // журнал запуска: последние 8 строк, не затираем
     GOLOG.push(new Date().toTimeString().slice(0, 8) + " " + NAME[m.p] + ": " + m.text); GOLOG.splice(0, GOLOG.length - 8);
     hint("▶ Запуск сайтов:<br><small style='font-size:15px'>" + GOLOG.map(esc).join("<br>") + "</small>");
   }
