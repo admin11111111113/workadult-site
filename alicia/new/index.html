@@ -1317,7 +1317,7 @@ function onExt(m) {
     // 26.11 владелец: «Скажи Hello …» убрано — уведомления только когда надо что-то показать/сделать
   }
 }
-if (window.chrome && chrome.runtime && chrome.runtime.connect) ext(); else dot("ext", false, "нужен Chrome с помощником");
+if (!VIEW && window.chrome && chrome.runtime && chrome.runtime.connect) ext(); else if (VIEW) dot("ext", false, "просмотр — без помощника");   /* 21.12 port_fix3: в просмотре к старому помощнику не подключаемся (ensureTabs закрывал бы её вкладки) */ else dot("ext", false, "нужен Chrome с помощником");
 // 24.11: личка через её браузер (помощник 2.0). Хаб даёт задание «сходи в API сайта» → выполняем в её уже открытой вкладке
 // (Стрип/MV/Fansly/My.Club) тихо, без новых вкладок и кликов → итог обратно хабу. Нет 2.0 / нет вкладки — хаб всё делает по-старому.
 let RQ_H = null;
@@ -2754,4 +2754,5 @@ if (VIEW) document.getElementById("viewbar").style.display = "flex"; admEv("📂
   const imp = () => { const has = ["#vipq", "#paidq", "#typing"].some(s => $(s).children.length) || $("#hint").style.display !== "none"; now.classList.toggle("empty", !has); };
   imp(); setInterval(imp, 1000);
 })();
-</script></body></html>
+</script><script>/* 21.12 port_fix3: Studio Helper открывает отсюда окна старой панели по ссылке #w=cust|cloud|tech|aud|onb|pr|pf */ if (VIEW) addEventListener("load", () => { const w = (location.hash.match(/[#&]w=(\w+)/) || [])[1]; if (!w) return;
+  setTimeout(async () => { try { if (w === "pr" || w === "pf") { await audOpen(); audTab(w); } else if (["cust", "cloud", "tech", "aud", "onb"].includes(w) && typeof window[w + "Open"] === "function") window[w + "Open"](); } catch (e) {} }, 2500); });</script></body></html>
