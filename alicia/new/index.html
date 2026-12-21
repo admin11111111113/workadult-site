@@ -1972,10 +1972,11 @@ const SHORTEN = { "пошли": "Let's go 😈", "пойдём": "Let's go 😈"
   "спасибо": "Thank you 😘", "спс": "Thank you 😘", "привет": "Hi babe 😘", "приветик": "Hi babe 😘", "не могу": "I can't, sorry", "можно": "Yes, you can 😘", "нельзя": "No, sorry", "иди сюда": "Come here 😈", "иди ко мне": "Come to me 😈" };
 function shortEn(t) { const k = String(t || "").toLowerCase().replace(/[!.?,)\s]+$/u, "").replace(/^[\s]+/u, "").trim(); return SHORTEN[k] || ""; }
 async function tr(text, to) {                                           // бесплатный переводчик Google через помощник
-  if (!port || !text) return text;
-  if (to === "en" && shortEn(text)) return shortEn(text);
-  const r = await call("fetch", { url: "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" + to + "&dt=t&q=" + encodeURIComponent(text), timeout: 6000 });
-  try { return JSON.parse(r.text)[0].map(x => x[0]).join("") || text; } catch (e) { return text; }
+  if (!text) return text;
+  // 21.12 claude (golive_fix4, владелец 17:09/17:11): её текст фану — ДОСЛОВНО, без «своих коротких ответов» («да» → «Yes 😘»), только раскладка (fixLayout) и перевод
+  const u = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" + to + "&dt=t&q=" + encodeURIComponent(text);
+  try { if (port) { const r = await call("fetch", { url: u, timeout: 6000 }); return JSON.parse(r.text)[0].map(x => x[0]).join("") || text; } } catch (e) { }
+  try { const j = await (await fetch(u)).json(); return j[0].map(x => x[0]).join("") || text; } catch (e) { return text; }   // помощника нет — напрямую
 }
 const BCTIPSEEN = new Set(), BCTIPLAST = {}; let BCT = [];   // BCT — донаты Бонги со своим номером → хабу (считает каждый ровно раз)
 function wallAdd(m) {
@@ -2154,11 +2155,7 @@ async function privSay(ownerText, op, fromHub) {
   
   if (!ownerText) inp.value = ""; const his = PRIVMSG.filter(m => !m.me && m.p === p).map(m => String(m.text || "").replace(JUNK, "").replace(/%%%\[[^\]]*\]%%%/g, "").replace(/^✉\s*/u, "").replace(/^💰.*$/u, "").trim()).filter(Boolean).slice(-3).join(" ");   // 26.11: «При поддержке Chatbox» (кириллица) считало его русским → ей ушло по-русски
   let out = text;
-  if (/[а-яё]/i.test(text) && !/[а-яё]/i.test(his) && shortEn(text)) out = shortEn(text);
-  else if (/[а-яё]/i.test(text) && !/[а-яё]/i.test(his)) {
-    const r = await call("fetch", { url: "https://translate.googleapis.com/translate_a/single?client=gtx&sl=ru&tl=en&dt=t&q=" + encodeURIComponent(text), timeout: 6000 });
-    try { out = JSON.parse(r.text)[0].map(x => x[0]).join("") || text; } catch (e) {}
-  }
+  if (/[а-яё]/i.test(text) && !/[а-яё]/i.test(his)) out = await tr(text, "en");   // 21.12 golive_fix4: дословно, без shortEn
   const m = { me: true, by: ownerText ? "Админ" : "", p, text, out, t: new Date().toTimeString().slice(0, 5), st: "⏳", id: "s" + Date.now(), pend: !ownerText }; PRIVMSG.push(m); privShowChat();
   if (m.pend) { await new Promise(z => setTimeout(z, 3000)); if (m.cancel) return; m.pend = false; privShowChat(); }
   await sayQ(p, m.id, out); if (RSAID[m.id]) { m.st = RSAID[m.id] === "ok" ? "✓ ушло" : "⚠ " + RSAID[m.id]; privShowChat(); }   // 06.12: было всегда «⚠ не ответила» через 8 с, хотя ушло
