@@ -419,7 +419,7 @@ setInterval(async () => { if (!ok) return; const st = await req("GetStreamStatus
     fsWatch(st, fo); }
   // OBS запустили кнопкой в самом OBS (не «Начать эфир» в панели) — сайты дожимаем сами (22.11: стрим шёл, сайты не открылись)
   // только переход «не шёл → пошёл» при открытой панели (OBSWAS === false). При открытии панели посреди эфира (OBSWAS = null) — ничего не трогаем
-  if (st.outputActive && OBSWAS === false && Date.now() - GOING > 120000 && !["cb", "sc", "bc", "mv"].some(k => LIVE[k] && LIVE[k].on)) { GOING = Date.now(); hint("▶ Вижу, OBS начал трансляцию — запускаю сайты сама…"); sitesGo("pre").then(() => setTimeout(() => sitesGo("post"), 8000)); LIVE_T = Date.now(); }
+  if (st.outputActive && OBSWAS === false && Date.now() - GOING > 120000 && !["cb", "sc", "bc", "mv"].some(k => LIVE[k] && LIVE[k].on)) { GOING = Date.now(); hint("⚠ OBS начал трансляцию, но эфир не включён — нажми «▶ Эфир» в панели. Без этого на сайты поток не пойдёт"); admEv("⚠ OBS запущен в самом OBS без «Эфир» — сайты сама не запускаю (21.12: эфир только по её кнопке)"); }
   OBSWAS = !!st.outputActive;
   $("#st").textContent = (st.outputActive ? "● В ЭФИРЕ " + (st.outputTimecode || "").slice(0, 8) + " " + kb + " · потоков " + nOut + " из " + Math.max(ol.length, 1) : "эфир выключен") + (isPause(s) ? " · ПАУЗА" : "") + (r.outputActive ? " · 🔴 идёт запись видео (эфир не трогает)" : "");
   $("#b-go").disabled = !!st.outputActive; $("#b-pause").textContent = isPause(s) ? "▶ Вернуться" : "⏸ Пауза";
@@ -795,6 +795,10 @@ let ENC = localStorage.enc || "";
 // 19.12: помощник SplitCam на ПК модели (reginaina/sc_helper.ps1) — localhost:4466 /st /start /stop
 async function scHelp(op, ms) { try { const c = new AbortController(), t = setTimeout(() => c.abort(), ms || 3000);
   const r = await (await fetch("http://localhost:4466/" + op, { signal: c.signal, cache: "no-store" })).json(); clearTimeout(t); return r; } catch (e) { return null; } }
+// 21.12 владелец: «эфир только по её кнопке» — «▶ Эфир» / «⏹ Стоп» ставят/снимают флаг в хабе (live_intent): без него сервер поток на сайты не пускает, бот и сторожа ничего сами не включают
+async function liveIntent(on) { try { const c = new AbortController(), t = setTimeout(() => c.abort(), 9000);
+  const j = await (await fetch(HUB_URL.replace(/\/lk\/hub$/, "") + "/lk/live_intent", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ w: "alicia-panel", on }), signal: c.signal })).json(); clearTimeout(t);
+  admEv((on ? "▶ флаг эфира ВКЛ" : "⏹ флаг эфира ВЫКЛ") + ": " + JSON.stringify(j).slice(0, 120)); return j; } catch (e) { admEv("⚠ флаг эфира не записался: " + String(e && e.message || e).slice(0, 100)); return null; } }
 async function goLive() {
   if (Date.now() - GOLIVE_T < 90000) return hint("⏳ Эфир уже запускаю — подожди немного, нажимать ещё раз не нужно");
   GOLIVE_T = Date.now();
@@ -803,6 +807,7 @@ async function goLive() {
 }
 async function goLive1() {
   GOING = Date.now();
+  await liveIntent(true);   // 21.12: сначала флаг «она нажала Эфир» (сервер открывает замок), потом сайты и OBS
   // 19.12 владелец: «кнопки Эфир/Стоп в панели — включение SplitCam»: у не-Алисии, если на ПК стоит помощник SplitCam
   // (reginaina/splitcam.zip → localhost:4466) и SplitCam открыт (или OBS нет) — эфир жмём в SplitCam (Alt+Shift+S / GO LIVE)
   const SCM = window.ISALI || ENC === "obs" ? null : await scHelp("st"), useSC = !window.ISALI && (ENC === "splitcam" || !!(SCM && (SCM.run || !ok)));
@@ -989,6 +994,7 @@ setInterval(() => {                                                 // чере�
 // 15.12 владелец «когда она нажала стоп — все площадки должны остановиться и сами не включаться»: OBS гасит Чатур/Стрип/Бонгу/Cam4,
 // а LoyalFans и ManyVids идут с камеры браузера — их останавливаем кнопкой на их страницах. Хаб видит, что OBS не шлёт, и сам ничего не включает.
 async function stopLive() { if (!await ask("Закончить эфир?")) return;
+  liveIntent(false);   // 21.12: флаг снят сразу — сервер в ту же секунду перестаёт слать на все сайты, сторож доводит стоп до офлайна
   // 17.12: проверяем, что OBS правда остановился; нет — повтор и видимая ошибка (раньше глоталось молча)
   let obsMsg = "";
   const SCS = window.ISALI || ENC === "obs" ? null : await scHelp("st");

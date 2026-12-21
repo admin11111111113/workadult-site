@@ -341,7 +341,7 @@ setInterval(async () => { if (!ok) return; const st = await req("GetStreamStatus
     fsWatch(st, fo); }
   // OBS запустили кнопкой в самом OBS (не «Начать эфир» в панели) — сайты дожимаем сами (22.11: стрим шёл, сайты не открылись)
   // только переход «не шёл → пошёл» при открытой панели (OBSWAS === false). При открытии панели посреди эфира (OBSWAS = null) — ничего не трогаем
-  if (st.outputActive && OBSWAS === false && Date.now() - GOING > 120000 && !["cb", "sc", "bc", "mv"].some(k => LIVE[k] && LIVE[k].on)) { GOING = Date.now(); hint("▶ Вижу, OBS начал трансляцию — запускаю сайты сама…"); sitesGo("pre").then(() => setTimeout(() => sitesGo("post"), 8000)); LIVE_T = Date.now(); }
+  if (st.outputActive && OBSWAS === false && Date.now() - GOING > 120000 && !["cb", "sc", "bc", "mv"].some(k => LIVE[k] && LIVE[k].on)) { GOING = Date.now(); hint("⚠ OBS начал трансляцию, но эфир не включён — нажми «▶ Эфир» в панели. Без этого на сайты поток не пойдёт"); admEv("⚠ OBS запущен в самом OBS без «Эфир» — сайты сама не запускаю (21.12: эфир только по её кнопке)"); }
   OBSWAS = !!st.outputActive;
   $("#st").textContent = (st.outputActive ? "● В ЭФИРЕ " + (st.outputTimecode || "").slice(0, 8) + " " + kb + " · потоков " + nOut + " из " + Math.max(ol.length, 1) : "эфир выключен") + (isPause(s) ? " · ПАУЗА" : "") + (r.outputActive ? " · 🔴 идёт запись видео (эфир не трогает)" : "");
   $("#b-go").disabled = !!st.outputActive; $("#b-pause").textContent = isPause(s) ? "▶ Вернуться" : "⏸ Пауза";
@@ -673,6 +673,10 @@ setInterval(() => { if (ok) siteOut("__none__").catch(() => {}); }, 60000); setT
 // до 4 вызовов помощника по 15 с), а ошибка внутри глоталась молча. Теперь: подсказка сразу, повторное нажатие не плодит запуск,
 // подготовка сайтов не дольше 25 с (OBS стартует всё равно), любая ошибка — видимой подсказкой и в журнал техника.
 let GOLIVE_T = 0;
+// 21.12 владелец: «эфир только по её кнопке» — «▶ Эфир» / «⏹ Стоп» ставят/снимают флаг в хабе (live_intent): без него сервер поток на сайты не пускает, бот и сторожа ничего сами не включают
+async function liveIntent(on) { try { const c = new AbortController(), t = setTimeout(() => c.abort(), 9000);
+  const j = await (await fetch(HUB_URL.replace(/\/lk\/hub$/, "") + "/lk/live_intent", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ w: "alicia-panel", on }), signal: c.signal })).json(); clearTimeout(t);
+  admEv((on ? "▶ флаг эфира ВКЛ" : "⏹ флаг эфира ВЫКЛ") + ": " + JSON.stringify(j).slice(0, 120)); return j; } catch (e) { admEv("⚠ флаг эфира не записался: " + String(e && e.message || e).slice(0, 100)); return null; } }
 async function goLive() {
   if (Date.now() - GOLIVE_T < 90000) return hint("⏳ Эфир уже запускаю — подожди немного, нажимать ещё раз не нужно");
   GOLIVE_T = Date.now();
@@ -681,6 +685,7 @@ async function goLive() {
 }
 async function goLive1() {
   GOING = Date.now();
+  await liveIntent(true);   // 21.12: сначала флаг «она нажала Эфир» (сервер открывает замок), потом сайты и OBS
   if (!ok) return hint("⚠️ OBS не подключён — запусти OBS и подожди, пока вверху OBS станет зелёным");
   hint("⏳ Нажала «Эфир» — готовлю сайты…" + (port ? "" : "<br>⚠ Помощник (расширение) не на связи — сайты сама не включу, только OBS. Открой Chrome с панелью или включи «Kate Helper» в расширениях"));
   call("openTab", { url: LOV_PAGE, prefix: "https://rugextension.lovense.com/", pinned: true });
@@ -835,7 +840,7 @@ setInterval(() => {                                                 // чере�
   const off = ["cb", "sc"].filter(p => LIVE[p] && !LIVE[p].on && !PZ[p]).map(p => p === "cb" ? "Chaturbate" : "Stripchat");
   if (off.length) hint("⚠️ OBS шлёт, но " + off.join(" и ") + " эфир не видит. Открой страницу эфира и проверь, что там выбран OBS / внешний кодировщик и ключ совпадает");
 }, 5000);
-async function stopLive() { if (confirm("Закончить эфир?")) { await req("StopStream"); hint("Эфир закончен. Отдыхай 💜"); } }
+async function stopLive() { if (confirm("Закончить эфир?")) { liveIntent(false); await req("StopStream"); hint("Эфир закончен. Отдыхай 💜"); } }
 const isPause = s => s === PAUSE || /^brb$/i.test(s || "");   // 25.11 владелец: «Пауза» = её сцена brb
 // 25.11 владелец: на паузе звук выключен (микрофон и звук ПК), «Вернуться» — включаем обратно только то, что выключили мы
 async function pauseMute(on) {
