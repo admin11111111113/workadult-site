@@ -466,3 +466,16 @@ footer { border-top: 1px solid var(--stroke); background: rgba(7,5,12,0.6); back
   .nav-lang:hover a:not(.active), .nav-lang:focus-within a:not(.active), .nav-lang.open a:not(.active) { background: rgba(14,12,22,.97); border: 1px solid var(--stroke); color: #ddd; }
   .nav-lang a:not(.active):hover { color: #fff !important; background: rgba(255,77,141,.3) !important; }
 }
+
+/* ── Телефоны: лёгкий режим, чтобы прокрутка не тормозила (23.12) ── */
+@media (max-width: 900px), (pointer: coarse) {
+  .reveal { opacity: 1 !important; transform: none !important; animation: none !important; will-change: auto !important; }
+  .bg-aurora, .blob-wrap, .grain, .scanlines, #fx { display: none !important; }
+  .glass, .card, .price-card, .about-item, .stat, .form-wrap, .benefit-item, .hero-calc, nav, .viewers {
+    backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .glass, .card, .price-card, .about-item, .stat, .form-wrap, .hero-calc { background-color: rgba(20,16,32,.92) !important; }
+  .card-ico, .card-ico *, .feat-card *, .hero-fallback, .hero h1 .grad { animation: none !important; }
+  .hero-video { display: none !important; }
+  .card:hover, .btn:hover { transform: none !important; }
+  * { scroll-behavior: auto; }
+}

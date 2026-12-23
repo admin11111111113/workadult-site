@@ -5,7 +5,9 @@
 
   /* ---------- Particle / aurora canvas ---------- */
   var canvas = document.getElementById("fx");
-  if (canvas && !reduce) {
+  var mobile = innerWidth < 900 || (window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  if (canvas && mobile) canvas.style.display = "none";
+  if (canvas && !reduce && !mobile) {
     var ctx = canvas.getContext("2d");
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var W, H, particles;

@@ -196,7 +196,7 @@
 <header class="hero" id="hero">
   <div class="hero-media">
     <img class="hero-fallback" src="../images/hero-cover.jpg" alt="" aria-hidden="true">
-    <video class="hero-video" id="heroVideo" autoplay muted loop playsinline preload="auto" poster="../images/hero-cover.jpg" aria-hidden="true">
+    <video class="hero-video" id="heroVideo" muted loop playsinline preload="none" poster="../images/hero-cover.jpg" aria-hidden="true">
       <source src="../images/hero-video.mp4" type="video/mp4">
     </video>
     <div class="hero-veil"></div>
@@ -560,6 +560,8 @@
     lv.textContent = '5'; setTimeout(grow, 700);
   }
   var vid = document.getElementById('heroVideo');
+  /* mobile: no hero video (data + smooth scroll) */
+  if (vid && (innerWidth < 900 || (window.matchMedia && matchMedia('(pointer: coarse)').matches))) { vid.removeAttribute('autoplay'); vid.preload = 'none'; Array.prototype.forEach.call(vid.querySelectorAll('source'), function(x){ x.remove(); }); vid.removeAttribute('src'); try { vid.load(); } catch(e){} vid = null; }
   if (vid) {
     var slow = function(){ vid.playbackRate = 0.5; };
     var src = vid.querySelector('source');
@@ -568,7 +570,7 @@
     vid.addEventListener('loadeddata', function(){ slow(); vid.classList.add('playing'); });
     vid.addEventListener('play', slow);
     slow();
-    if (reduce) vid.remove();
+    if (reduce) vid.remove(); else { vid.preload = 'auto'; var pp = vid.play(); if (pp && pp.catch) pp.catch(function(){}); }
   }
   if (reduce) return;
   var hero = document.getElementById('hero');

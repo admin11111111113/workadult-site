@@ -13,7 +13,7 @@
     var x = c.getContext('2d'), W, H, fl = [];
     function size() {
       W = c.width = innerWidth; H = c.height = innerHeight;
-      var n = Math.min(W < 700 ? 45 : 110, Math.round(W / 12));
+      var n = Math.min(W < 900 ? 22 : 110, Math.round(W / 12));
       fl = [];
       for (var i = 0; i < n; i++) fl.push({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.6, s: .4 + Math.random() * 1.1, d: Math.random() * 6.28 });
     }
@@ -25,7 +25,7 @@
         if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
         x.moveTo(f.x, f.y); x.arc(f.x, f.y, f.r, 0, 6.283);
       }
-      x.fill(); requestAnimationFrame(tick);
+      x.fill(); if (W < 900) setTimeout(function(){ requestAnimationFrame(tick); }, 33); else requestAnimationFrame(tick);
     })();
   }
 
