@@ -1,0 +1,75 @@
+/* WorkAdult — современный слой (декабрь 2026). Подключается последним, поверх styles.css и стилей страницы. */
+:root{
+  --display:'Manrope','Inter',system-ui,sans-serif;
+  --font:'Inter',system-ui,sans-serif;
+  --bg:#09090d;
+  --m-card:#111117;
+  --m-card2:#15151d;
+  --m-line:rgba(255,255,255,.08);
+  --m-line2:rgba(255,255,255,.16);
+  --m-pink:#ff4d8d;
+  --m-violet:#8b5cf6;
+  --radius:18px;
+  --shadow:0 1px 0 rgba(255,255,255,.04) inset,0 20px 50px -24px rgba(0,0,0,.8);
+}
+body{background:var(--bg)!important;font-feature-settings:"ss01","cv11";letter-spacing:-.005em}
+/* фон: спокойная сетка + мягкое свечение вместо неоновых пятен */
+body::before{background:
+  radial-gradient(800px 500px at 85% -5%,rgba(139,92,246,.18),transparent 60%),
+  radial-gradient(700px 500px at -5% 30%,rgba(255,77,141,.10),transparent 60%),
+  linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px) 0 0/56px 56px,
+  linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px) 0 0/56px 56px,
+  var(--bg)!important}
+.blob-wrap,.scanlines,.grain{display:none!important}
+
+/* типографика */
+h1,h2,h3,h4,.section-title{font-family:var(--display)!important;letter-spacing:-.035em!important}
+.hero h1{font-weight:800!important;letter-spacing:-.045em!important;line-height:1.02!important}
+.section-title{font-weight:800!important;font-size:clamp(30px,3.6vw,48px)!important}
+.section-desc{color:#9b98ad!important}
+.eyebrow{display:inline-flex!important;align-items:center;gap:8px;padding:6px 12px!important;border-radius:999px!important;
+  background:rgba(255,255,255,.04)!important;border:1px solid var(--m-line)!important;color:#d9d6e6!important;
+  font-size:12px!important;letter-spacing:.08em!important;font-weight:700!important}
+.eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--m-pink);box-shadow:0 0 10px var(--m-pink)}
+
+/* шапка: тонкая полупрозрачная панель */
+nav{background:rgba(12,12,18,.72)!important;border:1px solid var(--m-line)!important;box-shadow:0 10px 30px -15px rgba(0,0,0,.7)!important;
+  backdrop-filter:blur(16px) saturate(160%)!important;-webkit-backdrop-filter:blur(16px) saturate(160%)!important;border-radius:16px!important}
+.nav-links a{font-weight:500!important;color:#c9c6d6!important}
+.nav-links a:hover{color:#fff!important}
+
+/* карточки: «бенто» — матовые, тонкая рамка, без неонового свечения */
+.card,.glass,.price-card,.about-item,.stat,.form-wrap{
+  background:linear-gradient(180deg,var(--m-card2),var(--m-card))!important;
+  border:1px solid var(--m-line)!important;box-shadow:var(--shadow)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:var(--radius)!important}
+.hero .glass,.hero .stat,.hero-calc{background:rgba(17,17,23,.72)!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important}
+.card:hover,#model .feat-card:hover{transform:translateY(-4px)!important;border-color:var(--m-line2)!important;
+  box-shadow:var(--shadow),0 0 0 1px rgba(255,77,141,.18)!important}
+.card-ico{border-radius:12px!important;background:rgba(255,255,255,.05)!important;border:1px solid var(--m-line)!important;box-shadow:none!important}
+.card h3{letter-spacing:-.02em!important}
+.card p{color:#a3a0b5!important}
+
+/* кнопки: плотные, аккуратные, без «кислотного» свечения */
+.btn{border-radius:12px!important;font-weight:700!important;letter-spacing:-.01em;box-shadow:none!important;transition:transform .2s,filter .2s,background .2s!important}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.btn-green{background:#22c55e!important;color:#04130b!important}
+.btn-gold{background:linear-gradient(120deg,#ff4d8d,#8b5cf6)!important;color:#fff!important}
+.btn-white{background:rgba(255,255,255,.06)!important;border:1px solid var(--m-line2)!important;color:#fff!important}
+
+/* тарифы */
+.tf.hot{border:1px solid rgba(255,77,141,.55)!important;box-shadow:0 0 0 4px rgba(255,77,141,.08),var(--shadow)!important}
+.tf-tag{background:var(--m-pink)!important}
+.tf-g{background:linear-gradient(180deg,var(--m-card2),var(--m-card))!important;border:1px solid var(--m-line)!important}
+
+/* бегущая строка */
+.marquee-track span{opacity:.9!important}
+.pl-logo img{border-radius:10px!important;box-shadow:none!important}
+
+/* LIVE-плашка спокойнее */
+.live-badge{box-shadow:none!important}
+
+/* видео и картинки — ровные скругления */
+#about video,.ab-shots img{border-radius:18px!important;border:1px solid var(--m-line)!important}
+
+footer{border-top:1px solid var(--m-line)!important;background:#07070a!important}
