@@ -65,7 +65,7 @@
     '#waNYpop .a{display:inline-block;margin-top:14px;background:#22c55e;color:#04130b;font-weight:800;border-radius:12px;padding:10px 16px;text-decoration:none}' +
     '#waNYpop .x{position:absolute;top:8px;right:12px;background:none;border:0;font-size:24px;color:#999;cursor:pointer}' +
     '#waNYbg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999}' +
-    '@media(max-width:560px){#waSanta{width:104px;height:36px}#waSanta .in{width:104px;height:100px}#waSanta .sb,#waSanta svg{width:80px;height:80px}#waSanta .gift{width:44px}#waSanta .hey{left:82px;top:4px;font-size:12px;padding:4px 8px}}';
+    '@media(max-width:560px){.hero-chips .viewers{display:none}#waSanta{width:104px;height:36px}#waSanta .in{width:104px;height:100px}#waSanta .sb,#waSanta svg{width:80px;height:80px}#waSanta .gift{width:44px}#waSanta .hey{left:82px;top:4px;font-size:12px;padding:4px 8px}}';
   document.head.appendChild(css);
   var w = document.createElement('div'); w.id = 'waSanta'; w.setAttribute('role', 'button'); w.setAttribute('aria-label', T.hey);
   w.innerHTML = '<div class="in"><div class="hey">' + T.hey + '</div><div class="sb"></div><img class="gift" src="/images/ny/gift.webp" alt="" width="64" height="64"></div>';
