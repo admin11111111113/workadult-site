@@ -455,3 +455,14 @@ footer { border-top: 1px solid var(--stroke); background: rgba(7,5,12,0.6); back
 /* 23.12: кнопка «Консультация» в шапке */
 .nav-links a.nav-consult { background: linear-gradient(135deg, #ff4d8d, #a855f7); color: #fff; font-weight: 700; border-radius: 999px; padding: 9px 16px; text-align: center; }
 .nav-links a.nav-consult:hover { color: #fff; filter: brightness(1.12); }
+
+/* ── Языки: одна кнопка справа, список по наведению/нажатию (23.12) ── */
+@media (min-width: 761px) {
+  .nav-lang { position: relative; display: flex; flex-direction: column; gap: 4px; width: 64px; height: 32px; overflow: visible; padding-left: 10px; z-index: 50; }
+  .nav-lang a { display: none; text-align: center; padding: 6px 8px; }
+  .nav-lang a.active { display: block; order: -1; color: #fff; background: rgba(255,255,255,.08); border: 1px solid var(--stroke); }
+  .nav-lang a.active::after { content: " BE"; font-size: 10px; opacity: .7; }
+  .nav-lang:hover a, .nav-lang:focus-within a, .nav-lang.open a { display: block; }
+  .nav-lang:hover a:not(.active), .nav-lang:focus-within a:not(.active), .nav-lang.open a:not(.active) { background: rgba(14,12,22,.97); border: 1px solid var(--stroke); color: #ddd; }
+  .nav-lang a:not(.active):hover { color: #fff !important; background: rgba(255,77,141,.3) !important; }
+}
