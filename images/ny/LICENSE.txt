@@ -1,0 +1,1 @@
+santa.svg, gift.webp — Noto Emoji (Google), Apache License 2.0: https://github.com/googlefonts/noto-emoji
