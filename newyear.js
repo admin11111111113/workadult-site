@@ -53,6 +53,7 @@
     '#waNY .m{transform-origin:60px 63px;animation:waNYm .5s ease-in-out infinite alternate}' +
     '@keyframes waNYm{0%{transform:scaleY(.25)}100%{transform:scaleY(1.15)}}' +
     '#waNY.q .m{animation:none;transform:scaleY(.25)}' +
+    '#waNY.s .b{display:none}#waNY.s svg{cursor:pointer}#waNY .t{display:none;position:absolute;left:62px;bottom:96px;background:#fff;color:#e11d48;font-weight:900;font-size:13px;border-radius:12px;padding:4px 9px;box-shadow:0 4px 12px rgba(0,0,0,.4)}#waNY.s .t{display:block}' +
     '@media(max-width:560px){#waNY svg{width:70px;height:86px}#waNY .b{font-size:12.5px;margin-bottom:34px}#waNY .h{font-size:17px}}';
   document.head.appendChild(css);
   var d = document.createElement('div'); d.id = 'waNY';
@@ -69,10 +70,11 @@
       '<ellipse cx="60" cy="74" rx="6" ry="5" fill="#ff9e8f"/>' +
       '<path d="M22 132 Q60 120 98 132 L104 148 L16 148 Z" fill="#e11d48"/>' +
     '</svg>' +
-    '<div class="b"><button class="x" aria-label="' + T.close + '">×</button><div class="h">' + T.hey + '</div>' + T.txt +
+    '<div class="t">' + T.hey + '</div><div class="b"><button class="x" aria-label="' + T.close + '">×</button><div class="h">' + T.hey + '</div>' + T.txt +
     '<br><a class="a" href="' + T.href + '">' + T.btn + '</a></div>';
   document.body.appendChild(d);
   setTimeout(function () { d.classList.add('q'); }, 4500); /* рот «хо-хо-хо» первые секунды, потом молчит */
-  d.querySelector('svg').addEventListener('click', function () { d.classList.remove('q'); setTimeout(function () { d.classList.add('q'); }, 2500); });
+  setTimeout(function () { d.classList.add('s'); }, 14000); /* через 14 с сворачивается в маленького Деда Мороза */
+  d.querySelector('svg').addEventListener('click', function () { d.classList.remove('q'); d.classList.toggle('s'); setTimeout(function () { d.classList.add('q'); }, 2500); });
   d.querySelector('.x').addEventListener('click', function () { d.remove(); localStorage.setItem('wa_ny_closed', '1'); });
 })();
