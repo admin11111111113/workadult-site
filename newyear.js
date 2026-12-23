@@ -47,7 +47,7 @@
     '#waSanta .hey:after{content:"";position:absolute;right:16px;bottom:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}' +
     '#waSanta.say .hey{opacity:1;transform:none}' +
     '@media(max-width:1180px){#waSanta{right:250px;top:20px;width:150px;height:150px}}' +
-    '@media(max-width:900px){#waSanta{right:6px;top:-6px;width:96px;height:96px}#waSanta .hey{left:-62px;top:-14px;font-size:12px;padding:4px 8px}}';
+    '@media(max-width:900px){.hero-chips .viewers{display:none}#waSanta{right:4px;top:-22px;width:84px;height:84px}#waSanta .hey{left:-66px;top:4px;font-size:12px;padding:4px 8px}#waSanta .hey:after{display:none}}';
   document.head.appendChild(css);
   var w = document.createElement('div'); w.id = 'waSanta'; w.setAttribute('role', 'button'); w.setAttribute('aria-label', HEY);
   w.innerHTML = '<div class="hey">' + HEY + '</div><div class="shadow"></div><div class="walk"><img src="/images/ny/santa-sack.svg" alt="" width="190" height="190"></div>';
