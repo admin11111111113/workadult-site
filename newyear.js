@@ -53,7 +53,7 @@
     '#waNY .m{transform-origin:60px 63px;animation:waNYm .5s ease-in-out infinite alternate}' +
     '@keyframes waNYm{0%{transform:scaleY(.25)}100%{transform:scaleY(1.15)}}' +
     '#waNY.q .m{animation:none;transform:scaleY(.25)}' +
-    '#waNY.s .b{display:none}#waNY.s svg{cursor:pointer}#waNY .t{display:none;position:absolute;left:62px;bottom:96px;background:#fff;color:#e11d48;font-weight:900;font-size:13px;border-radius:12px;padding:4px 9px;box-shadow:0 4px 12px rgba(0,0,0,.4)}#waNY.s .t{display:block}' +
+    '#waNY.s .b{display:none}#waNY.s svg{cursor:pointer}#waNY .t{display:none;position:absolute;left:62px;bottom:96px;background:#fff;color:#e11d48;font-weight:900;font-size:13px;border-radius:12px;padding:4px 9px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.4)}#waNY.s .t{display:block}' +
     '@media(max-width:560px){#waNY svg{width:70px;height:86px}#waNY .b{font-size:12.5px;margin-bottom:34px}#waNY .h{font-size:17px}}';
   document.head.appendChild(css);
   var d = document.createElement('div'); d.id = 'waNY';
