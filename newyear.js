@@ -39,24 +39,24 @@
     txt: 'Подарок для всех, кто пользуется сайтом WorkAdult: мы запустили своё расширение, которое увеличивает число <b>платящих мемберов</b> на Chaturbate, Stripchat, BongaCams, Cam4, ManyVids и LoyalFans. <b>+40% к доходу уже с первой недели</b>, дальше — до +200%.',
     btn: 'Получить консультацию', href: '/konsultaciya.html?topic=start', close: 'Закрыть'
   };
-  var host = document.querySelector('.hero-text');
+  var host = document.querySelector('.hero-chips') || document.querySelector('.hero-text');
   if (!host) return;
   var css = document.createElement('style');
   css.textContent =
-    '.hero-text{position:relative}' +
-    '#waSanta{position:absolute;right:-20px;top:40px;width:190px;z-index:5;cursor:pointer;user-select:none;animation:wsIn .9s cubic-bezier(.2,1.4,.4,1) both}' +
+    '#waSanta{position:relative;flex:none;width:150px;height:44px;cursor:pointer;user-select:none;margin-left:6px}' +
+    '#waSanta .in{position:absolute;left:0;bottom:-6px;width:150px;height:150px;animation:wsIn .9s cubic-bezier(.2,1.4,.4,1) both}' +
     '@keyframes wsIn{from{opacity:0;transform:translateY(30px) scale(.6)}to{opacity:1;transform:none}}' +
-    '#waSanta .sb{position:relative;width:150px;animation:wsBob 2.4s ease-in-out infinite;transform-origin:50% 100%;filter:drop-shadow(0 14px 22px rgba(0,0,0,.5))}' +
+    '#waSanta .sb{position:absolute;right:0;bottom:0;width:120px;animation:wsBob 2.4s ease-in-out infinite;transform-origin:50% 100%;filter:drop-shadow(0 14px 22px rgba(0,0,0,.5))}' +
     '@keyframes wsBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}' +
-    '#waSanta svg{display:block;width:150px;height:150px}' +
+    '#waSanta svg{display:block;width:120px;height:120px}' +
     '#waSanta #mouth{transform-box:fill-box;transform-origin:50% 0;animation:wsTalk .28s ease-in-out infinite alternate}' +
     '@keyframes wsTalk{from{transform:scaleY(.7)}to{transform:scaleY(2.6)}}' +
     '#waSanta.q #mouth{animation:none;transform:none}' +
     '#waSanta .eye{transform-box:fill-box;transform-origin:50% 50%;animation:wsBlink 4s infinite}' +
     '@keyframes wsBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}' +
-    '#waSanta .gift{position:absolute;left:-46px;bottom:-6px;width:86px;transform:rotate(-10deg);animation:wsGift 2.4s ease-in-out infinite}' +
+    '#waSanta .gift{position:absolute;left:0;bottom:0;width:64px;transform:rotate(-10deg);animation:wsGift 2.4s ease-in-out infinite}' +
     '@keyframes wsGift{0%,100%{transform:rotate(-10deg) translateY(0)}50%{transform:rotate(-4deg) translateY(-8px)}}' +
-    '#waSanta .hey{position:absolute;left:96px;top:-14px;background:#fff;color:#e11d48;font-weight:900;font-size:16px;white-space:nowrap;border-radius:14px;padding:6px 12px;box-shadow:0 6px 16px rgba(0,0,0,.4);transition:opacity .3s}' +
+    '#waSanta .hey{position:absolute;left:118px;top:-8px;background:#fff;color:#e11d48;font-weight:900;font-size:16px;white-space:nowrap;border-radius:14px;padding:6px 12px;box-shadow:0 6px 16px rgba(0,0,0,.4);transition:opacity .3s}' +
     '#waSanta .hey:after{content:"";position:absolute;left:14px;bottom:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}' +
     '#waSanta.q .hey{opacity:.0}' +
     '#waSanta:hover .hey{opacity:1}' +
@@ -65,11 +65,10 @@
     '#waNYpop .a{display:inline-block;margin-top:14px;background:#22c55e;color:#04130b;font-weight:800;border-radius:12px;padding:10px 16px;text-decoration:none}' +
     '#waNYpop .x{position:absolute;top:8px;right:12px;background:none;border:0;font-size:24px;color:#999;cursor:pointer}' +
     '#waNYbg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999}' +
-    '@media(max-width:1100px){#waSanta{right:0;top:-10px;width:120px}#waSanta .sb,#waSanta svg{width:92px;height:92px}#waSanta .gift{width:54px;left:-30px}#waSanta .hey{left:58px;top:-22px;font-size:13px}}' +
-    '@media(max-width:560px){#waSanta{right:-6px;top:-18px;width:96px}#waSanta .sb,#waSanta svg{width:70px;height:70px}#waSanta .gift{width:42px;left:-24px}#waSanta .hey{left:40px;top:-26px;font-size:12px;padding:4px 8px}}';
+    '@media(max-width:560px){#waSanta{width:104px;height:36px}#waSanta .in{width:104px;height:100px}#waSanta .sb,#waSanta svg{width:80px;height:80px}#waSanta .gift{width:44px}#waSanta .hey{left:82px;top:4px;font-size:12px;padding:4px 8px}}';
   document.head.appendChild(css);
   var w = document.createElement('div'); w.id = 'waSanta'; w.setAttribute('role', 'button'); w.setAttribute('aria-label', T.hey);
-  w.innerHTML = '<div class="hey">' + T.hey + '</div><div class="sb"></div><img class="gift" src="/images/ny/gift.webp" alt="" width="86" height="86">';
+  w.innerHTML = '<div class="in"><div class="hey">' + T.hey + '</div><div class="sb"></div><img class="gift" src="/images/ny/gift.webp" alt="" width="64" height="64"></div>';
   host.appendChild(w);
   fetch('/images/ny/santa.svg').then(function (r) { return r.text(); }).then(function (t) {
     var sb = w.querySelector('.sb'); sb.innerHTML = t.replace(/<\?xml[^>]*>/, '').replace(/<!--[\s\S]*?-->/g, '');
