@@ -352,11 +352,10 @@
     <div class="hero-text">
     <div class="hero-chips">
       <span class="live-badge"><span class="live-dot"></span>LIVE</span>
-      <span class="viewers glass">👁 <b id="liveViewers">1 247</b> зрителей в эфире</span>
+      <span class="viewers glass">👁 <b id="liveViewers">5</b> зрителей с расширением</span>
     </div>
     <h1>Увеличиваем число <span class="grad">платящих мемберов</span> своим расширением</h1>
     <p>На площадках <b style="color:#fff">Chaturbate, Stripchat, BongaCams, Cam4, ManyVids и LoyalFans</b>. Готовы сотрудничать с моделями и со студиями.</p>
-    <div class="ny-gift" style="margin:0 0 18px;padding:12px 16px;border-radius:14px;background:linear-gradient(120deg,rgba(225,29,72,.22),rgba(34,197,94,.18));border:1px solid rgba(255,255,255,.18);font-size:15px;line-height:1.5;color:#f3f0fa;max-width:600px;">🎁 <b style="color:#fff">Подарок для всех, кто пользуется сайтом WorkAdult:</b> мы запустили своё расширение. <b style="color:#4ade80">+40% к доходу уже с первой недели</b>, дальше — до +200%.</div>
     <div class="btn-group hero-cta">
       <a href="#tariffs" class="btn btn-green btn-lg">Тарифы расширения</a>
       <a href="/konsultaciya.html" class="btn btn-gold btn-lg">Получить консультацию</a>
@@ -738,12 +737,17 @@
   /* live viewer counter — random increment every 3s */
   var lv = document.getElementById('liveViewers');
   if (lv) {
-    var n = 1247;
-    setInterval(function(){
-      n += Math.floor(Math.random() * 15) - 4;     // -4..+10
-      if (n < 980) n = 980; if (n > 3400) n = 3400;
-      lv.textContent = n.toLocaleString('ru-RU');
-    }, 3000);
+    /* пример роста: от 5 до 1 200 зрителей, потом заново */
+    var fmt = function(v){ return v.toLocaleString('ru-RU'); };
+    var grow = function(){
+      var t0 = performance.now(), D = 6000;
+      (function step(t){
+        var k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3);
+        lv.textContent = fmt(Math.round(5 + (1200 - 5) * e));
+        if (k < 1) requestAnimationFrame(step); else setTimeout(grow, 9000);
+      })(t0);
+    };
+    lv.textContent = '5'; setTimeout(grow, 700);
   }
 
   /* hero video: fade in when ready, fall back to animated poster if missing */

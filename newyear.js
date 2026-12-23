@@ -36,7 +36,7 @@
   var css = document.createElement('style');
   css.textContent =
     '.hero-inner{position:relative}' +
-    '#waSanta{position:absolute;right:300px;top:70px;width:190px;height:190px;z-index:4;cursor:pointer;user-select:none;animation:wsIn 1s cubic-bezier(.2,1.3,.4,1) both}' +
+    '#waSanta{position:absolute;right:300px;top:-62px;width:190px;height:190px;z-index:4;cursor:pointer;user-select:none;animation:wsIn 1s cubic-bezier(.2,1.3,.4,1) both}' +
     '@keyframes wsIn{from{opacity:0;transform:translateX(120px)}to{opacity:1;transform:none}}' +
     '#waSanta .walk{width:100%;height:100%;animation:wsWalk .9s ease-in-out infinite;transform-origin:50% 100%}' +
     '@keyframes wsWalk{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}' +
@@ -46,8 +46,8 @@
     '#waSanta .hey{position:absolute;left:-70px;top:-8px;background:#fff;color:#e11d48;font-weight:900;font-size:17px;white-space:nowrap;border-radius:14px;padding:7px 13px;box-shadow:0 6px 16px rgba(0,0,0,.4);opacity:0;transform:scale(.6);transition:opacity .3s,transform .3s}' +
     '#waSanta .hey:after{content:"";position:absolute;right:16px;bottom:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}' +
     '#waSanta.say .hey{opacity:1;transform:none}' +
-    '@media(max-width:1180px){#waSanta{right:250px;top:20px;width:150px;height:150px}}' +
-    '@media(max-width:900px){.hero-chips .viewers{display:none}#waSanta{right:4px;top:-22px;width:84px;height:84px}#waSanta .hey{left:-66px;top:4px;font-size:12px;padding:4px 8px}#waSanta .hey:after{display:none}}';
+    '@media(max-width:1180px){#waSanta{right:250px;top:-46px;width:150px;height:150px}}' +
+    '@media(max-width:900px){.hero-chips .live-badge{display:none}#waSanta{right:4px;top:-22px;width:84px;height:84px}#waSanta .hey{left:-66px;top:4px;font-size:12px;padding:4px 8px}#waSanta .hey:after{display:none}}';
   document.head.appendChild(css);
   var w = document.createElement('div'); w.id = 'waSanta'; w.setAttribute('role', 'button'); w.setAttribute('aria-label', HEY);
   w.innerHTML = '<div class="hey">' + HEY + '</div><div class="shadow"></div><div class="walk"><img src="/images/ny/santa-sack.svg" alt="" width="190" height="190"></div>';
