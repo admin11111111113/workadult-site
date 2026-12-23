@@ -29,63 +29,31 @@
     })();
   }
 
-  /* ---------- Дед Мороз у заголовка (рисунок Noto Emoji, Apache 2.0) с подарком ---------- */
-  var T = EN ? {
-    hey: 'Ho-ho-ho!',
-    txt: 'A gift for everyone who uses WorkAdult: we launched our own extension that grows the number of <b>paying members</b> on Chaturbate, Stripchat, BongaCams, Cam4, ManyVids and LoyalFans. <b>+40% income from the first week</b>, then up to +200%.',
-    btn: 'Get a consultation', href: '/en/consultation.html?topic=start', close: 'Close'
-  } : {
-    hey: 'Хо-хо-хо!',
-    txt: 'Подарок для всех, кто пользуется сайтом WorkAdult: мы запустили своё расширение, которое увеличивает число <b>платящих мемберов</b> на Chaturbate, Stripchat, BongaCams, Cam4, ManyVids и LoyalFans. <b>+40% к доходу уже с первой недели</b>, дальше — до +200%.',
-    btn: 'Получить консультацию', href: '/konsultaciya.html?topic=start', close: 'Закрыть'
-  };
-  var host = document.querySelector('.hero-chips') || document.querySelector('.hero-text');
+  /* ---------- Дед Мороз в полный рост с мешком подарков (freesvg.org #18556, CC0) — правее заголовка ---------- */
+  var HEY = EN ? 'Ho-ho-ho!' : 'Хо-хо-хо!';
+  var host = document.querySelector('.hero-inner');
   if (!host) return;
   var css = document.createElement('style');
   css.textContent =
-    '#waSanta{position:relative;flex:none;width:150px;height:44px;cursor:pointer;user-select:none;margin-left:6px}' +
-    '#waSanta .in{position:absolute;left:0;bottom:-6px;width:150px;height:150px;animation:wsIn .9s cubic-bezier(.2,1.4,.4,1) both}' +
-    '@keyframes wsIn{from{opacity:0;transform:translateY(30px) scale(.6)}to{opacity:1;transform:none}}' +
-    '#waSanta .sb{position:absolute;right:0;bottom:0;width:120px;animation:wsBob 2.4s ease-in-out infinite;transform-origin:50% 100%;filter:drop-shadow(0 14px 22px rgba(0,0,0,.5))}' +
-    '@keyframes wsBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}' +
-    '#waSanta svg{display:block;width:120px;height:120px}' +
-    '#waSanta #mouth{transform-box:fill-box;transform-origin:50% 0;animation:wsTalk .28s ease-in-out infinite alternate}' +
-    '@keyframes wsTalk{from{transform:scaleY(.7)}to{transform:scaleY(2.6)}}' +
-    '#waSanta.q #mouth{animation:none;transform:none}' +
-    '#waSanta .eye{transform-box:fill-box;transform-origin:50% 50%;animation:wsBlink 4s infinite}' +
-    '@keyframes wsBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}' +
-    '#waSanta .gift{position:absolute;left:0;bottom:0;width:64px;transform:rotate(-10deg);animation:wsGift 2.4s ease-in-out infinite}' +
-    '@keyframes wsGift{0%,100%{transform:rotate(-10deg) translateY(0)}50%{transform:rotate(-4deg) translateY(-8px)}}' +
-    '#waSanta .hey{position:absolute;left:118px;top:-8px;background:#fff;color:#e11d48;font-weight:900;font-size:16px;white-space:nowrap;border-radius:14px;padding:6px 12px;box-shadow:0 6px 16px rgba(0,0,0,.4);transition:opacity .3s}' +
-    '#waSanta .hey:after{content:"";position:absolute;left:14px;bottom:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}' +
-    '#waSanta.q .hey{opacity:.0}' +
-    '#waSanta:hover .hey{opacity:1}' +
-    '#waNYpop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10000;width:min(440px,calc(100vw - 32px));background:#fff;color:#1b1530;border-radius:20px;padding:22px 22px 18px;box-shadow:0 30px 80px rgba(0,0,0,.6);font-size:15px;line-height:1.5;animation:wsIn .4s ease-out}' +
-    '#waNYpop .h{font-size:24px;font-weight:900;color:#e11d48;margin-bottom:6px;display:flex;align-items:center;gap:10px}#waNYpop .h img{width:44px;height:44px}' +
-    '#waNYpop .a{display:inline-block;margin-top:14px;background:#22c55e;color:#04130b;font-weight:800;border-radius:12px;padding:10px 16px;text-decoration:none}' +
-    '#waNYpop .x{position:absolute;top:8px;right:12px;background:none;border:0;font-size:24px;color:#999;cursor:pointer}' +
-    '#waNYbg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999}' +
-    '@media(max-width:560px){.hero-chips .viewers{display:none}#waSanta{width:104px;height:36px}#waSanta .in{width:104px;height:100px}#waSanta .sb,#waSanta svg{width:80px;height:80px}#waSanta .gift{width:44px}#waSanta .hey{left:82px;top:4px;font-size:12px;padding:4px 8px}}';
+    '.hero-inner{position:relative}' +
+    '#waSanta{position:absolute;right:300px;top:70px;width:190px;height:190px;z-index:4;cursor:pointer;user-select:none;animation:wsIn 1s cubic-bezier(.2,1.3,.4,1) both}' +
+    '@keyframes wsIn{from{opacity:0;transform:translateX(120px)}to{opacity:1;transform:none}}' +
+    '#waSanta .walk{width:100%;height:100%;animation:wsWalk .9s ease-in-out infinite;transform-origin:50% 100%}' +
+    '@keyframes wsWalk{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}' +
+    '#waSanta img{width:100%;height:100%;display:block;filter:drop-shadow(0 16px 24px rgba(0,0,0,.55))}' +
+    '#waSanta .shadow{position:absolute;left:22%;right:22%;bottom:-6px;height:12px;border-radius:50%;background:rgba(0,0,0,.45);filter:blur(4px);animation:wsSh .9s ease-in-out infinite}' +
+    '@keyframes wsSh{0%,100%{transform:scaleX(1);opacity:.55}50%{transform:scaleX(.8);opacity:.35}}' +
+    '#waSanta .hey{position:absolute;left:-70px;top:-8px;background:#fff;color:#e11d48;font-weight:900;font-size:17px;white-space:nowrap;border-radius:14px;padding:7px 13px;box-shadow:0 6px 16px rgba(0,0,0,.4);opacity:0;transform:scale(.6);transition:opacity .3s,transform .3s}' +
+    '#waSanta .hey:after{content:"";position:absolute;right:16px;bottom:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}' +
+    '#waSanta.say .hey{opacity:1;transform:none}' +
+    '@media(max-width:1180px){#waSanta{right:250px;top:20px;width:150px;height:150px}}' +
+    '@media(max-width:900px){#waSanta{right:6px;top:-6px;width:96px;height:96px}#waSanta .hey{left:-62px;top:-14px;font-size:12px;padding:4px 8px}}';
   document.head.appendChild(css);
-  var w = document.createElement('div'); w.id = 'waSanta'; w.setAttribute('role', 'button'); w.setAttribute('aria-label', T.hey);
-  w.innerHTML = '<div class="in"><div class="hey">' + T.hey + '</div><div class="sb"></div><img class="gift" src="/images/ny/gift.webp" alt="" width="64" height="64"></div>';
+  var w = document.createElement('div'); w.id = 'waSanta'; w.setAttribute('role', 'button'); w.setAttribute('aria-label', HEY);
+  w.innerHTML = '<div class="hey">' + HEY + '</div><div class="shadow"></div><div class="walk"><img src="/images/ny/santa-sack.svg" alt="" width="190" height="190"></div>';
   host.appendChild(w);
-  fetch('/images/ny/santa.svg').then(function (r) { return r.text(); }).then(function (t) {
-    var sb = w.querySelector('.sb'); sb.innerHTML = t.replace(/<\?xml[^>]*>/, '').replace(/<!--[\s\S]*?-->/g, '');
-    var el = sb.querySelectorAll('ellipse'); for (var k = 0; k < el.length; k++) if (/312D2D/i.test(el[k].getAttribute('style') || '')) el[k].classList.add('eye');
-  });
-  function talk(ms) { w.classList.remove('q'); clearTimeout(w._t); w._t = setTimeout(function () { w.classList.add('q'); }, ms); }
-  talk(3500);
-  setInterval(function () { talk(2200); }, 15000); /* каждые 15 с снова «хо-хо-хо» */
-  w.addEventListener('click', function () {
-    talk(2500);
-    if (document.getElementById('waNYpop')) return;
-    var bg = document.createElement('div'); bg.id = 'waNYbg';
-    var p = document.createElement('div'); p.id = 'waNYpop';
-    p.innerHTML = '<button class="x" aria-label="' + T.close + '">×</button><div class="h"><img src="/images/ny/gift.webp" alt="">' + T.hey + '</div>' + T.txt + '<br><a class="a" href="' + T.href + '">' + T.btn + '</a>';
-    function shut() { p.remove(); bg.remove(); }
-    bg.onclick = shut; p.querySelector('.x').onclick = shut;
-    document.body.appendChild(bg); document.body.appendChild(p);
-  });
-  if (!sessionStorage.getItem('wa_ny_pop')) { sessionStorage.setItem('wa_ny_pop', '1'); setTimeout(function () { if (!document.getElementById('waNYpop')) w.click(); }, 6000); }
+  function say(ms) { w.classList.add('say'); clearTimeout(w._t); w._t = setTimeout(function () { w.classList.remove('say'); }, ms); }
+  setTimeout(function () { say(3500); }, 900);
+  setInterval(function () { say(2600); }, 12000);
+  w.addEventListener('click', function () { say(2500); var t = document.getElementById('tariffs'); if (t) t.scrollIntoView({ behavior: 'smooth' }); });
 })();

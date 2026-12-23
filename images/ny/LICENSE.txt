@@ -1,1 +1,2 @@
 santa.svg, gift.webp — Noto Emoji (Google), Apache License 2.0: https://github.com/googlefonts/noto-emoji
+santa-sack.svg — freesvg.org #18556 (OpenClipart), Public Domain CC0
