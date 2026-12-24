@@ -104,7 +104,7 @@
   <div>
     <span class="eyebrow">How we can help</span>
     <h2 class="section-title" style="font-size:clamp(24px,3vw,34px);">What you can ask about</h2>
-    <ul class="checklist" style="margin-top:22px;"><li><b>The extension.</b> How Start and Pro differ and which one suits you</li><li><b>WorkAdult Studio.</b> How working together is set up and what is included</li><li><b>Stripchat boost.</b> How the one-time boost works</li><li><b>Registration and verification.</b> Which documents the platform asks for and how to prepare under its rules</li><li><b>Something else.</b> Equipment, streaming, profile design, questions from studios</li></ul>
+    <ul class="checklist" style="margin-top:22px;"><li><b>The extension.</b> How the $150 plan, 50/50 and Work with us differ and which one suits you</li><li><b>Work with us.</b> How we count 40% of new money only and what is included</li><li><b>Stripchat boost.</b> How the one-time boost works</li><li><b>Registration and verification.</b> Which documents the platform asks for and how to prepare under its rules</li><li><b>Something else.</b> Equipment, streaming, profile design, questions from studios</li></ul>
     <a class="card" href="https://t.me/Workadultotvet_bot" target="_blank" rel="noopener noreferrer" style="padding:18px;margin-top:24px;display:block;"><b style="display:block;color:var(--text);">Prefer a messenger?</b><span style="color:var(--muted);font-size:14px;">Write to us on Telegram: @Workadultotvet_bot</span></a>
   </div>
   <div class="form-wrap glass">
@@ -115,7 +115,7 @@
       <fieldset><legend>How can we reach you <span class="req">*</span></legend><div class="cchips"><label><input type="radio" name="how" value="Telegram" checked>Telegram</label><label><input type="radio" name="how" value="WhatsApp">WhatsApp</label><label><input type="radio" name="how" value="E-mail">E-mail</label></div></fieldset>
       <div class="form-group"><input type="text" id="cc" name="contact" maxlength="80" placeholder="@your_username" aria-label="How can we reach you" required></div>
       <fieldset><legend>Who are you</legend><div class="cchips"><label><input type="radio" name="who" value="Model" checked>Model</label><label><input type="radio" name="who" value="Studio">Studio</label><label><input type="radio" name="who" value="Other">Other</label></div></fieldset>
-      <div class="form-group"><label class="lbl" for="ct">Topic</label><select id="ct" name="topic"><option data-k="trial">🎁 Trial period for a new model</option><option data-k="start">Extension: Start</option><option data-k="pro">Extension: Pro</option><option data-k="studio">Full management (we work together)</option><option data-k="boost">Stripchat boost</option><option data-k="verif">Registration and verification on platforms</option><option data-k="other" selected>Other</option></select></div>
+      <div class="form-group"><label class="lbl" for="ct">Topic</label><select id="ct" name="topic"><option data-k="trial">🎁 Trial period for a new model</option><option data-k="t150">$150 plan</option><option data-k="half">50/50 plan</option><option data-k="studio">Work with us, 40%</option><option data-k="boost">Stripchat boost</option><option data-k="verif">Registration and verification on platforms</option><option data-k="other" selected>Other</option></select></div>
       <div class="form-group"><label class="lbl" for="cq">Your question <span class="req">*</span></label><textarea id="cq" name="question" maxlength="2500" rows="5" placeholder="Describe your question in your own words" required></textarea></div>
       <label class="ccheck"><input type="checkbox" name="agree" required><span>I agree to the processing of my personal data in order to get an answer. <a href="/en/privacy.html" target="_blank">Privacy policy</a> *</span></label>
       <label class="ccheck"><input type="checkbox" name="age" required><span>I am 18 or older *</span></label>
@@ -134,8 +134,8 @@
 <script>
 (function(){
   var f=document.getElementById('consultForm'),m=document.getElementById('consultMsg'),c=f.elements.contact,X={"ph": {"Telegram": "@your_username", "WhatsApp": "+1 555 000 0000", "E-mail": "name@example.com"}, "etg": "Check your Telegram username: Latin letters, at least 5 characters, for example @anna_cam.", "ewa": "Check your WhatsApp number: include the country code, for example +1 555 000 0000.", "eml": "Check your e-mail address.", "err": "Could not send. Try again or write to us on Telegram: <a href=\"https://t.me/Workadultotvet_bot\">@Workadultotvet_bot</a>", "ok": "✅ Your question has been sent. We will reply within a day.", "send": "Get a consultation", "sending": "Sending, up to a minute…"};
-  // тема из ссылки: ?topic=start|pro|studio|boost|verif|other
-  var tp=new URLSearchParams(location.search).get('topic'),op=tp&&[].filter.call(f.elements.topic.options,function(o){return o.dataset.k===tp;})[0];
+  // тема из ссылки: ?topic=t150|half|studio|trial|boost|verif|other (start и pro — старые ссылки)
+  var tp=new URLSearchParams(location.search).get('topic');if(tp==='start'||tp==='pro')tp='t150';var op=tp&&[].filter.call(f.elements.topic.options,function(o){return o.dataset.k===tp;})[0];
   if(op)op.selected=true;
   function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
   function say(k,h){m.className='cmsg '+k;m.innerHTML=h;}

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Бывшая лента вакансий: Workadult не работодатель, здесь только услуги сайта -->
-<yml_catalog date="2026-12-23 16:30">
+<yml_catalog date="2026-12-24 21:00">
   <shop>
     <name>Workadult.pro</name>
     <company>Workadult.pro</company>
@@ -12,21 +12,13 @@
       <category id="1">Услуги для вебкам-моделей 18+</category>
     </categories>
     <offers>
-      <offer id="ext-start" available="true">
-        <name>Расширение «Старт» для вебкам-моделей, 1 месяц</name>
-        <url>https://workadult.pro/konsultaciya.html?topic=start</url>
-        <price>100</price>
+      <offer id="ext-150" available="true">
+        <name>Расширение WorkAdult для вебкам-моделей, 1 месяц</name>
+        <url>https://workadult.pro/konsultaciya.html?topic=t150</url>
+        <price>150</price>
         <currencyId>USD</currencyId>
         <categoryId>1</categoryId>
-        <description>Браузерное расширение для вебкам-моделей. Подключение после консультации.</description>
-      </offer>
-      <offer id="ext-pro" available="true">
-        <name>Расширение «Про» для вебкам-моделей, 1 месяц</name>
-        <url>https://workadult.pro/konsultaciya.html?topic=pro</url>
-        <price>300</price>
-        <currencyId>USD</currencyId>
-        <categoryId>1</categoryId>
-        <description>Браузерное расширение для вебкам-моделей с автоответами. Подключение после консультации.</description>
+        <description>Браузерное расширение для вебкам-моделей: видно, сколько тратит каждый мембер, и видно китов. Подключение после консультации.</description>
       </offer>
       <offer id="boost-sc" available="true">
         <name>Поднятие анкеты на Stripchat на 1 час</name>
