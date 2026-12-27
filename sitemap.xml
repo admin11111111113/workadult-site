@@ -646,4 +646,10 @@
   <url><loc>https://workadult.pro/es/consulta.html</loc><lastmod>2026-12-23</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://workadult.pro/pt/consulta.html</loc><lastmod>2026-12-23</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://workadult.pro/ro/consultanta.html</loc><lastmod>2026-12-23</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url>
+    <loc>https://workadult.pro/pervaya-smena.html</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
 </urlset>
