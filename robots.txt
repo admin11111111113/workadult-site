@@ -3,3 +3,4 @@ Allow: /
 Disallow: /administraciya/
 
 Sitemap: https://workadult.pro/sitemap.xml
+Sitemap: https://workadult.pro/sitemap-articles.xml

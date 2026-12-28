@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auf mehreren Camseiten gleichzeitig streamen: so geht&#x27;s</title>
+<meta name="description" content="Technik, Upload und Ablauf für zwei oder drei Camseiten zur gleichen Zeit: OBS, SplitCam oder Restream, Regeln für Privatshows und ein Testplan für Woche eins.">
+<link rel="canonical" href="https://workadult.pro/de/blog/auf-mehreren-camseiten-streamen.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Workadult.pro">
+<meta property="og:locale" content="de_DE">
+<meta property="og:url" content="https://workadult.pro/de/blog/auf-mehreren-camseiten-streamen.html">
+<meta property="og:title" content="Auf mehreren Camseiten gleichzeitig streamen: so geht&#x27;s">
+<meta property="og:description" content="Technik, Upload und Ablauf für zwei oder drei Camseiten zur gleichen Zeit: OBS, SplitCam oder Restream, Regeln für Privatshows und ein Testplan für Woche eins.">
+<meta property="og:image" content="https://workadult.pro/images/promo/sh-en.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/styles.css">
+<style>
+.page-hero{padding-top:96px}.art{max-width:800px;margin:0 auto}.art h2{font-size:clamp(21px,3vw,27px);margin:38px 0 12px;color:#fff;line-height:1.3}
+.art p,.art li{color:var(--muted);line-height:1.75;font-size:17px;overflow-wrap:anywhere}.art p{margin:0 0 14px}.art ul{margin:0 0 16px;padding-left:22px}.art li{margin-bottom:8px}
+.art b{color:var(--text)}.art p a,.art li a{color:#ff8fb8;text-decoration:underline}.art details{border-bottom:1px solid var(--stroke);padding:14px 0}.art summary{cursor:pointer;color:#fff;font-weight:600;font-size:17px;line-height:1.5}.art details p{margin:10px 0 0}
+.tw{overflow-x:auto;margin:0 0 16px}.art table{width:100%;border-collapse:collapse;font-size:16px;color:var(--muted);font-variant-numeric:tabular-nums}.art th,.art td{text-align:left;padding:11px 10px 11px 0;border-bottom:1px solid var(--stroke)}.art th{color:#fff}
+.ctab{margin:40px 0 10px;padding:28px;border-radius:var(--radius)}.ctab h2{margin:0 0 8px}.upd{font-size:14px!important;opacity:.85}
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px}.more a{padding:16px 18px;border:1px solid var(--stroke);border-radius:14px;color:var(--text);font-weight:600;line-height:1.4}.more a:hover{border-color:#ff4d8d}
+.vid{display:block;width:100%;height:auto;border-radius:18px;border:1px solid var(--stroke-2);margin:8px 0 18px}.nav-lang a{padding:6px 7px}
+@media(max-width:480px){.ctab{padding:22px 18px}}
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://workadult.pro/#org",
+   "name": "Workadult.pro",
+   "alternateName": [
+    "WorkAdult",
+    "Work Adult"
+   ],
+   "url": "https://workadult.pro",
+   "logo": "https://workadult.pro/favicon-512.png",
+   "foundingDate": "2022",
+   "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "customer support",
+    "url": "https://t.me/Workadultotvet_bot"
+   },
+   "sameAs": [
+    "https://www.youtube.com/@StudioHelperWorkAdult"
+   ],
+   "description": "Development team behind the Studio Helper browser extension"
+  },
+  {
+   "@type": "Article",
+   "headline": "Ein Stream, mehrere Camseiten gleichzeitig",
+   "description": "Technik, Upload und Ablauf für zwei oder drei Camseiten zur gleichen Zeit: OBS, SplitCam oder Restream, Regeln für Privatshows und ein Testplan für Woche eins.",
+   "inLanguage": "de",
+   "datePublished": "2026-12-28",
+   "dateModified": "2026-12-28",
+   "image": "https://workadult.pro/images/promo/sh-en.jpg",
+   "mainEntityOfPage": "https://workadult.pro/de/blog/auf-mehreren-camseiten-streamen.html",
+   "author": {
+    "@type": "Organization",
+    "name": "WorkAdult-Team",
+    "url": "https://workadult.pro/de/"
+   },
+   "publisher": {
+    "@id": "https://workadult.pro/#org"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Sehen Zuschauer, dass ich woanders auch live bin?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Manche haben selbst mehrere Konten und merken es. Antworte ehrlich, aber nenne keine fremden Links, wenn die Plattform das verbietet."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Kann ich einfach zwei Browserfenster öffnen?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Oft blockiert der erste Tab die Webcam für den zweiten. Eine virtuelle Kamera aus OBS oder SplitCam kann das umgehen, wenn die Seite sie akzeptiert. Stabiler ist der externe Encoder."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Funktioniert mein Lovense auf mehreren Seiten zugleich?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Das hängt von Lovense-Programm und Plattform ab. Teste es vorher, die Grundlagen stehen in Lovense für Webcam-Models."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Mein Laptop wird heiß und das Bild ruckelt. Was hilft?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Senke zuerst die Auflösung, schließe andere Programme und nutze in OBS den Encoder der Grafikkarte, falls vorhanden. Sende außerdem nicht an mehr Seiten, als du wirklich betreust."
+     }
+    }
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Startseite",
+     "item": "https://workadult.pro/de/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Blog",
+     "item": "https://workadult.pro/de/blog/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Mehrere Camseiten gleichzeitig",
+     "item": "https://workadult.pro/de/blog/auf-mehreren-camseiten-streamen.html"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=109925310', 'ym');
+    ym(109925310, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/109925310" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+<style>.art h3{font-size:19px;color:#fff;margin:24px 0 8px}.art ol{color:var(--muted);line-height:1.75;font-size:17px;margin:0 0 16px;padding-left:24px}.art blockquote{margin:18px 0;padding:14px 18px;border-left:3px solid #ff4d8d;background:rgba(255,255,255,.04);border-radius:0 12px 12px 0}.art blockquote p{margin:0}.by{font-size:15px!important}</style>
+</head>
+<body>
+<div class="bg-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<nav>
+  <a href="/de/" class="nav-logo">WORK<span>ADULT</span></a>
+  <div class="nav-links" id="navLinks">
+    <a href="/de/studio-helper.html">Studio Helper</a>
+    <a href="/de/#planes">Preise</a>
+    <a href="/de/#ghiduri">Ratgeber</a>
+    <a href="/de/blog/">Blog</a>
+    <a href="/en/consultation.html">Beratung</a>
+    <div class="nav-lang"><a href="/">RU</a><a href="/en/">EN</a><a href="/es/">ES</a><a href="/pt/">PT</a><a href="/ro/">RO</a><a href="/uk/">UK</a><a href="/de/" class="active">DE</a><a href="/fr/">FR</a><a href="/it/">IT</a><a href="/pl/">PL</a><a href="/cs/">CS</a><a href="/hu/">HU</a><a href="/bg/">BG</a><a href="/sr/">SR</a></div>
+  </div>
+  <button class="burger" aria-label="Menü"><span></span><span></span><span></span></button>
+</nav>
+<header class="page-hero"><div class="container">
+  <div class="breadcrumb"><a href="/de/">Startseite</a><span>›</span><a href="/de/blog/">Blog</a><span>›</span>Mehrere Camseiten gleichzeitig</div>
+  <div class="head"><h1 class="section-title">Ein Stream, <span class="grad">mehrere Camseiten gleichzeitig</span></h1><p class="section-desc">Du brauchst ein Programm, das dein Bild verteilt, genug Upload und einen Plan für Privatshows. Beginne mit zwei Seiten, nicht mit fünf.</p></div>
+</div></header>
+<main class="section" style="padding-top:10px;"><div class="container"><article class="art">
+<p class="upd by">WorkAdult-Team · <time datetime="2026-12-28">28. Dezember 2026</time></p><p>Technisch ist es einfach: Kamera an ein Programm wie OBS oder SplitCam, von dort geht das Bild an jede Plattform, die einen externen Encoder zulässt. Die eigentliche Arbeit beginnt danach, denn du hast plötzlich zwei Chats, zwei Ziele und zwei Arten, dir Geld zu geben. Deshalb geht es hier zuerst um die Leitung und dann um den Abend selbst.</p>
+<h2>Darf man das überhaupt?</h2>
+<p>Das hängt von jeder Seite einzeln ab. Einen Satz wie „überall erlaubt“ findest du in keinen Nutzungsbedingungen. Suche in den Regeln deiner Plattformen nach „exclusive“, „simulcast“ und „external encoder“ und frage im Zweifel den Support schriftlich. Achte besonders auf zwei Punkte: Werbung für andere Seiten im Chat ist häufig verboten, und Sonderverträge oder Studios können Exklusivität verlangen.</p>
+<h2>Drei Wege, das Bild zu verteilen</h2>
+<div class="tw"><table><tr><th>Weg</th><th>Was passiert</th><th>Gut für</th><th>Haken</th></tr><tr><td>OBS mit Multistream-Plugin</td><td>dein Rechner sendet an jede Seite einen eigenen Stream</td><td>volle Kontrolle, keine Monatsgebühr</td><td>Upload steigt mit jeder Seite</td></tr><tr><td>SplitCam</td><td>einfaches Programm mit mehreren Zielen</td><td>Einsteigerinnen</td><td>weniger Einstellmöglichkeiten</td></tr><tr><td>Restream-Dienst</td><td>du sendest einmal, ein Server verteilt weiter</td><td>schwache Leitung</td><td>Kosten; prüfen, ob der Dienst Erwachseneninhalte erlaubt</td></tr></table></div>
+<p>Den letzten Haken übersehen viele. Allgemeine Restream-Dienste sind für Gaming und Musik gemacht und schließen Erwachseneninhalte oft aus. Lies die Regeln, bevor du zahlst.</p>
+<h2>Reicht dein Upload?</h2>
+<p>Der Download steht groß in der Werbung, für dich zählt der Upload. Cam4 empfiehlt in seiner OBS-Anleitung für 1280 × 720 rund 3.000 kbit/s, wenn dein Upload zwischen 5 und 9 Mbit/s liegt. Rechne damit für drei Seiten:</p>
+<p>3 × 3.000 kbit/s = 9.000 kbit/s, also 9 Mbit/s. Dazu ein Drittel Reserve, damit das Bild nicht stockt, macht 12 Mbit/s. Ein Anschluss mit 10 Mbit/s Upload reicht damit für zwei Seiten bequem, für drei wird es eng. Miss am Abend zur Streamingzeit, nicht mittags, und nimm ein LAN-Kabel.</p>
+<p>Bei einem Restream-Dienst sendest du nur einmal, also bleiben es 3 Mbit/s plus Reserve.</p>
+<h2>Einrichtung an einem ruhigen Nachmittag</h2>
+<ol start="1"><li>Hole in jedem Konto die Daten für den externen Encoder: Serveradresse und Streamschlüssel.</li><li>Behandle den Schlüssel wie ein Passwort. Wer ihn hat, kann auf deinem Kanal senden.</li><li>Stelle in OBS 720p und 30 Bilder pro Sekunde ein. Ein stabiles 720p-Bild schlägt ein ruckelndes in 1080p.</li><li>Starte Seite eins und sieh dir den Raum fünf Minuten auf dem Handy über Mobilfunk an.</li><li>Schalte Seite zwei dazu und schau auf die Anzeige für verlorene Frames. Bleibt sie bei null, passt die Leitung.</li><li>Prüfe den Ton zuletzt. Doppelte Musik entsteht, wenn du in einem Tab dein eigenes Bild offen hast, also Tab stummschalten.</li></ol>
+<h2>Was tun, wenn jemand privat will?</h2>
+<p>Hier passieren die teuren Fehler. Ein Gast auf Seite A bezahlt für eine private Show, und auf Seite B läuft dasselbe Bild weiter. Das ist unfair gegenüber dem Gast und kann gegen Regeln verstoßen. Lege deshalb vorher fest, was du drückst:</p>
+<ul><li>Kündige auf den anderen Seiten kurz an, dass du gleich zurück bist.</li><li>Beende oder pausiere dort die Übertragung, bevor die private Show beginnt.</li><li>Notiere, wo das Ziel stand, damit du danach weitermachen kannst.</li><li>Komm nach der Show zuerst in den Raum zurück, in dem noch Leute warten.</li></ul>
+<p>Übe das einmal ohne Zuschauer. Mit einer Szene „Gleich zurück“ in OBS dauert der Wechsel wenige Sekunden.</p>
+<h2>Zwei Chats, ein Kopf</h2>
+<p>Sprich so, dass es auf jeder Seite passt. „Danke an Mark für 50“ versteht auch, wer Mark nicht sieht. „Danke für das 200er-Ziel“ verwirrt, wenn auf der anderen Seite erst 80 stehen. Viele Models setzen deshalb auf allen Seiten dieselben Zielschritte und rechnen den Tokenwert um: Ein Token ist auf Cam4 etwa doppelt so viel wert wie auf Chaturbate, dort halbierst du die Zahl.</p>
+<p>Am schnellsten geht der Überblick verloren, wenn in Tab drei jemand eine Frage stellt, während du in Tab eins liest. Dafür ist <a href="/de/studio-helper.html">Studio Helper</a> gebaut: Ziele, Zahlungen, Besucher und der Hinweis auf offene Nachrichten von Chaturbate, Stripchat, BongaCams, Cam4, ManyVids und LoyalFans liegen in einem Fenster über deinem Stream. Dein Videobild verteilt die Erweiterung nicht, dafür bleibt OBS, SplitCam oder ein Restream-Dienst zuständig. Das Fenster gibt es bisher nicht auf Deutsch, am einfachsten stellst du es auf Englisch.</p>
+<figure style="margin:18px 0 26px"><img class="vid" style="margin:0" src="/images/studio-helper/panel-en.webp" width="1280" height="720" loading="lazy" alt="Beispielansicht von Studio Helper: mehrere Seiten in einem Fenster. Namen und Beträge sind erfunden."><figcaption style="margin-top:8px;font-size:15px;color:#c9c3da">Beispielansicht von Studio Helper: mehrere Seiten in einem Fenster. Namen und Beträge sind erfunden.</figcaption></figure>
+<h2>Testplan für die erste Woche</h2>
+<ul><li><b>Tag 1 und 2:</b> nur die Seite, die du kennst, aber schon über OBS.</li><li><b>Tag 3 und 4:</b> zweite Seite dazu, höchstens zwei Stunden.</li><li><b>Tag 5:</b> Pause. Schreib auf, wo du Fragen übersehen hast.</li><li><b>Tag 6 und 7:</b> gleiche Uhrzeit, gleiche Länge, beide Seiten.</li></ul>
+<p>Vergleiche danach nicht nur die Summe, sondern die Token auf deiner ersten Seite. Sinken sie deutlich, während Seite zwei wenig bringt, hat dich der zweite Chat mehr gekostet als eingebracht. Dann nutze die zweite Seite an anderen Tagen allein. Eine dritte lohnt sich, wenn dir zwei Chats leichtfallen und die Leitung Reserve hat.</p>
+<h2>Fragen und Antworten</h2>
+<details><summary>Sehen Zuschauer, dass ich woanders auch live bin?</summary><p>Manche haben selbst mehrere Konten und merken es. Antworte ehrlich, aber nenne keine fremden Links, wenn die Plattform das verbietet.</p></details>
+<details><summary>Kann ich einfach zwei Browserfenster öffnen?</summary><p>Oft blockiert der erste Tab die Webcam für den zweiten. Eine virtuelle Kamera aus OBS oder SplitCam kann das umgehen, wenn die Seite sie akzeptiert. Stabiler ist der externe Encoder.</p></details>
+<details><summary>Funktioniert mein Lovense auf mehreren Seiten zugleich?</summary><p>Das hängt von Lovense-Programm und Plattform ab. Teste es vorher, die Grundlagen stehen in <a href="/de/tipps-fuer-webcam-models.html">Lovense für Webcam-Models</a>.</p></details>
+<details><summary>Mein Laptop wird heiß und das Bild ruckelt. Was hilft?</summary><p>Senke zuerst die Auflösung, schließe andere Programme und nutze in OBS den Encoder der Grafikkarte, falls vorhanden. Sende außerdem nicht an mehr Seiten, als du wirklich betreust.</p></details>
+<h2>Weiterlesen</h2><div class="more"><a href="/de/studio-helper.html">Studio Helper</a></div>
+<div class="ctab glass"><h2>Möchtest du Studio Helper ausprobieren?</h2><p>Schreib uns, auf welchen Seiten du streamst und was nicht klappt. Antwort innerhalb eines Tages. Das Formular ist englisch, du kannst deutsch schreiben.</p><a href="/en/consultation.html" class="btn btn-gold btn-lg">Beratung anfragen</a></div>
+</article></div></main>
+<footer><div class="container"><p class="footer-desc" style="max-width:none">Unsere eigene Chrome-Erweiterung für Webcam-Models. Seit 2022. 18+.</p><div class="footer-bottom">
+  <a href="/de/" style="color:var(--muted);">Workadult.pro</a><a href="/de/#ghiduri" style="color:var(--muted);">Ratgeber</a><a href="/en/consultation.html" style="color:var(--muted);">Beratung</a><a href="/en/privacy.html" style="color:var(--muted);">Datenschutz (Englisch)</a><span>18+</span>
+</div></div></footer>
+<script src="/bot.js"></script>
+</body>
+</html>

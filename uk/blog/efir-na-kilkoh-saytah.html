@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ефір на кількох вебкам-сайтах одночасно: як вести</title>
+<meta name="description" content="Як вести ефір на кількох вебкам-сайтах одночасно: OBS, SplitCam чи рестрим, запас інтернету, що робити з приватом і як не загубити чати глядачів.">
+<link rel="canonical" href="https://workadult.pro/uk/blog/efir-na-kilkoh-saytah.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Workadult.pro">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:url" content="https://workadult.pro/uk/blog/efir-na-kilkoh-saytah.html">
+<meta property="og:title" content="Ефір на кількох вебкам-сайтах одночасно: як вести">
+<meta property="og:description" content="Як вести ефір на кількох вебкам-сайтах одночасно: OBS, SplitCam чи рестрим, запас інтернету, що робити з приватом і як не загубити чати глядачів.">
+<meta property="og:image" content="https://workadult.pro/images/promo/sh-en.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/styles.css">
+<style>
+.page-hero{padding-top:96px}.art{max-width:800px;margin:0 auto}.art h2{font-size:clamp(21px,3vw,27px);margin:38px 0 12px;color:#fff;line-height:1.3}
+.art p,.art li{color:var(--muted);line-height:1.75;font-size:17px;overflow-wrap:anywhere}.art p{margin:0 0 14px}.art ul{margin:0 0 16px;padding-left:22px}.art li{margin-bottom:8px}
+.art b{color:var(--text)}.art p a,.art li a{color:#ff8fb8;text-decoration:underline}.art details{border-bottom:1px solid var(--stroke);padding:14px 0}.art summary{cursor:pointer;color:#fff;font-weight:600;font-size:17px;line-height:1.5}.art details p{margin:10px 0 0}
+.tw{overflow-x:auto;margin:0 0 16px}.art table{width:100%;border-collapse:collapse;font-size:16px;color:var(--muted);font-variant-numeric:tabular-nums}.art th,.art td{text-align:left;padding:11px 10px 11px 0;border-bottom:1px solid var(--stroke)}.art th{color:#fff}
+.ctab{margin:40px 0 10px;padding:28px;border-radius:var(--radius)}.ctab h2{margin:0 0 8px}.upd{font-size:14px!important;opacity:.85}
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px}.more a{padding:16px 18px;border:1px solid var(--stroke);border-radius:14px;color:var(--text);font-weight:600;line-height:1.4}.more a:hover{border-color:#ff4d8d}
+.vid{display:block;width:100%;height:auto;border-radius:18px;border:1px solid var(--stroke-2);margin:8px 0 18px}.nav-lang a{padding:6px 7px}
+@media(max-width:480px){.ctab{padding:22px 18px}}
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://workadult.pro/#org",
+   "name": "Workadult.pro",
+   "alternateName": [
+    "WorkAdult",
+    "Work Adult"
+   ],
+   "url": "https://workadult.pro",
+   "logo": "https://workadult.pro/favicon-512.png",
+   "foundingDate": "2022",
+   "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "customer support",
+    "url": "https://t.me/Workadultotvet_bot"
+   },
+   "sameAs": [
+    "https://www.youtube.com/@StudioHelperWorkAdult"
+   ],
+   "description": "Development team behind the Studio Helper browser extension"
+  },
+  {
+   "@type": "Article",
+   "headline": "Один вечір, кілька кімнат: як вести ефір на різних сайтах одразу",
+   "description": "Як вести ефір на кількох вебкам-сайтах одночасно: OBS, SplitCam чи рестрим, запас інтернету, що робити з приватом і як не загубити чати глядачів.",
+   "inLanguage": "uk",
+   "datePublished": "2026-12-28",
+   "dateModified": "2026-12-28",
+   "image": "https://workadult.pro/images/promo/sh-en.jpg",
+   "mainEntityOfPage": "https://workadult.pro/uk/blog/efir-na-kilkoh-saytah.html",
+   "author": {
+    "@type": "Organization",
+    "name": "Команда WorkAdult",
+    "url": "https://workadult.pro/uk/"
+   },
+   "publisher": {
+    "@id": "https://workadult.pro/#org"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Чи бачать глядачі, що я в ефірі ще десь?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Прямо сайт їм цього не каже, але вони здогадуються: ти відповідаєш невидимій людині або реагуєш на чайові, яких немає в їхньому чаті. Спокійне «я веду дві кімнати» краще за викручування."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Чи впорається старий ноутбук?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Перевір навантаження процесора під час тестового запису в OBS. Якщо воно тримається біля межі або кадри пропускаються, знизь роздільність або бери рестрим."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "З яких двох сайтів почати?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "З того, де в тебе вже є люди, і ще одного з іншою аудиторією. Два майже однакові сайти дадуть менше нових облич."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Lovense працюватиме на обох сайтах?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Залежить від того, як підключено іграшку і чи підтримує її кожен сайт. Перевір реакцію на пробних чайових окремо в кожній кімнаті ще до початку вечора."
+     }
+    }
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Головна",
+     "item": "https://workadult.pro/uk/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Блог",
+     "item": "https://workadult.pro/uk/blog/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Ефір на кількох сайтах",
+     "item": "https://workadult.pro/uk/blog/efir-na-kilkoh-saytah.html"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=109925310', 'ym');
+    ym(109925310, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/109925310" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+<style>.art h3{font-size:19px;color:#fff;margin:24px 0 8px}.art ol{color:var(--muted);line-height:1.75;font-size:17px;margin:0 0 16px;padding-left:24px}.art blockquote{margin:18px 0;padding:14px 18px;border-left:3px solid #ff4d8d;background:rgba(255,255,255,.04);border-radius:0 12px 12px 0}.art blockquote p{margin:0}.by{font-size:15px!important}</style>
+</head>
+<body>
+<div class="bg-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<nav>
+  <a href="/uk/" class="nav-logo">WORK<span>ADULT</span></a>
+  <div class="nav-links" id="navLinks">
+    <a href="/uk/studio-helper.html">Studio Helper</a>
+    <a href="/uk/#planes">Тарифи</a>
+    <a href="/uk/#ghiduri">Гайди</a>
+    <a href="/uk/blog/">Блог</a>
+    <a href="/en/consultation.html">Консультація</a>
+    <div class="nav-lang"><a href="/">RU</a><a href="/en/">EN</a><a href="/es/">ES</a><a href="/pt/">PT</a><a href="/ro/">RO</a><a href="/uk/" class="active">UK</a><a href="/de/">DE</a><a href="/fr/">FR</a><a href="/it/">IT</a><a href="/pl/">PL</a><a href="/cs/">CS</a><a href="/hu/">HU</a><a href="/bg/">BG</a><a href="/sr/">SR</a></div>
+  </div>
+  <button class="burger" aria-label="Меню"><span></span><span></span><span></span></button>
+</nav>
+<header class="page-hero"><div class="container">
+  <div class="breadcrumb"><a href="/uk/">Головна</a><span>›</span><a href="/uk/blog/">Блог</a><span>›</span>Ефір на кількох сайтах</div>
+  <div class="head"><h1 class="section-title">Один вечір, кілька кімнат: <span class="grad">як вести ефір на різних сайтах одразу</span></h1><p class="section-desc">Потрібні три речі: програма, що роздає відео, інтернет із запасом і правило, що ти робиш з іншими кімнатами, коли хтось кличе в приват.</p></div>
+</div></header>
+<main class="section" style="padding-top:10px;"><div class="container"><article class="art">
+<p class="upd by">Команда WorkAdult · <time datetime="2026-12-28">28 грудня 2026</time></p><p>Камера в тебе одна, а сайтів два чи три. Картинку на них роздає або програма на комп'ютері (OBS, SplitCam), або сервіс рестриму, який бере один потік і розсилає далі. Технічно це налаштовується за вечір. Складніше інше: три чати, три меню та три способи покликати тебе в приват у ту саму хвилину.</p>
+<h2>Спершу правила, потім кнопки</h2>
+<p>Перед запуском прочитай умови для моделей на кожному сайті. Незалежні гіди для моделей пишуть, що Chaturbate дозволяє паралельні ефіри, а Stripchat забороняє показувати приват безкоштовно на іншому майданчику. На Cam4 є режим Solo Private саме для ситуації, коли платне шоу йде деінде. Правила міняють без гучних оголошень, тому дивись свіжу редакцію у своєму кабінеті.</p>
+<p>Якщо працюєш через студію, перевір договір: там може бути заборона на інші сайти.</p>
+<h2>Чим роздавати відео</h2>
+<div class="tw"><table><tr><th>Спосіб</th><th>Кому підходить</th><th>Що врахувати</th></tr><tr><td>OBS з кількома виходами</td><td>тій, хто готова один раз розібратися з налаштуваннями</td><td>кожен сайт забирає окрему частину вихідного інтернету й сил комп'ютера</td></tr><tr><td>SplitCam</td><td>тій, хто хоче простіше вікно й менше полів</td><td>перевір, чи є твої сайти в списку каналів</td></tr><tr><td>Сервіс рестриму</td><td>тій, у кого слабкий канал або старий ноутбук</td><td>з дому йде один потік, але сервіс зазвичай платний</td></tr><tr><td>Кілька вкладок браузера з однією камерою</td><td>для короткої проби</td><td>камеру часто займає перша вкладка, картинка нестабільна</td></tr></table></div>
+<h3>Скільки інтернету треба</h3>
+<p>Приклад: один потік іде з бітрейтом 4 Мбіт/с. Три сайти напряму з комп'ютера потребують 12 Мбіт/с на віддачу, а з половинним запасом 18. Той самий ефір через рестрим бере 4 і ще трохи зверху. Виміряй саме віддачу (upload), і саме в той час, коли виходиш в ефір: увечері вона буває нижчою, ніж удень.</p>
+<h2>План на перший спільний ефір</h2>
+<ol start="1"><li>Налаштуй один сайт через OBS або SplitCam і відпрацюй так два-три вечори.</li><li>Додай другий. Перед ефіром відкрий обидві кімнати з телефона як гість: перевір звук, затримку й кадрування.</li><li>Перепиши меню під ціну токена. $0,05 на Chaturbate та Stripchat, близько $0,10 на Cam4: пункт за 50 токенів там має коштувати 25.</li><li>Запиши на папірці, що робиш, коли хтось купує приват. Папірець потрібен, бо в ту хвилину думати ніколи.</li><li>Третій сайт підключай тільки тоді, коли на двох ти встигаєш відповідати.</li></ol>
+<h2>Приват в одній кімнаті, а люди в трьох</h2>
+<p>Це найчастіша помилка. Глядач платить за хвилину на Stripchat, а на другому сайті те саме видно безкоштовно. Для нього це обман, для сайту порушення.</p>
+<p>Робочих варіантів два. Перший: у сцені OBS є заставка «повернуся за 15 хвилин», і на час привату вона йде на інші сайти. Для цього кожен сайт має отримувати свій вихід, інакше заставку побачить і той, хто платить. Другий: просто зупиняєш трансляцію на інших сайтах і запускаєш її знову після шоу. Простіше, але частина людей піде.</p>
+<blockquote><p>Попередь загальний чат заздалегідь: «якщо зникну, я в приваті, буду о 23:20». Конкретний час тримає людей краще, ніж «скоро».</p></blockquote>
+<h2>Як не загубити чати</h2>
+<p>Очима ти встигнеш за одним. Допомагає розподіл: головний сайт відкритий великим вікном, решту перевіряєш кожні кілька хвилин. Вітаючи когось уголос, називай ім'я, але не сайт. Глядачам не треба знати, що їх порівнюють, та й згадувати конкурентів багато майданчиків забороняють.</p>
+<p>Ще один шлях: зібрати чати й оплати в одному вікні. <a href="/uk/studio-helper.html">Studio Helper</a> показує Chaturbate, Stripchat, BongaCams, Cam4, ManyVids і LoyalFans поверх ефіру і повідомляє, коли потрібна саме твоя відповідь. Сам потік на сайти він не роздає, тому OBS, SplitCam чи рестрим лишаються потрібними.</p>
+<figure style="margin:18px 0 26px"><img class="vid" style="margin:0" src="/images/studio-helper/panel-en.webp" width="1280" height="720" loading="lazy" alt="Кілька майданчиків в одному вікні Studio Helper. Імена та суми на екрані вигадані для прикладу"><figcaption style="margin-top:8px;font-size:15px;color:#c9c3da">Кілька майданчиків в одному вікні Studio Helper. Імена та суми на екрані вигадані для прикладу</figcaption></figure>
+<p>Якщо глядачі пишуть різними мовами, заздалегідь подумай і про <a href="/uk/blog/perekladach-dlya-vebkam-chatu.html">перекладач для чату</a>: тримати ще одну вкладку з перекладом на трьох сайтах нереально.</p>
+<h2>Цілі: спільна чи окремі</h2>
+<p>Глядачі на різних сайтах не бачать чужих чайових. Коли на Chaturbate ціль закрита, а на Cam4 ще половина, починається плутанина: «ти обіцяла». Є два чесні виходи. Або ціль у кожній кімнаті своя, і ти виконуєш її тоді, коли закрито саме там, але бачать усі. Або ти кажеш прямо: «ціль рахую разом, лишилося 200 токенів». Обирай один і не змінюй посеред вечора.</p>
+<h2>Коли другий сайт заважає</h2>
+<p>Порахуй через два тижні. Приклад: на одному сайті ти мала 200 токенів за годину. На двох стало 140 і 90, разом 230. Приріст 15 %, а втома помітно більша. Можливо, варто не додавати третій, а повернутися до одного й спокійно відповідати. А якщо стало 190 і 110, другий сайт себе виправдав.</p>
+<p>Дивись і на постійних. Коли людина, яка приходила щотижня, перестала з'являтися після запуску другої кімнати, причина може бути проста: з нею стали менше говорити. Про увагу до своїх є кілька практичних пунктів у <a href="/uk/porady-vebkam-modeli.html">порадах для моделей</a>.</p>
+<h2>Питання та відповіді</h2>
+<details><summary>Чи бачать глядачі, що я в ефірі ще десь?</summary><p>Прямо сайт їм цього не каже, але вони здогадуються: ти відповідаєш невидимій людині або реагуєш на чайові, яких немає в їхньому чаті. Спокійне «я веду дві кімнати» краще за викручування.</p></details>
+<details><summary>Чи впорається старий ноутбук?</summary><p>Перевір навантаження процесора під час тестового запису в OBS. Якщо воно тримається біля межі або кадри пропускаються, знизь роздільність або бери рестрим.</p></details>
+<details><summary>З яких двох сайтів почати?</summary><p>З того, де в тебе вже є люди, і ще одного з іншою аудиторією. Два майже однакові сайти дадуть менше нових облич.</p></details>
+<details><summary>Lovense працюватиме на обох сайтах?</summary><p>Залежить від того, як підключено іграшку і чи підтримує її кожен сайт. Перевір реакцію на пробних чайових окремо в кожній кімнаті ще до початку вечора.</p></details>
+<h2>Читай також</h2><div class="more"><a href="/uk/blog/perekladach-dlya-vebkam-chatu.html">Перекладач для чату</a><a href="/uk/studio-helper.html">Studio Helper</a></div>
+<div class="ctab glass"><h2>Хочеш спробувати Studio Helper?</h2><p>Напиши, на яких майданчиках працюєш і що не виходить. Відповімо протягом дня там, де тобі зручно. Форма англійською, писати можна українською.</p><a href="/en/consultation.html" class="btn btn-gold btn-lg">Отримати консультацію</a></div>
+</article></div></main>
+<footer><div class="container"><p class="footer-desc" style="max-width:none">Наше розширення для вебкам-моделей. Працюємо з 2022 року. 18+.</p><div class="footer-bottom">
+  <a href="/uk/" style="color:var(--muted);">Workadult.pro</a><a href="/uk/#ghiduri" style="color:var(--muted);">Гайди</a><a href="/en/consultation.html" style="color:var(--muted);">Консультація</a><a href="/en/privacy.html" style="color:var(--muted);">Політика конфіденційності (англійською)</a><span>18+</span>
+</div></div></footer>
+<script src="/bot.js"></script>
+</body>
+</html>
