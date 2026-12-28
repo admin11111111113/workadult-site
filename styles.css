@@ -479,3 +479,6 @@ footer { border-top: 1px solid var(--stroke); background: rgba(7,5,12,0.6); back
   .card:hover, .btn:hover { transform: none !important; }
   * { scroll-behavior: auto; }
 }
+
+/* 28.12 wa_seo_ext: 14 языков в меню на телефоне в несколько строк */
+@media (max-width:760px){.nav-lang{flex-wrap:wrap}}
