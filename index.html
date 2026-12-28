@@ -812,9 +812,9 @@
     document.getElementById('hcDaysv').textContent=d;
     var m=Math.round(hrs*d*4.3*9*e/50)*50;
     document.getElementById('hcResult').textContent='$'+m.toLocaleString('ru-RU');
-    var p=+$('hcPlan').value,lw=$('hcWithL'),lm=$('hcMaxL');var cut=p?'за вычетом '+p*100+'% только с новых денег':'за вычетом $150';lw.textContent='С расширением — чистыми, +40% с первой недели ('+cut+')';lm.textContent='Дальше — до +200%: новые люди возвращаются и платят больше ('+cut+')';
-    var net=function(n){return p?Math.round(n*(1-p)/10)*10:n-150;},x=net(Math.round(m*.4/50)*50);
-    $('hcWith').textContent='$'+(m+x).toLocaleString('ru-RU');$('hcMax').textContent='$'+(m+net(m*2)).toLocaleString('ru-RU');
+    var p=+$('hcPlan').value,lw=$('hcWithL'),lm=$('hcMaxL');var cut=p?'за вычетом '+p*100+'% только с новых денег':'за вычетом $150';lw.textContent='С расширением — чистыми, +100% в первый месяц ('+cut+')';lm.textContent='Доход моделей со Studio Helper за столько эфиров, декабрь 2026, до вычетов';
+    var net=function(n){return p?Math.round(n*(1-p)/10)*10:n-150;},x=net(m);
+    $('hcWith').textContent='$'+(m+x).toLocaleString('ru-RU');var q=function(k){return '$'+(Math.floor(d*4.3*k/50)*50).toLocaleString('ru-RU');};$('hcMax').textContent=q(183.6)+' – '+q(287.2);
     $('hcDiff').textContent=x>0?'Чистыми больше на $'+x.toLocaleString('ru-RU')+' в месяц'+(p?', наша доля уже вычтена':', тариф уже вычтен'):'Мало эфиров: начни с плана «50 на 50», там нет абонплаты';
   }
   ['hcHrs','hcDays','hcExp','hcPlan'].forEach(function(id){document.getElementById(id).addEventListener('input',calc);});
