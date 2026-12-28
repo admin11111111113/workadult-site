@@ -1,10 +1,5 @@
 User-agent: *
 Allow: /
-
-# Technical files / duplicates kept out of the index
-Disallow: /order.html
-Disallow: /en/order.html
-Disallow: /index_tilda_orig.html
+Disallow: /administraciya/
 
 Sitemap: https://workadult.pro/sitemap.xml
-Disallow: /administraciya/
