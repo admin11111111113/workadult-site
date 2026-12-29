@@ -20,11 +20,12 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap"></noscript>
 <link rel="stylesheet" href="/styles.css">
 <style>
 .page-hero{padding-top:96px}.art{max-width:800px;margin:0 auto}.art h2{font-size:clamp(21px,3vw,27px);margin:38px 0 12px;color:#fff;line-height:1.3}
-.art p,.art li{color:var(--muted);line-height:1.75;font-size:17px;overflow-wrap:anywhere}.art p{margin:0 0 14px}.art ul{margin:0 0 16px;padding-left:22px}.art li{margin-bottom:8px}
+.art p,.art li{color:var(--muted);line-height:1.75;font-size:17px;overflow-wrap:anywhere}.art p{margin:0 0 14px}.art ul,.art ol{margin:0 0 16px;padding-left:22px}.art li{margin-bottom:8px}
 .art b{color:var(--text)}.art p a,.art li a{color:#ff8fb8;text-decoration:underline}.art details{border-bottom:1px solid var(--stroke);padding:14px 0}.art summary{cursor:pointer;color:#fff;font-weight:600;font-size:17px;line-height:1.5}.art details p{margin:10px 0 0}
 .tw{overflow-x:auto;margin:0 0 16px}.art table{width:100%;border-collapse:collapse;font-size:16px;color:var(--muted);font-variant-numeric:tabular-nums}.art th,.art td{text-align:left;padding:11px 10px 11px 0;border-bottom:1px solid var(--stroke)}.art th{color:#fff}
 .ctab{margin:40px 0 10px;padding:28px;border-radius:var(--radius)}.ctab h2{margin:0 0 8px}.upd{font-size:14px!important;opacity:.85}
@@ -164,17 +165,22 @@
 <p>Пароль не нужен никому: ни поддержке площадки, ни помощникам, ни нам. <a href="/studio-helper.html">Studio Helper</a> работает в твоём Chrome, где ты уже вошла, и паролей не спрашивает.</p>
 <h2>Поддельные письма</h2>
 <p>Письмо «ваш аккаунт заблокируют через час» рассчитано на испуг. Не нажимай на ссылку, открой площадку сама и посмотри уведомления в кабинете. Проверь адрес отправителя целиком. Файлы от незнакомых «менеджеров» не открывай, даже если это «договор».</p>
+<h2>Как распознать фальшивого «продюсера»</h2>
+<p>Такие люди пишут первыми и обещают быструю известность. Признаки почти всегда одни и те же:</p>
+<ul>
+<li>просят заплатить за «раскрутку» или «портфолио»;</li>
+<li>называют точную сумму, которую ты якобы получишь;</li>
+<li>просят документы или личные фото в мессенджере;</li>
+<li>торопят с ответом.</li>
+</ul>
+<p>Попроси название компании и её реквизиты и проверь их сама. Если фото уже отправлены, прекрати общение и сохрани переписку.</p>
 <h2>Что выдаёт тебя в кадре</h2>
 <div class="tw"><table><tr><th>Где</th><th>Что убрать</th></tr><tr><td>Комната</td><td>Письма, квитанции, форму, вид из окна</td></tr><tr><td>Фото</td><td>Метаданные с местом съёмки: удали перед загрузкой</td></tr><tr><td>Ник</td><td>Не повторяй ник и фото из личных соцсетей</td></tr><tr><td>Разговор</td><td>Название района, работы, учёбы</td></tr><tr><td>Подарки</td><td>Не давай домашний адрес</td></tr></table></div>
 <p>Ограничение показа по странам в настройках площадки снижает шанс встретить знакомых, но полностью его не убирает: запись может сделать кто угодно. Это стоит учитывать заранее.</p>
 <h2>Если твоё видео выложили без разрешения</h2>
 <p>Сохрани ссылку и снимок страницы с датой. Напиши владельцу сайта и хостингу жалобу на нарушение авторских прав, у многих есть готовая форма. Поисковые системы принимают запросы на удаление таких страниц из результатов. Некоторые площадки помогают своим моделям с жалобами, спроси поддержку.</p>
 <h2>Если угрожают</h2>
-<p>1. Не плати. После первой оплаты требования обычно продолжаются.</p>
-<p>2. Ничего не удаляй: сохрани переписку, ники, счета, ссылки.</p>
-<p>3. Заблокируй человека и сообщи площадке.</p>
-<p>4. Обратись в полицию: вымогательство — преступление почти в любой стране.</p>
-<p>5. Расскажи тому, кому доверяешь. Шантаж держится на том, что ты одна.</p>
+<ol><li>Не плати. После первой оплаты требования обычно продолжаются.</li><li>Ничего не удаляй: сохрани переписку, ники, счета, ссылки.</li><li>Заблокируй человека и сообщи площадке.</li><li>Обратись в полицию: вымогательство — преступление почти в любой стране.</li><li>Расскажи тому, кому доверяешь. Шантаж держится на том, что ты одна.</li></ol>
 <h2>Вопросы и ответы</h2>
 <details><summary>Можно ли давать зрителю мессенджер?</summary><p>Лучше нет. Вне площадки у тебя нет ни её защиты, ни доказательств для поддержки.</p></details>
 <details><summary>Как понять, что данные утекли?</summary><p>Проверь почту в сервисах, которые показывают известные утечки, и смени пароли там, где они повторялись.</p></details>
@@ -184,6 +190,6 @@
 <footer><div class="container"><p class="footer-desc" style="max-width:none">Наше расширение для вебкам-моделей. Работаем с 2022 года. 18+.</p><div class="footer-bottom">
   <a href="/" style="color:var(--muted);">Workadult.pro</a><a href="/rasshirenie-dlya-vebkam-modeley.html" style="color:var(--muted);">Гайды</a><a href="/konsultaciya.html" style="color:var(--muted);">Консультация</a><a href="/privacy.html" style="color:var(--muted);">Политика конфиденциальности</a><span>18+</span>
 </div></div></footer>
-<script src="/bot.js"></script>
+<script src="/bot.js" defer></script>
 </body>
 </html>

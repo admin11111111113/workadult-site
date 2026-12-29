@@ -20,11 +20,12 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap"></noscript>
 <link rel="stylesheet" href="/styles.css">
 <style>
 .page-hero{padding-top:96px}.art{max-width:800px;margin:0 auto}.art h2{font-size:clamp(21px,3vw,27px);margin:38px 0 12px;color:#fff;line-height:1.3}
-.art p,.art li{color:var(--muted);line-height:1.75;font-size:17px;overflow-wrap:anywhere}.art p{margin:0 0 14px}.art ul{margin:0 0 16px;padding-left:22px}.art li{margin-bottom:8px}
+.art p,.art li{color:var(--muted);line-height:1.75;font-size:17px;overflow-wrap:anywhere}.art p{margin:0 0 14px}.art ul,.art ol{margin:0 0 16px;padding-left:22px}.art li{margin-bottom:8px}
 .art b{color:var(--text)}.art p a,.art li a{color:#ff8fb8;text-decoration:underline}.art details{border-bottom:1px solid var(--stroke);padding:14px 0}.art summary{cursor:pointer;color:#fff;font-weight:600;font-size:17px;line-height:1.5}.art details p{margin:10px 0 0}
 .tw{overflow-x:auto;margin:0 0 16px}.art table{width:100%;border-collapse:collapse;font-size:16px;color:var(--muted);font-variant-numeric:tabular-nums}.art th,.art td{text-align:left;padding:11px 10px 11px 0;border-bottom:1px solid var(--stroke)}.art th{color:#fff}
 .ctab{margin:40px 0 10px;padding:28px;border-radius:var(--radius)}.ctab h2{margin:0 0 8px}.upd{font-size:14px!important;opacity:.85}
@@ -90,6 +91,14 @@
      "acceptedAnswer": {
       "@type": "Answer",
       "text": "Посмотри, что растёт в статистике. Пропущенные кадры из-за сети — снижай битрейт, из-за кодирования — разрешение."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Как сделать мультистрим в OBS?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Сам OBS отправляет эфир на один адрес. Для нескольких нужно дополнение, где у каждой площадки свой сервер и ключ, или сервис рестрима. Сначала проверь, что правила площадок это разрешают."
      }
     },
     {
@@ -167,10 +176,7 @@
 </ul>
 <p>Допустимые значения смотри в справке своей площадки. Поднимай качество по шагу и проверяй, нет ли пропущенных кадров.</p>
 <h2>Подключение по шагам</h2>
-<p>1. В настройках эфира на площадке выбери внешнюю программу и найди адрес сервера и ключ.</p>
-<p>2. Впиши их в OBS или SplitCam.</p>
-<p>3. Запусти пробный эфир и посмотри его с телефона.</p>
-<p>4. Добавь вторую площадку, когда первая идёт без обрывов.</p>
+<ol><li>В настройках эфира на площадке выбери внешнюю программу и найди адрес сервера и ключ.</li><li>Впиши их в OBS или SplitCam.</li><li>Запусти пробный эфир и посмотри его с телефона.</li><li>Добавь вторую площадку, когда первая идёт без обрывов.</li></ol>
 <p>Ключ трансляции — как пароль: с ним можно вести эфир от твоего имени. Не показывай его в кадре и не присылай в переписке. Если ключ увидели, замени его в настройках.</p>
 <h2>Хватит ли интернета</h2>
 <p>Каждая площадка получает свой поток. Две по 4000 кбит/с — это уже 8 Мбит/с отдачи, и нужен запас процентов на тридцать. Если скорости не хватает, снизь качество на второй площадке или используй сервис рестрима: он принимает один поток и раздаёт его дальше.</p>
@@ -179,12 +185,13 @@
 <h2>Вопросы и ответы</h2>
 <details><summary>Разрешают ли площадки эфир на двух сайтах?</summary><p>Правила разные и меняются. Проверь условия каждой площадки до начала, особенно если у тебя статус эксклюзивной модели.</p></details>
 <details><summary>Почему в OBS видео рвётся?</summary><p>Посмотри, что растёт в статистике. Пропущенные кадры из-за сети — снижай битрейт, из-за кодирования — разрешение.</p></details>
+<details><summary>Как сделать мультистрим в OBS?</summary><p>Сам OBS отправляет эфир на один адрес. Для нескольких нужно дополнение, где у каждой площадки свой сервер и ключ, или сервис рестрима. Сначала проверь, что правила площадок это разрешают.</p></details>
 <details><summary>Можно ли пользоваться виртуальной камерой?</summary><p>Обе программы её умеют. Но часть площадок просит подключать внешнюю программу по ключу.</p></details>
 <div class="ctab glass"><h2>Хочешь попробовать Studio Helper?</h2><p>Напиши, на каких площадках работаешь и что не получается. Ответим в течение дня там, где тебе удобно.</p><a href="/konsultaciya.html" class="btn btn-gold btn-lg">Получить консультацию</a></div><h2>Читай также</h2><div class="more"><a href="/blog/postoyannye-zriteli.html">Постоянные зрители</a><a href="/blog/zashchita-akkaunta.html">Безопасность и данные</a><a href="/blog/luchshee-vremya-dlya-efira.html">Время эфира</a></div>
 </article></div></main>
 <footer><div class="container"><p class="footer-desc" style="max-width:none">Наше расширение для вебкам-моделей. Работаем с 2022 года. 18+.</p><div class="footer-bottom">
   <a href="/" style="color:var(--muted);">Workadult.pro</a><a href="/rasshirenie-dlya-vebkam-modeley.html" style="color:var(--muted);">Гайды</a><a href="/konsultaciya.html" style="color:var(--muted);">Консультация</a><a href="/privacy.html" style="color:var(--muted);">Политика конфиденциальности</a><span>18+</span>
 </div></div></footer>
-<script src="/bot.js"></script>
+<script src="/bot.js" defer></script>
 </body>
 </html>
