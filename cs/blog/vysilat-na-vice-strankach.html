@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jak vysílat na více webcam stránkách najednou</title>
+<meta name="description" content="Jak vysílat na více webcam stránkách: jeden večer od přípravy po odhlášení, nastavení OBS a SplitCamu, rychlost odesílání, soukromý chat a pravidla.">
+<link rel="canonical" href="https://workadult.pro/cs/blog/vysilat-na-vice-strankach.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Workadult.pro">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:url" content="https://workadult.pro/cs/blog/vysilat-na-vice-strankach.html">
+<meta property="og:title" content="Jak vysílat na více webcam stránkách najednou">
+<meta property="og:description" content="Jak vysílat na více webcam stránkách: jeden večer od přípravy po odhlášení, nastavení OBS a SplitCamu, rychlost odesílání, soukromý chat a pravidla.">
+<meta property="og:image" content="https://workadult.pro/images/promo/sh-en.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/styles.css">
+<style>
+.page-hero{padding-top:96px}.art{max-width:800px;margin:0 auto}.art h2{font-size:clamp(21px,3vw,27px);margin:38px 0 12px;color:#fff;line-height:1.3}
+.art p,.art li{color:var(--muted);line-height:1.75;font-size:17px;overflow-wrap:anywhere}.art p{margin:0 0 14px}.art ul{margin:0 0 16px;padding-left:22px}.art li{margin-bottom:8px}
+.art b{color:var(--text)}.art p a,.art li a{color:#ff8fb8;text-decoration:underline}.art details{border-bottom:1px solid var(--stroke);padding:14px 0}.art summary{cursor:pointer;color:#fff;font-weight:600;font-size:17px;line-height:1.5}.art details p{margin:10px 0 0}
+.tw{overflow-x:auto;margin:0 0 16px}.art table{width:100%;border-collapse:collapse;font-size:16px;color:var(--muted);font-variant-numeric:tabular-nums}.art th,.art td{text-align:left;padding:11px 10px 11px 0;border-bottom:1px solid var(--stroke)}.art th{color:#fff}
+.ctab{margin:40px 0 10px;padding:28px;border-radius:var(--radius)}.ctab h2{margin:0 0 8px}.upd{font-size:14px!important;opacity:.85}
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px}.more a{padding:16px 18px;border:1px solid var(--stroke);border-radius:14px;color:var(--text);font-weight:600;line-height:1.4}.more a:hover{border-color:#ff4d8d}
+.vid{display:block;width:100%;height:auto;border-radius:18px;border:1px solid var(--stroke-2);margin:8px 0 18px}.nav-lang a{padding:6px 7px}
+@media(max-width:480px){.ctab{padding:22px 18px}}
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://workadult.pro/#org",
+   "name": "Workadult.pro",
+   "alternateName": [
+    "WorkAdult",
+    "Work Adult"
+   ],
+   "url": "https://workadult.pro",
+   "logo": "https://workadult.pro/favicon-512.png",
+   "foundingDate": "2022",
+   "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "customer support",
+    "url": "https://t.me/Workadultotvet_bot"
+   },
+   "sameAs": [
+    "https://www.youtube.com/@StudioHelperWorkAdult"
+   ],
+   "description": "Development team behind the Studio Helper browser extension"
+  },
+  {
+   "@type": "Article",
+   "headline": "Vysílat na více webcam stránkách: jeden večer od začátku do konce",
+   "description": "Jak vysílat na více webcam stránkách: jeden večer od přípravy po odhlášení, nastavení OBS a SplitCamu, rychlost odesílání, soukromý chat a pravidla.",
+   "inLanguage": "cs",
+   "datePublished": "2026-12-29",
+   "dateModified": "2026-12-29",
+   "image": "https://workadult.pro/images/promo/sh-en.jpg",
+   "mainEntityOfPage": "https://workadult.pro/cs/blog/vysilat-na-vice-strankach.html",
+   "author": {
+    "@type": "Organization",
+    "name": "Tým WorkAdult",
+    "url": "https://workadult.pro/cs/"
+   },
+   "publisher": {
+    "@id": "https://workadult.pro/#org"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Kterou stránku přidat jako druhou?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Tu, jejíž diváci mají čas ve tvých hodinách. Zkus každou kandidátku dva týdny a porovnej výdělek na hodinu, ne počet diváků."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Stačí na to notebook?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Novější ano, pokud kódování obrazu převezme grafický čip. Když se větrák rozeběhne naplno a obraz trhá, sniž rozlišení, nebo rozesílání přenech službě."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Musím mít na obou stránkách stejnou přezdívku?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Nemusíš. Stejná pomůže lidem tě najít, odlišná oddělí publikum. Žádná z nich by neměla vést k tvým soukromým profilům."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Co když spadne jen jedna stránka?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Ostatní nech běžet. Zkontroluj klíč a server u té jediné, znovu ji připoj a v místnosti se krátce omluv."
+     }
+    }
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Úvod",
+     "item": "https://workadult.pro/cs/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Blog",
+     "item": "https://workadult.pro/cs/blog/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Vysílání na více stránkách",
+     "item": "https://workadult.pro/cs/blog/vysilat-na-vice-strankach.html"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=109925310', 'ym');
+    ym(109925310, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/109925310" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+<style>.art h3{font-size:19px;color:#fff;margin:24px 0 8px}.art ol{color:var(--muted);line-height:1.75;font-size:17px;margin:0 0 16px;padding-left:24px}.art blockquote{margin:18px 0;padding:14px 18px;border-left:3px solid #ff4d8d;background:rgba(255,255,255,.04);border-radius:0 12px 12px 0}.art blockquote p{margin:0}.by{font-size:15px!important}</style>
+</head>
+<body>
+<div class="bg-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<nav>
+  <a href="/cs/" class="nav-logo">WORK<span>ADULT</span></a>
+  <div class="nav-links" id="navLinks">
+    <a href="/cs/studio-helper.html">Studio Helper</a>
+    <a href="/cs/#planes">Ceník</a>
+    <a href="/cs/#ghiduri">Průvodce</a>
+    <a href="/cs/blog/">Blog</a>
+    <a href="/en/consultation.html">Konzultace</a>
+    <div class="nav-lang"><a href="/">RU</a><a href="/en/">EN</a><a href="/es/">ES</a><a href="/pt/">PT</a><a href="/ro/">RO</a><a href="/uk/">UK</a><a href="/de/">DE</a><a href="/fr/">FR</a><a href="/it/">IT</a><a href="/pl/">PL</a><a href="/cs/" class="active">CS</a><a href="/hu/">HU</a><a href="/bg/">BG</a><a href="/sr/">SR</a></div>
+  </div>
+  <button class="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+</nav>
+<header class="page-hero"><div class="container">
+  <div class="breadcrumb"><a href="/cs/">Úvod</a><span>›</span><a href="/cs/blog/">Blog</a><span>›</span>Vysílání na více stránkách</div>
+  <div class="head"><h1 class="section-title">Vysílat <span class="grad">na více webcam stránkách</span>: jeden večer od začátku do konce</h1><p class="section-desc">Obraz z kamery pošli do OBS nebo SplitCamu a odtud na každou stránku zvlášť. Začni dvěma stránkami, protože víc než počítač se zadýcháš ty.</p></div>
+</div></header>
+<main class="section" style="padding-top:10px;"><div class="container"><article class="art">
+<p class="upd by">Tým WorkAdult · <time datetime="2026-12-29">29. prosince 2026</time></p><p>Návody obvykle končí kliknutím na „Spustit vysílání“. Jenže potíže začínají až potom: na jedné stránce přijde žádost o soukromou show, na druhé se zrovna plní cíl. Projdeme si proto celý večer, ne jen nastavení.</p>
+<h2>Odpoledne: technika v klidu</h2>
+<p>Kameru si obvykle vezme jeden program a ostatní dostanou černý obraz. Proto ji připoj jen do vysílacího programu a stránkám posílej hotový signál.</p>
+<p><b>SplitCam</b> umí přidat několik kanálů přímo v nastavení. Pro první pokus je to nejkratší cesta.</p>
+<p><b>OBS</b> v základu vysílá na jedno místo. Na další potřebuješ doplněk pro více výstupů, nebo službu, která jeden signál rozešle dál. U takové služby nejdřív ověř, že povoluje obsah pro dospělé.</p>
+<p>Na každé stránce najdi možnost vysílat externím programem, zkopíruj adresu serveru a klíč a pojmenuj si je. Klíč nikomu neukazuj, funguje jako heslo ke tvému vysílání.</p>
+<h3>Vejde se to do internetu?</h3>
+<p>Podívej se na rychlost odesílání, anglicky upload. Pro obraz 1080p uvádí <a href="https://www.sirency.com/blog/webcam-modeling-equipment">srovnání návodů jednotlivých stránek</a> z října 2026 u Chaturbate 5 000 až 8 000 kb/s a u Stripchatu 3 000 až 6 000 kb/s. Vezměme 5 Mb/s na každou:</p>
+<ul><li>dvě stránky: 10 Mb/s čistého obrazu;</li><li>rezerva: měl by to být nejvýš zhruba tři čtvrtiny linky, tedy aspoň 13 až 14 Mb/s;</li><li>tři stránky: 15 Mb/s obrazu a linka alespoň 20 Mb/s.</li></ul>
+<p>Nemáš tolik? 720p při 3 Mb/s vypadá na mobilu dobře a plynulý obraz porazí ostrý, který se seká.</p>
+<h2>19:45: zkouška naostro</h2>
+<p>Spusť jen první stránku a otevři si vlastní místnost v telefonu přes mobilní data. Zkontroluj obraz, zvuk a zpoždění. Pak přidej druhou a znovu se podívej na první, jestli se nezhoršila. V programu sleduj zahozené snímky a zatížení procesoru.</p>
+<p>Připrav si dvě scény. Jedna je normální kamera, druhá statický obrázek „Za chvíli jsem zpátky“ bez živého obrazu a zvuku. Tu druhou dnes budeš potřebovat.</p>
+<h2>20:00: dvoje přivítání</h2>
+<p>Mluv tak, aby to dávalo smysl oběma místnostem. „Vítej, Jonasi, zrovna vybíráme písničku“ pochopí každý. „Děkuju za odpověď na tu otázku“ druhá místnost nechápe, protože otázku neviděla. Vždycky ji zopakuj nahlas.</p>
+<p>Cíle nech na obou stránkách malé a oddělené. Tokeny z jedné se nepřičítají do druhé. Pokud je cílem společné číslo, třeba tanec, splněný cíl na jedné stránce uvidí i druhá. To nevadí, jen to řekni: „Tohle zaplatili sousedi, u vás chybí 60.“ Slovo „sousedi“ stačí, název druhé stránky neříkej.</p>
+<h2>21:10: někdo chce soukromou show</h2>
+<p>Kritická chvíle celého večera. Host platí za soukromí, a kdyby stejný obraz běžel jinde veřejně, podvádíš ho a riskuješ účet.</p>
+<ol start="1"><li>Řekni v obou místnostech, že si dáš přestávku.</li><li>Na druhé stránce přepni na scénu s obrázkem, nebo tam vysílání ukonči.</li><li>Podívej se do telefonu, že tam opravdu není živý obraz ani zvuk.</li><li>Teprve potom přijmi soukromý chat.</li></ol>
+<p>Pokud tvůj program neumí každému výstupu dát jinou scénu, druhé vysílání vypni. Raději přijdeš o pár diváků než o pověst.</p>
+<h2>22:30: kde tě práce začne přerůstat</h2>
+<p>Dvě okna s chatem, dvě nabídky, dva seznamy plateb. Typický konec: na jedné stránce čeká štědrý host deset minut na odpověď, protože se díváš na druhou. Pomůže pevné kolečko: chat A, chat B, kamera.</p>
+<p>Nebo si přehled nech složit. <a href="/cs/studio-helper.html">Studio Helper</a> ukazuje Chaturbate, Stripchat, BongaCams i Cam4 v jednom okně, včetně příchozích hostů, plateb a zpráv čekajících na odpověď. Obraz na stránky neposílá, to dál dělá OBS nebo SplitCam. Panel zatím nemá češtinu.</p>
+<figure style="margin:18px 0 26px"><img class="vid" style="margin:0" src="/images/studio-helper/viewers-en.webp" width="1280" height="720" loading="lazy" alt="Seznam hostů z více stránek."><figcaption style="margin-top:8px;font-size:15px;color:#c9c3da">Seznam hostů z více stránek.</figcaption></figure>
+<h2>23:00: vypnout a sečíst</h2>
+<p>Nejdřív ukonči vysílání na stránkách, pak v programu. Potom si zapiš výsledek každé stránky <b>v dolarech</b>. Token na Cam4 má pro modelku hodnotu kolem 0,10 $, na Chaturbate 0,05 $, takže součet tokenů by lhal. Výsledek pak vyděl počtem hodin, jinak bude delší večer vždycky vypadat lépe.</p>
+<h2>Co hlídají pravidla</h2>
+<p>Souběžné vysílání a reklama na konkurenci jsou dvě různé věci. Chaturbate podle dostupných přehledů pravidel práci jinde připouští, ale nesmíš tam lákat diváky. Cam4 zakazuje propagaci jiných stránek a Stripchat omezuje propagaci jiných webcam stránek. Pravidla se mění a na exkluzivní smlouvu se studiem se vztahují i její vlastní podmínky. Přečti si je ve svém účtu.</p>
+<blockquote><p>Po dvou týdnech porovnej celkový výdělek na hodinu s dobou, kdy jsi měla stránku jednu. Když se nezvedl, ber druhou stránku jako pokus, který skončil, a ne jako povinnost.</p></blockquote>
+<h2>Otázky a odpovědi</h2>
+<details><summary>Kterou stránku přidat jako druhou?</summary><p>Tu, jejíž diváci mají čas ve tvých hodinách. Zkus každou kandidátku dva týdny a porovnej výdělek na hodinu, ne počet diváků.</p></details>
+<details><summary>Stačí na to notebook?</summary><p>Novější ano, pokud kódování obrazu převezme grafický čip. Když se větrák rozeběhne naplno a obraz trhá, sniž rozlišení, nebo rozesílání přenech službě.</p></details>
+<details><summary>Musím mít na obou stránkách stejnou přezdívku?</summary><p>Nemusíš. Stejná pomůže lidem tě najít, odlišná oddělí publikum. Žádná z nich by neměla vést k tvým soukromým profilům.</p></details>
+<details><summary>Co když spadne jen jedna stránka?</summary><p>Ostatní nech běžet. Zkontroluj klíč a server u té jediné, znovu ji připoj a v místnosti se krátce omluv.</p></details>
+<h2>Čti dál</h2><div class="more"><a href="/cs/blog/cile-tokenu-napady.html">Nápady na cíle</a><a href="/cs/studio-helper.html">Studio Helper</a></div>
+<div class="ctab glass"><h2>Chceš vyzkoušet Studio Helper?</h2><p>Napiš, na kterých stránkách vysíláš a co nefunguje. Odpovíme do jednoho dne. Formulář je anglicky, psát můžeš česky.</p><a href="/en/consultation.html" class="btn btn-gold btn-lg">Požádat o konzultaci</a></div>
+</article></div></main>
+<footer><div class="container"><p class="footer-desc" style="max-width:none">Naše vlastní rozšíření Chrome pro webcam modelky. Od roku 2022. 18+.</p><div class="footer-bottom">
+  <a href="/cs/" style="color:var(--muted);">Workadult.pro</a><a href="/cs/#ghiduri" style="color:var(--muted);">Průvodce</a><a href="/en/consultation.html" style="color:var(--muted);">Konzultace</a><a href="/en/privacy.html" style="color:var(--muted);">Ochrana údajů (anglicky)</a><span>18+</span>
+</div></div></footer>
+<script src="/bot.js"></script>
+</body>
+</html>

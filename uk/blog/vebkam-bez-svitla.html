@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Вебкам при відключеннях світла: як не зірвати ефір</title>
+<meta name="description" content="Вебкам і відключення світла: розрахунок зарядної станції, живлення роутера й оптичного термінала, резервний інтернет, графік та план на раптове вимкнення.">
+<link rel="canonical" href="https://workadult.pro/uk/blog/vebkam-bez-svitla.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Workadult.pro">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:url" content="https://workadult.pro/uk/blog/vebkam-bez-svitla.html">
+<meta property="og:title" content="Вебкам при відключеннях світла: як не зірвати ефір">
+<meta property="og:description" content="Вебкам і відключення світла: розрахунок зарядної станції, живлення роутера й оптичного термінала, резервний інтернет, графік та план на раптове вимкнення.">
+<meta property="og:image" content="https://workadult.pro/images/promo/sh-en.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/styles.css">
+<style>
+.page-hero{padding-top:96px}.art{max-width:800px;margin:0 auto}.art h2{font-size:clamp(21px,3vw,27px);margin:38px 0 12px;color:#fff;line-height:1.3}
+.art p,.art li{color:var(--muted);line-height:1.75;font-size:17px;overflow-wrap:anywhere}.art p{margin:0 0 14px}.art ul{margin:0 0 16px;padding-left:22px}.art li{margin-bottom:8px}
+.art b{color:var(--text)}.art p a,.art li a{color:#ff8fb8;text-decoration:underline}.art details{border-bottom:1px solid var(--stroke);padding:14px 0}.art summary{cursor:pointer;color:#fff;font-weight:600;font-size:17px;line-height:1.5}.art details p{margin:10px 0 0}
+.tw{overflow-x:auto;margin:0 0 16px}.art table{width:100%;border-collapse:collapse;font-size:16px;color:var(--muted);font-variant-numeric:tabular-nums}.art th,.art td{text-align:left;padding:11px 10px 11px 0;border-bottom:1px solid var(--stroke)}.art th{color:#fff}
+.ctab{margin:40px 0 10px;padding:28px;border-radius:var(--radius)}.ctab h2{margin:0 0 8px}.upd{font-size:14px!important;opacity:.85}
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px}.more a{padding:16px 18px;border:1px solid var(--stroke);border-radius:14px;color:var(--text);font-weight:600;line-height:1.4}.more a:hover{border-color:#ff4d8d}
+.vid{display:block;width:100%;height:auto;border-radius:18px;border:1px solid var(--stroke-2);margin:8px 0 18px}.nav-lang a{padding:6px 7px}
+@media(max-width:480px){.ctab{padding:22px 18px}}
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://workadult.pro/#org",
+   "name": "Workadult.pro",
+   "alternateName": [
+    "WorkAdult",
+    "Work Adult"
+   ],
+   "url": "https://workadult.pro",
+   "logo": "https://workadult.pro/favicon-512.png",
+   "foundingDate": "2022",
+   "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "customer support",
+    "url": "https://t.me/Workadultotvet_bot"
+   },
+   "sameAs": [
+    "https://www.youtube.com/@StudioHelperWorkAdult"
+   ],
+   "description": "Development team behind the Studio Helper browser extension"
+  },
+  {
+   "@type": "Article",
+   "headline": "Графік погодинних відключень є, ефір теж: як працювати вебкам без світла",
+   "description": "Вебкам і відключення світла: розрахунок зарядної станції, живлення роутера й оптичного термінала, резервний інтернет, графік та план на раптове вимкнення.",
+   "inLanguage": "uk",
+   "datePublished": "2026-12-29",
+   "dateModified": "2026-12-29",
+   "image": "https://workadult.pro/images/promo/sh-en.jpg",
+   "mainEntityOfPage": "https://workadult.pro/uk/blog/vebkam-bez-svitla.html",
+   "author": {
+    "@type": "Organization",
+    "name": "Команда WorkAdult",
+    "url": "https://workadult.pro/uk/"
+   },
+   "publisher": {
+    "@id": "https://workadult.pro/#org"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Чи вистачить звичайного павербанка для ноутбука?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Якщо він має USB-C з Power Delivery достатньої потужності й ноутбук так заряджається, то на годину-дві так. Дивись на ватти, а не лише на міліампер-години."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Чи можна вести ефір просто з телефона?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "На частині сайтів так. Батарея сідає швидко, а телефон гріється, тому підключи його до павербанка й зніми чохол."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Чи покарає сайт за обірваний ефір?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Сам обрив зазвичай просто завершує трансляцію. Але часті зникнення відлякують людей, тож краще коротший ефір без обривів."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Як зрозуміти, що станція не тягне?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Проведи пробу вдень: вимкни її з розетки, запусти тестовий запис на годину й подивись, скільки відсотків пішло."
+     }
+    }
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Головна",
+     "item": "https://workadult.pro/uk/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Блог",
+     "item": "https://workadult.pro/uk/blog/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Робота без світла",
+     "item": "https://workadult.pro/uk/blog/vebkam-bez-svitla.html"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=109925310', 'ym');
+    ym(109925310, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/109925310" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+<style>.art h3{font-size:19px;color:#fff;margin:24px 0 8px}.art ol{color:var(--muted);line-height:1.75;font-size:17px;margin:0 0 16px;padding-left:24px}.art blockquote{margin:18px 0;padding:14px 18px;border-left:3px solid #ff4d8d;background:rgba(255,255,255,.04);border-radius:0 12px 12px 0}.art blockquote p{margin:0}.by{font-size:15px!important}</style>
+</head>
+<body>
+<div class="bg-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<nav>
+  <a href="/uk/" class="nav-logo">WORK<span>ADULT</span></a>
+  <div class="nav-links" id="navLinks">
+    <a href="/uk/studio-helper.html">Studio Helper</a>
+    <a href="/uk/#planes">Тарифи</a>
+    <a href="/uk/#ghiduri">Гайди</a>
+    <a href="/uk/blog/">Блог</a>
+    <a href="/en/consultation.html">Консультація</a>
+    <div class="nav-lang"><a href="/">RU</a><a href="/en/">EN</a><a href="/es/">ES</a><a href="/pt/">PT</a><a href="/ro/">RO</a><a href="/uk/" class="active">UK</a><a href="/de/">DE</a><a href="/fr/">FR</a><a href="/it/">IT</a><a href="/pl/">PL</a><a href="/cs/">CS</a><a href="/hu/">HU</a><a href="/bg/">BG</a><a href="/sr/">SR</a></div>
+  </div>
+  <button class="burger" aria-label="Меню"><span></span><span></span><span></span></button>
+</nav>
+<header class="page-hero"><div class="container">
+  <div class="breadcrumb"><a href="/uk/">Головна</a><span>›</span><a href="/uk/blog/">Блог</a><span>›</span>Робота без світла</div>
+  <div class="head"><h1 class="section-title">Графік погодинних відключень є, ефір теж: <span class="grad">як працювати вебкам без світла</span></h1><p class="section-desc">Для ефіру без світла вистачить станції приблизно на 500 Вт·год, окремого живлення для роутера й другого інтернету. Решту вирішує графік.</p></div>
+</div></header>
+<main class="section" style="padding-top:10px;"><div class="container"><article class="art">
+<p class="upd by">Команда WorkAdult · <time datetime="2026-12-29">29 грудня 2026</time></p><p>У грудні 2026 року погодинні відключення діють у більшості областей, а після обстрілів бувають ще й екстрені, без графіка. Ефір від цього не помирає: ноутбук, лампа й роутер споживають небагато. Помирає він тоді, коли все увімкнено в одну батарею від телефону або коли світло є, а інтернет зник.</p>
+<h2>Спершу порахуй вати</h2>
+<p>Подивись на блоках живлення потужність або поміряй розетковим ватметром. Приклад для домашнього робочого місця:</p>
+<div class="tw"><table><tr><th>Прилад</th><th>Потужність, приклад</th></tr><tr><td>Ноутбук під час трансляції</td><td>60 Вт</td></tr><tr><td>Світлодіодна лампа</td><td>20 Вт</td></tr><tr><td>Роутер і оптичний термінал</td><td>15 Вт</td></tr><tr><td>Разом</td><td>95 Вт</td></tr></table></div>
+<p>Станція на 500 Вт·год віддасть не все: частину з'їдає перетворення. Візьмемо 85 %, це 425 Вт·год. Ділимо на 95 і маємо приблизно 4,5 години. На вечірній ефір вистачить, ще й зарядиш телефон.</p>
+<p>Зі стаціонарним комп'ютером гірше: системний блок із монітором легко бере 200–300 Вт, і та сама станція протримає півтори-дві години. Якщо обираєш, що купити першим, ноутбук дасть більше, ніж удвічі більша батарея.</p>
+<p>Обігрівач, чайник і фен до цього списку не додавай. Один обігрівач на 1 500 Вт або вимкне станцію, або спорожнить її за чверть години.</p>
+<h2>Чи буде інтернет, коли в будинку темно</h2>
+<p>Залежить від технології. DOU з посиланням на засновника провайдера Telecomsvit наводить такі орієнтири:</p>
+<ul><li><b>оптика до квартири (PON/GPON):</b> 24–100 годин, бо розгалужувачі на лінії не потребують струму;</li><li><b>звичайний кабель (Ethernet) і кабельне ТБ (DOCSIS):</b> до 8 годин, поки живе обладнання в будинку.</li></ul>
+<p>Це оцінки, а не гарантія. Подзвони своєму провайдеру й запитай одне: скільки працює мережа саме за твоєю адресою.</p>
+<p>Удома потрібне живлення для двох коробочок: роутера й термінала. Маленький ДБЖ на 12 В тримає їх окремо від станції; у відгуках покупців на Rozetka найчастіше пишуть про 5–12 годин, залежно від ємності. Перед купівлею подивись на наклейці напругу обох приладів: частина роутерів працює від 9 В, і тоді потрібен інший вихід.</p>
+<h3>Другий канал</h3>
+<p>Мобільний інтернет після кількох годин без світла слабшає, бо люди всі разом переходять на нього. Тому перевір його саме під час відключення, а не вдень. Заведи SIM-карту іншого оператора й заздалегідь роздай інтернет із телефона на ноутбук, щоб не шукати пароль у темряві.</p>
+<p>Якщо зв'язок просів, знизь якість: 720p і менший бітрейт глядач пробачить, а зависання кожні дві хвилини ні.</p>
+<h2>Розклад навколо графіка</h2>
+<p>Графіки публікує обленерго на своєму сайті, і вони змінюються зранку. Ставити вихід «щодня о дев'ятій» у таких умовах важко, але можна дати людям правило.</p>
+<ol start="1"><li>Обери два вечірні вікна, наприклад 20:00–23:00 і 23:30–02:30.</li><li>Коли графік відомий, вибери те, де світло є або де вистачить станції.</li><li>До обіду напиши в профілі, яке вікно сьогодні.</li><li>Раз на тиждень тримай ефір у незмінний день за будь-яких умов: на батареї, з мінімальним світлом.</li></ol>
+<p>Постійні глядачі звикають до «сьогодні друге вікно» швидше, ніж здається. А тим, хто все одно загубився, <a href="/uk/blog/yak-povernuty-hlyadachiv.html">напиши після відновлення графіка</a>.</p>
+<blockquote><p>Не роби з відключень щоденну скаргу. Один раз поясни, чому кадр темніший, і повертайся до ефіру. Люди прийшли відпочити, а співчуття довго не тримається.</p></blockquote>
+<h2>Раптове вимкнення посеред ефіру</h2>
+<p>Що зробити зараз, щоб потім усе сталося саме:</p>
+<ul><li>станція увімкнена між розеткою і технікою. Перевір в інструкції режим ДБЖ (EPS або UPS): тоді ноутбук навіть не помітить перемикання;</li><li>лампа має другий режим яскравості, наприклад 30 %;</li><li>телефон заряджений і вже увійшов до твоїх акаунтів;</li><li>на екрані лежить заготовлена фраза: «Lights went out, back in five minutes».</li></ul>
+<p>Якщо йде приват, спершу скажи про це людині голосом. Оплачувати чорний екран не має ніхто. Коли зв'язок зник повністю, напиши їй одразу, як з'явиться інтернет, і домовся про продовження.</p>
+<h2>Темрява як частина кадру</h2>
+<p>Гірлянда на батарейках, свічка на безпечній відстані від тканин, одна тепла лампа збоку: у такому світлі ефір виглядає навмисним, а не аварійним. Обличчя все одно має бути видно, тож одне джерело став спереду. Перевір картинку з телефона, бо дешева камера в темряві дає шум.</p>
+<p>Тихий розмовний формат підходить такому вечору найкраще. Потрібні пункти є в добірці <a href="/uk/blog/tip-menyu-pryklady.html">прикладів тип-меню</a>, меню 2.</p>
+<h2>Що купувати і в якому порядку</h2>
+<p>Спочатку живлення роутера й термінала: дешево, а без інтернету решта не потрібна. Далі SIM-карта іншого оператора. Потім станція, і тільки тоді краща лампа. Не купуй станцію в кредит під майбутній дохід. Поділи її ціну на свій середній заробіток за вечір і подивись, скільки ефірів вона окуповуватиметься: якщо понад сто, поки вистачить двох коротших вікон зі світлом.</p>
+<p>Повітряна тривога важливіша за будь-який ефір. Залишай у кімнаті заставку й іди в укриття, ціль дочекається.</p>
+<h2>Питання та відповіді</h2>
+<details><summary>Чи вистачить звичайного павербанка для ноутбука?</summary><p>Якщо він має USB-C з Power Delivery достатньої потужності й ноутбук так заряджається, то на годину-дві так. Дивись на ватти, а не лише на міліампер-години.</p></details>
+<details><summary>Чи можна вести ефір просто з телефона?</summary><p>На частині сайтів так. Батарея сідає швидко, а телефон гріється, тому підключи його до павербанка й зніми чохол.</p></details>
+<details><summary>Чи покарає сайт за обірваний ефір?</summary><p>Сам обрив зазвичай просто завершує трансляцію. Але часті зникнення відлякують людей, тож краще коротший ефір без обривів.</p></details>
+<details><summary>Як зрозуміти, що станція не тягне?</summary><p>Проведи пробу вдень: вимкни її з розетки, запусти тестовий запис на годину й подивись, скільки відсотків пішло.</p></details>
+<h2>Читай також</h2><div class="more"><a href="/uk/blog/efir-na-kilkoh-saytah.html">Ефір на кількох сайтах</a><a href="/uk/blog/perekladach-dlya-vebkam-chatu.html">Перекладач для чату</a><a href="/uk/blog/yak-povernuty-hlyadachiv.html">Повернути глядачів</a><a href="/uk/blog/tip-menyu-pryklady.html">Приклади тип-меню</a><a href="/uk/studio-helper.html">Studio Helper</a></div>
+<div class="ctab glass"><h2>Хочеш спробувати Studio Helper?</h2><p>Напиши, на яких майданчиках працюєш і що не виходить. Відповімо протягом дня там, де тобі зручно. Форма англійською, писати можна українською.</p><a href="/en/consultation.html" class="btn btn-gold btn-lg">Отримати консультацію</a></div>
+</article></div></main>
+<footer><div class="container"><p class="footer-desc" style="max-width:none">Наше розширення для вебкам-моделей. Працюємо з 2022 року. 18+.</p><div class="footer-bottom">
+  <a href="/uk/" style="color:var(--muted);">Workadult.pro</a><a href="/uk/#ghiduri" style="color:var(--muted);">Гайди</a><a href="/en/consultation.html" style="color:var(--muted);">Консультація</a><a href="/en/privacy.html" style="color:var(--muted);">Політика конфіденційності (англійською)</a><span>18+</span>
+</div></div></footer>
+<script src="/bot.js"></script>
+</body>
+</html>
