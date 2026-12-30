@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Camstream ruckelt: Ursache finden und OBS anpassen</title>
+<meta name="description" content="Dein Camstream ruckelt oder friert ein? So unterscheidest du Leitung, Rechner und Plattform, welche OBS-Werte helfen und was du dem Raum solange sagst.">
+<link rel="canonical" href="https://workadult.pro/de/blog/camstream-ruckelt.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Workadult.pro">
+<meta property="og:locale" content="de_DE">
+<meta property="og:url" content="https://workadult.pro/de/blog/camstream-ruckelt.html">
+<meta property="og:title" content="Camstream ruckelt: Ursache finden und OBS anpassen">
+<meta property="og:description" content="Dein Camstream ruckelt oder friert ein? So unterscheidest du Leitung, Rechner und Plattform, welche OBS-Werte helfen und was du dem Raum solange sagst.">
+<meta property="og:image" content="https://workadult.pro/images/promo/sh-en.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap"></noscript>
+<link rel="stylesheet" href="/styles.css">
+<style>
+.page-hero{padding-top:96px}.art{max-width:800px;margin:0 auto}.art h2{font-size:clamp(21px,3vw,27px);margin:38px 0 12px;color:#fff;line-height:1.3}
+.art p,.art li{color:var(--muted);line-height:1.75;font-size:17px;overflow-wrap:anywhere}.art p{margin:0 0 14px}.art ul,.art ol{margin:0 0 16px;padding-left:22px}.art li{margin-bottom:8px}
+.art b{color:var(--text)}.art p a,.art li a{color:#ff8fb8;text-decoration:underline}.art details{border-bottom:1px solid var(--stroke);padding:14px 0}.art summary{cursor:pointer;color:#fff;font-weight:600;font-size:17px;line-height:1.5}.art details p{margin:10px 0 0}
+.tw{overflow-x:auto;margin:0 0 16px}.art table{width:100%;border-collapse:collapse;font-size:16px;color:var(--muted);font-variant-numeric:tabular-nums}.art th,.art td{text-align:left;padding:11px 10px 11px 0;border-bottom:1px solid var(--stroke)}.art th{color:#fff}
+.ctab{margin:40px 0 10px;padding:28px;border-radius:var(--radius)}.ctab h2{margin:0 0 8px}.upd{font-size:14px!important;opacity:.85}
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px}.more a{padding:16px 18px;border:1px solid var(--stroke);border-radius:14px;color:var(--text);font-weight:600;line-height:1.4}.more a:hover{border-color:#ff4d8d}
+.vid{display:block;width:100%;height:auto;border-radius:18px;border:1px solid var(--stroke-2);margin:8px 0 18px}.nav-lang a{padding:6px 7px}
+@media(max-width:480px){.ctab{padding:22px 18px}}
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://workadult.pro/#org",
+   "name": "Workadult.pro",
+   "alternateName": [
+    "WorkAdult",
+    "Work Adult"
+   ],
+   "url": "https://workadult.pro",
+   "logo": "https://workadult.pro/favicon-512.png",
+   "foundingDate": "2022",
+   "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "customer support",
+    "url": "https://t.me/Workadultotvet_bot"
+   },
+   "sameAs": [
+    "https://www.youtube.com/@StudioHelperWorkAdult"
+   ],
+   "description": "Development team behind the Studio Helper browser extension"
+  },
+  {
+   "@type": "Article",
+   "headline": "Ruckelnder Stream: erst messen, dann drehen",
+   "description": "Dein Camstream ruckelt oder friert ein? So unterscheidest du Leitung, Rechner und Plattform, welche OBS-Werte helfen und was du dem Raum solange sagst.",
+   "inLanguage": "de",
+   "datePublished": "2026-12-30",
+   "dateModified": "2026-12-30",
+   "image": "https://workadult.pro/images/promo/sh-en.jpg",
+   "mainEntityOfPage": "https://workadult.pro/de/blog/camstream-ruckelt.html",
+   "author": {
+    "@type": "Organization",
+    "name": "WorkAdult-Team",
+    "url": "https://workadult.pro/de/"
+   },
+   "publisher": {
+    "@id": "https://workadult.pro/#org"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Bringt eine bessere Kamera etwas?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Gegen Ruckeln nicht. Sie liefert sogar mehr Daten. Erst flüssig, dann schärfer."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Ist eine Verzögerung von ein paar Sekunden normal?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Ja, bei jedem Livestream. Kritisch ist nur ein Bild, das steht oder springt."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Muss es 1080p sein?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Nein. Am Handy sieht den Unterschied fast niemand, das Ruckeln sieht jeder."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Wann lohnt sich ein anderer Anbieter?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Wenn der gemessene Upload an mehreren Abenden deutlich unter dem Vertrag liegt und der Anbieter nichts ändert. Messprotokoll aufheben, es hilft beim Kündigen."
+     }
+    }
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Startseite",
+     "item": "https://workadult.pro/de/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Blog",
+     "item": "https://workadult.pro/de/blog/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Der Camstream ruckelt",
+     "item": "https://workadult.pro/de/blog/camstream-ruckelt.html"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=109925310', 'ym');
+    ym(109925310, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/109925310" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+<style>.art h3{font-size:19px;color:#fff;margin:24px 0 8px}.art ol{color:var(--muted);line-height:1.75;font-size:17px;margin:0 0 16px;padding-left:24px}.art blockquote{margin:18px 0;padding:14px 18px;border-left:3px solid #ff4d8d;background:rgba(255,255,255,.04);border-radius:0 12px 12px 0}.art blockquote p{margin:0}.by{font-size:15px!important}</style>
+</head>
+<body>
+<div class="bg-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<nav>
+  <a href="/de/" class="nav-logo">WORK<span>ADULT</span></a>
+  <div class="nav-links" id="navLinks">
+    <a href="/de/studio-helper.html">Studio Helper</a>
+    <a href="/de/#planes">Preise</a>
+    <a href="/de/#ghiduri">Ratgeber</a>
+    <a href="/de/blog/">Blog</a>
+    <a href="/en/consultation.html">Beratung</a>
+    <div class="nav-lang"><a href="/">RU</a><a href="/en/">EN</a><a href="/es/">ES</a><a href="/pt/">PT</a><a href="/ro/">RO</a><a href="/uk/">UK</a><a href="/de/" class="active">DE</a><a href="/fr/">FR</a><a href="/it/">IT</a><a href="/pl/">PL</a><a href="/cs/">CS</a><a href="/hu/">HU</a><a href="/bg/">BG</a><a href="/sr/">SR</a></div>
+  </div>
+  <button class="burger" aria-label="Menü"><span></span><span></span><span></span></button>
+</nav>
+<header class="page-hero"><div class="container">
+  <div class="breadcrumb"><a href="/de/">Startseite</a><span>›</span><a href="/de/blog/">Blog</a><span>›</span>Der Camstream ruckelt</div>
+  <div class="head"><h1 class="section-title">Ruckelnder Stream: <span class="grad">erst messen, dann drehen</span></h1><p class="section-desc">Öffne in OBS die Statistik und deinen Raum am Handy über Mobilfunk. Zusammen zeigen sie, ob Leitung, Rechner oder Plattform schuld ist.</p></div>
+</div></header>
+<main class="section" style="padding-top:10px;"><div class="container"><article class="art">
+<p class="upd by">WorkAdult-Team · <time datetime="2026-12-30">30. Dezember 2026</time></p><p>Wer beim ersten „bei mir hängt es“ den Rechner neu startet, verliert den Raum und lernt nichts. Fünf Minuten Messen bringen mehr.</p>
+<h2>Die drei Zahlen in OBS</h2>
+<p>Unter „Ansicht“ und „Statistiken“ stehen während des Streams drei Werte:</p>
+<div class="tw"><table><tr><th>Wert steigt</th><th>Schuld ist</th><th>Erste Maßnahme</th></tr><tr><td>Verworfene Frames (Netzwerk)</td><td>Der Upload</td><td>Bitrate um 500 kbit/s senken</td></tr><tr><td>Übersprungene Frames (Encoding)</td><td>Prozessor oder Encoder</td><td>Hardware-Encoder, 720p</td></tr><tr><td>Verpasste Frames (Rendering)</td><td>Die Grafikkarte</td><td>Andere Programme und Overlays schließen</td></tr></table></div>
+<p>Steht überall null, schau in einen fremden Raum auf derselben Seite. Ruckelt es dort auch, liegt es an der Plattform. Dann heißt es warten und nichts verstellen.</p>
+<h2>Leitung</h2>
+<p>Für 720p mit 3.000 kbit/s brauchst du etwa 5 Mbit/s Upload, gemessen am Abend. DSL-Anschlüsse haben oft viel Download und wenig Upload. In den Vertragsunterlagen steht auch der Mindestwert, und genau den darfst du beim Anbieter ansprechen.</p>
+<ul><li>LAN-Kabel statt WLAN. In einem Mietshaus funken abends zwanzig Netze gleichzeitig.</li><li>Kein Powerline-Adapter an derselben Steckdosenleiste wie die Lampen, falls es damit schwankt.</li><li>Cloud-Abgleich, Updates und Fernseher im Haushalt pausieren.</li><li>In OBS unter „Erweitert“ die dynamische Bitrate testen. Das Bild wird kurz weicher, statt stehen zu bleiben.</li></ul>
+<h2>Rechner</h2>
+<p>Notebooks beginnen gut und werden nach einer Stunde langsam, weil sie heiß sind. Stell das Gerät hoch, reinige den Lüfter, schließ das Netzteil an. Danach:</p>
+<ol start="1"><li>Encoder auf NVENC, QuickSync, AMD oder Apple stellen.</li><li>Ausgabe 1280×720 mit 30 Bildern.</li><li>Vorschau in OBS abschalten, wenn du sie nicht brauchst.</li><li>Tabs mit laufendem Video schließen. Jeder offene Raum kostet Leistung.</li></ol>
+<h2>Browser statt OBS</h2>
+<p>Ohne OBS fehlen dir die Zahlen. Stell die Qualität eine Stufe niedriger, nimm ein Browserprofil ohne Erweiterungen, die du nicht brauchst, und teste mit Kabel. Hilft das nicht, lohnt sich ein Nachmittag für OBS.</p>
+<h2>Was du währenddessen sagst</h2>
+<p>„Das Bild hängt kurz, hört ihr mich?“ Der Ton hält meist länger durch. Stell eine Frage, erzähl etwas. Musst du neu starten, nenn eine Zeit und halte sie ein.</p>
+<blockquote><p>Schreib jede Störung mit Uhrzeit auf. Immer gegen halb zehn heißt: Das Netz in der Straße ist voll. Immer nach neunzig Minuten heißt: Hitze.</p></blockquote>
+<h2>Ersatz bereithalten</h2>
+<p>Handy als Hotspot, ein OBS-Profil mit 1.500 kbit/s, beides an einem ruhigen Nachmittag ausprobiert. Mehr braucht es nicht.</p>
+<p>Streamst du auf zwei Seiten, verdoppelt sich der Upload, falls dein Rechner beide versorgt. Die Rechnung steht unter <a href="/de/blog/auf-mehreren-camseiten-streamen.html">auf mehreren Camseiten streamen</a>. Und statt sechs Tabs mit Video offen zu halten, kannst du Chats und Zahlungen mit <a href="/de/studio-helper.html">Studio Helper</a> in einem Fenster sammeln. Ein gewöhnliches Notebook reicht dafür.</p>
+<h2>Fragen und Antworten</h2>
+<details><summary>Bringt eine bessere Kamera etwas?</summary><p>Gegen Ruckeln nicht. Sie liefert sogar mehr Daten. Erst flüssig, dann schärfer.</p></details>
+<details><summary>Ist eine Verzögerung von ein paar Sekunden normal?</summary><p>Ja, bei jedem Livestream. Kritisch ist nur ein Bild, das steht oder springt.</p></details>
+<details><summary>Muss es 1080p sein?</summary><p>Nein. Am Handy sieht den Unterschied fast niemand, das Ruckeln sieht jeder.</p></details>
+<details><summary>Wann lohnt sich ein anderer Anbieter?</summary><p>Wenn der gemessene Upload an mehreren Abenden deutlich unter dem Vertrag liegt und der Anbieter nichts ändert. Messprotokoll aufheben, es hilft beim Kündigen.</p></details>
+<h2>Weiterlesen</h2><div class="more"><a href="/de/blog/auf-mehreren-camseiten-streamen.html">Mehrere Camseiten gleichzeitig</a><a href="/de/blog/chat-uebersetzer-fuer-camgirls.html">Chat-Übersetzer</a><a href="/de/blog/stammkunden-im-camchat.html">Stammkunden im Camchat</a><a href="/de/blog/camgirl-ausruestung.html">Kamera, Licht, Ausrüstung</a><a href="/de/studio-helper.html">Studio Helper</a></div>
+<div class="ctab glass"><h2>Möchtest du Studio Helper ausprobieren?</h2><p>Schreib uns, auf welchen Seiten du streamst und was nicht klappt. Antwort innerhalb eines Tages. Das Formular ist englisch, du kannst deutsch schreiben.</p><a href="/en/consultation.html" class="btn btn-gold btn-lg">Beratung anfragen</a></div>
+</article></div></main>
+<footer><div class="container"><p class="footer-desc" style="max-width:none">Unsere eigene Chrome-Erweiterung für Webcam-Models. Seit 2022. 18+.</p><div class="footer-bottom">
+  <a href="/de/" style="color:var(--muted);">Workadult.pro</a><a href="/de/#ghiduri" style="color:var(--muted);">Ratgeber</a><a href="/en/consultation.html" style="color:var(--muted);">Beratung</a><a href="/en/privacy.html" style="color:var(--muted);">Datenschutz (Englisch)</a><span>18+</span>
+</div></div></footer>
+<script src="/bot.js" defer></script>
+</body>
+</html>

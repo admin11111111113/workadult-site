@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Эфир тормозит: как быстро найти причину и починить</title>
+<meta name="description" content="Эфир на вебкам-площадке тормозит или зависает: проверка за десять минут, цифры в OBS, что сделать с интернетом и ноутбуком и что говорить зрителям.">
+<link rel="canonical" href="https://workadult.pro/blog/efir-tormozit.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Workadult.pro">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:url" content="https://workadult.pro/blog/efir-tormozit.html">
+<meta property="og:title" content="Эфир тормозит: как быстро найти причину и починить">
+<meta property="og:description" content="Эфир на вебкам-площадке тормозит или зависает: проверка за десять минут, цифры в OBS, что сделать с интернетом и ноутбуком и что говорить зрителям.">
+<meta property="og:image" content="https://workadult.pro/images/promo/sh-ru.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap"></noscript>
+<link rel="stylesheet" href="/styles.css">
+<style>
+.page-hero{padding-top:96px}.art{max-width:800px;margin:0 auto}.art h2{font-size:clamp(21px,3vw,27px);margin:38px 0 12px;color:#fff;line-height:1.3}
+.art p,.art li{color:var(--muted);line-height:1.75;font-size:17px;overflow-wrap:anywhere}.art p{margin:0 0 14px}.art ul,.art ol{margin:0 0 16px;padding-left:22px}.art li{margin-bottom:8px}
+.art b{color:var(--text)}.art p a,.art li a{color:#ff8fb8;text-decoration:underline}.art details{border-bottom:1px solid var(--stroke);padding:14px 0}.art summary{cursor:pointer;color:#fff;font-weight:600;font-size:17px;line-height:1.5}.art details p{margin:10px 0 0}
+.tw{overflow-x:auto;margin:0 0 16px}.art table{width:100%;border-collapse:collapse;font-size:16px;color:var(--muted);font-variant-numeric:tabular-nums}.art th,.art td{text-align:left;padding:11px 10px 11px 0;border-bottom:1px solid var(--stroke)}.art th{color:#fff}
+.ctab{margin:40px 0 10px;padding:28px;border-radius:var(--radius)}.ctab h2{margin:0 0 8px}.upd{font-size:14px!important;opacity:.85}
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px}.more a{padding:16px 18px;border:1px solid var(--stroke);border-radius:14px;color:var(--text);font-weight:600;line-height:1.4}.more a:hover{border-color:#ff4d8d}
+.vid{display:block;width:100%;height:auto;border-radius:18px;border:1px solid var(--stroke-2);margin:8px 0 18px}.nav-lang a{padding:6px 7px}
+@media(max-width:480px){.ctab{padding:22px 18px}}
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://workadult.pro/#org",
+   "name": "Workadult.pro",
+   "alternateName": [
+    "WorkAdult",
+    "Work Adult"
+   ],
+   "url": "https://workadult.pro",
+   "logo": "https://workadult.pro/favicon-512.png",
+   "foundingDate": "2022",
+   "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "customer support",
+    "url": "https://t.me/Workadultotvet_bot"
+   },
+   "sameAs": [
+    "https://www.youtube.com/@StudioHelperWorkAdult"
+   ],
+   "description": "Development team behind the Studio Helper browser extension"
+  },
+  {
+   "@type": "Article",
+   "headline": "«У тебя висит»: кто виноват и что крутить",
+   "description": "Эфир на вебкам-площадке тормозит или зависает: проверка за десять минут, цифры в OBS, что сделать с интернетом и ноутбуком и что говорить зрителям.",
+   "inLanguage": "ru",
+   "datePublished": "2026-12-30",
+   "dateModified": "2026-12-30",
+   "image": "https://workadult.pro/images/promo/sh-ru.jpg",
+   "mainEntityOfPage": "https://workadult.pro/blog/efir-tormozit.html",
+   "author": {
+    "@type": "Organization",
+    "name": "Команда WorkAdult",
+    "url": "https://workadult.pro/"
+   },
+   "publisher": {
+    "@id": "https://workadult.pro/#org"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Поможет ли новая камера?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "От зависаний нет. Она даёт больше данных, и нагрузка вырастет. Сначала добейся ровной картинки на старой."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Задержка в несколько секунд — это поломка?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Нет, так работает любая прямая трансляция. Тревожиться надо, когда кадр стоит или прыгает."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "720p не отпугнёт зрителей?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Нет. На телефоне разницу с 1080p почти не видно, а рывки видно всем."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Что лучше убавить первым, битрейт или разрешение?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Битрейт, шагами по 500. Если картинка пошла квадратами, снижай и разрешение."
+     }
+    }
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Главная",
+     "item": "https://workadult.pro/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Блог",
+     "item": "https://workadult.pro/blog/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Эфир тормозит",
+     "item": "https://workadult.pro/blog/efir-tormozit.html"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=109925310', 'ym');
+    ym(109925310, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/109925310" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+<style>.art h3{font-size:19px;color:#fff;margin:24px 0 8px}.art ol{color:var(--muted);line-height:1.75;font-size:17px;margin:0 0 16px;padding-left:24px}.art blockquote{margin:18px 0;padding:14px 18px;border-left:3px solid #ff4d8d;background:rgba(255,255,255,.04);border-radius:0 12px 12px 0}.art blockquote p{margin:0}.by{font-size:15px!important}</style>
+</head>
+<body>
+<div class="bg-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<nav>
+  <a href="/" class="nav-logo">WORK<span>ADULT</span></a>
+  <div class="nav-links" id="navLinks">
+    <a href="/studio-helper.html">Studio Helper</a>
+    <a href="/#tariffs">Тарифы</a>
+    <a href="/rasshirenie-dlya-vebkam-modeley.html">Гайды</a><a href="/blog/">Блог</a>
+    <a href="/konsultaciya.html">Консультация</a>
+    <div class="nav-lang"><a href="/" class="active">RU</a><a href="/en/">EN</a><a href="/es/">ES</a><a href="/pt/">PT</a><a href="/ro/">RO</a><a href="/uk/">UK</a><a href="/de/">DE</a><a href="/fr/">FR</a><a href="/it/">IT</a><a href="/pl/">PL</a><a href="/cs/">CS</a><a href="/hu/">HU</a><a href="/bg/">BG</a><a href="/sr/">SR</a></div>
+  </div>
+  <button class="burger" aria-label="Меню"><span></span><span></span><span></span></button>
+</nav>
+<header class="page-hero"><div class="container">
+  <div class="breadcrumb"><a href="/">Главная</a><span>›</span><a href="/blog/">Блог</a><span>›</span>Эфир тормозит</div>
+  <div class="head"><h1 class="section-title">«У тебя висит»: <span class="grad">кто виноват и что крутить</span></h1><p class="section-desc">Открой свою комнату с телефона через мобильный интернет и статистику в OBS. По этим двум картинам видно, где поломка: у зрителя, в твоей линии, в ноутбуке или на площадке.</p></div>
+</div></header>
+<main class="section" style="padding-top:10px;"><div class="container"><article class="art">
+<p class="upd by">Команда WorkAdult · <time datetime="2026-12-30">30 декабря 2026</time></p><p>Первое сообщение «висит» ещё ничего не значит. Спроси остальных. Если жалуется один, это его интернет, и перезапуск эфира ради него стоил бы тебе всей комнаты.</p>
+<h2>Десять минут на поиск</h2>
+<ol start="1"><li><b>Телефон без Wi-Fi.</b> Зайди в комнату гостем. Идёт ровно? У тебя всё в порядке.</li><li><b>OBS, меню «Вид», «Статистика».</b> Смотри, какое число растёт.</li><li><b>Чужая комната</b> на той же площадке. Висит и там? Жди и ничего не меняй.</li><li><b>Замер отдачи.</b> Нужна именно исходящая скорость, входящая тут не важна.</li></ol>
+<div class="tw"><table><tr><th>Растёт в OBS</th><th>Где беда</th><th>Первый шаг</th></tr><tr><td>Потерянные кадры, сеть</td><td>Интернет</td><td>Битрейт минус 500 кбит/с, кабель</td></tr><tr><td>Пропущенные кадры, кодирование</td><td>Процессор</td><td>Аппаратный кодировщик, 720p</td></tr><tr><td>Пропуски при отрисовке</td><td>Видеокарта</td><td>Закрыть игры, браузерные вкладки с видео, эффекты</td></tr></table></div>
+<h2>Интернет</h2>
+<p>Для 720p при 3 000 кбит/с нужно около 5 Мбит/с отдачи вечером, а не в полдень. Что помогает чаще всего:</p>
+<ul><li>кабель вместо Wi-Fi, хотя бы на время эфира;</li><li>пауза у облачных копий и обновлений;</li><li>разговор с провайдером об исходящей скорости по твоему тарифу;</li><li>динамический битрейт в расширенных настройках OBS: картинка на минуту станет мягче, но не остановится.</li></ul>
+<h2>Ноутбук</h2>
+<p>Если эфир портится через час, дело в перегреве. Подними ноутбук на две книги, почисти вентилятор, подключи зарядку: на батарее многие модели сами снижают скорость. Затем закрой вкладки с видео. Каждая открытая комната грузит машину, и своя тоже.</p>
+<h2>Без OBS</h2>
+<p>Браузер цифр не покажет, но порядок тот же: снизить качество в настройках трансляции, закрыть лишнее, перейти на кабель. Если не помогло, отведи свободный день на OBS. С ним хотя бы видно, что именно сломалось.</p>
+<h2>Что говорить в это время</h2>
+<p>Звук обычно держится дольше картинки. «Картинка задумалась, а я нет. Расскажите, что у вас за окном». Если нужен перезапуск, назови срок и вернись вовремя: «Три минуты, никуда не уходите».</p>
+<blockquote><p>Записывай время каждого сбоя. Всегда около 21:30 — забита линия в доме. Всегда на втором часу — жара в корпусе.</p></blockquote>
+<h2>Запасной путь</h2>
+<p>Телефон в режиме точки доступа и профиль OBS на 1 500 кбит/с. Проверь оба в спокойный день. Неиспытанный запасной вариант ломается первым.</p>
+<p>Когда площадок несколько, ноутбук устаёт ещё и от вкладок. <a href="/studio-helper.html">Studio Helper</a> собирает чаты и оплаты с шести сайтов в одно окно, ему хватает обычного ноутбука. Чем отдавать картинку сразу в два места, описано в сравнении <a href="/blog/obs-dlya-modeli.html">OBS и SplitCam</a>, а про свет и камеру есть отдельная статья о <a href="/blog/tehnika-dlya-vebkama.html">технике для эфира</a>.</p>
+<h2>Вопросы и ответы</h2>
+<details><summary>Поможет ли новая камера?</summary><p>От зависаний нет. Она даёт больше данных, и нагрузка вырастет. Сначала добейся ровной картинки на старой.</p></details>
+<details><summary>Задержка в несколько секунд — это поломка?</summary><p>Нет, так работает любая прямая трансляция. Тревожиться надо, когда кадр стоит или прыгает.</p></details>
+<details><summary>720p не отпугнёт зрителей?</summary><p>Нет. На телефоне разницу с 1080p почти не видно, а рывки видно всем.</p></details>
+<details><summary>Что лучше убавить первым, битрейт или разрешение?</summary><p>Битрейт, шагами по 500. Если картинка пошла квадратами, снижай и разрешение.</p></details>
+<h2>Читай также</h2><div class="more"><a href="/blog/celi-po-menyu-chaturbate.html">Цели по меню Chaturbate</a><a href="/blog/lovense-nastroyka-chaturbate.html">Lovense и Chaturbate</a><a href="/blog/podglyadyvanie-na-stripchat.html">Подглядывание Stripchat</a><a href="/blog/vebkam-na-dvuh-monitorah.html">Эфир на двух мониторах</a><a href="/studio-helper.html">Studio Helper</a></div>
+<div class="ctab glass"><h2>Хочешь попробовать Studio Helper?</h2><p>Напиши, на каких площадках работаешь и что не получается. Ответим в течение дня там, где тебе удобно.</p><a href="/konsultaciya.html" class="btn btn-gold btn-lg">Получить консультацию</a></div>
+</article></div></main>
+<footer><div class="container"><p class="footer-desc" style="max-width:none">Наше расширение для вебкам-моделей. Работаем с 2022 года. 18+.</p><div class="footer-bottom">
+  <a href="/" style="color:var(--muted);">Workadult.pro</a><a href="/rasshirenie-dlya-vebkam-modeley.html" style="color:var(--muted);">Гайды</a><a href="/konsultaciya.html" style="color:var(--muted);">Консультация</a><a href="/privacy.html" style="color:var(--muted);">Политика конфиденциальности</a><span>18+</span>
+</div></div></footer>
+<script src="/bot.js" defer></script>
+</body>
+</html>

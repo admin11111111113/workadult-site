@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Налаштування OBS для вебкам-ефіру: числа й порядок</title>
+<meta name="description" content="Налаштування OBS для вебкам-ефіру: роздільність, бітрейт за твоєю швидкістю віддачі, кодувальник, звук, камера і правильний порядок запуску.">
+<link rel="canonical" href="https://workadult.pro/uk/blog/nalashtuvannya-obs.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Workadult.pro">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:url" content="https://workadult.pro/uk/blog/nalashtuvannya-obs.html">
+<meta property="og:title" content="Налаштування OBS для вебкам-ефіру: числа й порядок">
+<meta property="og:description" content="Налаштування OBS для вебкам-ефіру: роздільність, бітрейт за твоєю швидкістю віддачі, кодувальник, звук, камера і правильний порядок запуску.">
+<meta property="og:image" content="https://workadult.pro/images/promo/sh-en.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap"></noscript>
+<link rel="stylesheet" href="/styles.css">
+<style>
+.page-hero{padding-top:96px}.art{max-width:800px;margin:0 auto}.art h2{font-size:clamp(21px,3vw,27px);margin:38px 0 12px;color:#fff;line-height:1.3}
+.art p,.art li{color:var(--muted);line-height:1.75;font-size:17px;overflow-wrap:anywhere}.art p{margin:0 0 14px}.art ul,.art ol{margin:0 0 16px;padding-left:22px}.art li{margin-bottom:8px}
+.art b{color:var(--text)}.art p a,.art li a{color:#ff8fb8;text-decoration:underline}.art details{border-bottom:1px solid var(--stroke);padding:14px 0}.art summary{cursor:pointer;color:#fff;font-weight:600;font-size:17px;line-height:1.5}.art details p{margin:10px 0 0}
+.tw{overflow-x:auto;margin:0 0 16px}.art table{width:100%;border-collapse:collapse;font-size:16px;color:var(--muted);font-variant-numeric:tabular-nums}.art th,.art td{text-align:left;padding:11px 10px 11px 0;border-bottom:1px solid var(--stroke)}.art th{color:#fff}
+.ctab{margin:40px 0 10px;padding:28px;border-radius:var(--radius)}.ctab h2{margin:0 0 8px}.upd{font-size:14px!important;opacity:.85}
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px}.more a{padding:16px 18px;border:1px solid var(--stroke);border-radius:14px;color:var(--text);font-weight:600;line-height:1.4}.more a:hover{border-color:#ff4d8d}
+.vid{display:block;width:100%;height:auto;border-radius:18px;border:1px solid var(--stroke-2);margin:8px 0 18px}.nav-lang a{padding:6px 7px}
+@media(max-width:480px){.ctab{padding:22px 18px}}
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://workadult.pro/#org",
+   "name": "Workadult.pro",
+   "alternateName": [
+    "WorkAdult",
+    "Work Adult"
+   ],
+   "url": "https://workadult.pro",
+   "logo": "https://workadult.pro/favicon-512.png",
+   "foundingDate": "2022",
+   "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "customer support",
+    "url": "https://t.me/Workadultotvet_bot"
+   },
+   "sameAs": [
+    "https://www.youtube.com/@StudioHelperWorkAdult"
+   ],
+   "description": "Development team behind the Studio Helper browser extension"
+  },
+  {
+   "@type": "Article",
+   "headline": "OBS для ефіру: постав ці числа й перевір віддачу",
+   "description": "Налаштування OBS для вебкам-ефіру: роздільність, бітрейт за твоєю швидкістю віддачі, кодувальник, звук, камера і правильний порядок запуску.",
+   "inLanguage": "uk",
+   "datePublished": "2026-12-30",
+   "dateModified": "2026-12-30",
+   "image": "https://workadult.pro/images/promo/sh-en.jpg",
+   "mainEntityOfPage": "https://workadult.pro/uk/blog/nalashtuvannya-obs.html",
+   "author": {
+    "@type": "Organization",
+    "name": "Команда WorkAdult",
+    "url": "https://workadult.pro/uk/"
+   },
+   "publisher": {
+    "@id": "https://workadult.pro/#org"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Чи варто переходити з браузера на OBS?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Так, якщо тебе не влаштовує колір, звук або часті зависання. Якщо все добре, не поспішай."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Чи потягне OBS старий ноутбук?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Запиши десять хвилин із робочими налаштуваннями та подивись статистику. Для 720p часто вистачає й не нового."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Чому глядачі бачать мене із затримкою?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Будь-який прямий ефір іде з запізненням у кілька секунд. Не плануй ігор, де треба реагувати миттєво."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Чи можна з OBS вести два сайти?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "У базовій версії один вихід. Для другого потрібен плагін або сервіс рестриму, а віддача має витримати обидва."
+     }
+    }
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Головна",
+     "item": "https://workadult.pro/uk/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Блог",
+     "item": "https://workadult.pro/uk/blog/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Налаштування OBS",
+     "item": "https://workadult.pro/uk/blog/nalashtuvannya-obs.html"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=109925310', 'ym');
+    ym(109925310, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/109925310" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+<style>.art h3{font-size:19px;color:#fff;margin:24px 0 8px}.art ol{color:var(--muted);line-height:1.75;font-size:17px;margin:0 0 16px;padding-left:24px}.art blockquote{margin:18px 0;padding:14px 18px;border-left:3px solid #ff4d8d;background:rgba(255,255,255,.04);border-radius:0 12px 12px 0}.art blockquote p{margin:0}.by{font-size:15px!important}</style>
+</head>
+<body>
+<div class="bg-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<nav>
+  <a href="/uk/" class="nav-logo">WORK<span>ADULT</span></a>
+  <div class="nav-links" id="navLinks">
+    <a href="/uk/studio-helper.html">Studio Helper</a>
+    <a href="/uk/#planes">Тарифи</a>
+    <a href="/uk/#ghiduri">Гайди</a>
+    <a href="/uk/blog/">Блог</a>
+    <a href="/en/consultation.html">Консультація</a>
+    <div class="nav-lang"><a href="/">RU</a><a href="/en/">EN</a><a href="/es/">ES</a><a href="/pt/">PT</a><a href="/ro/">RO</a><a href="/uk/" class="active">UK</a><a href="/de/">DE</a><a href="/fr/">FR</a><a href="/it/">IT</a><a href="/pl/">PL</a><a href="/cs/">CS</a><a href="/hu/">HU</a><a href="/bg/">BG</a><a href="/sr/">SR</a></div>
+  </div>
+  <button class="burger" aria-label="Меню"><span></span><span></span><span></span></button>
+</nav>
+<header class="page-hero"><div class="container">
+  <div class="breadcrumb"><a href="/uk/">Головна</a><span>›</span><a href="/uk/blog/">Блог</a><span>›</span>Налаштування OBS</div>
+  <div class="head"><h1 class="section-title">OBS для ефіру: <span class="grad">постав ці числа й перевір віддачу</span></h1><p class="section-desc">Почни з 1280×720, 30 кадрів, 3000 кбіт/с, CBR, ключовий кадр кожні 2 секунди, звук AAC 128 кбіт/с. Далі підлаштуй під свій інтернет.</p></div>
+</div></header>
+<main class="section" style="padding-top:10px;"><div class="container"><article class="art">
+<p class="upd by">Команда WorkAdult · <time datetime="2026-12-30">30 грудня 2026</time></p><p>OBS безкоштовний і працює на Windows, macOS та Linux. Він дає те, чого немає в браузері: керування кольором, звуком, сценами й чесну статистику, коли щось підвисає. На встановлення відведи вільний день, а не годину перед ефіром.</p>
+<h2>Скільки витримає твоя лінія</h2>
+<p>Виміряй швидкість <b>віддачі</b> тричі ввечері та візьми найгірший результат. Використовуй не більше трьох чвертей від нього.</p>
+<div class="tw"><table><tr><th>Віддача</th><th>Картинка</th><th>Бітрейт</th></tr><tr><td>3 Мбіт/с</td><td>960×540</td><td>1500–2000 кбіт/с</td></tr><tr><td>5 Мбіт/с</td><td>1280×720</td><td>3000 кбіт/с</td></tr><tr><td>від 9 Мбіт/с</td><td>1920×1080</td><td>4500–6000 кбіт/с</td></tr></table></div>
+<p>Кожен майданчик має власну межу. Вона вказана на сторінці зовнішнього кодувальника у твоєму кабінеті.</p>
+<h2>Чотири розділи налаштувань</h2>
+<h3>Вивід</h3>
+<p>Перемкни режим на розширений. Кодувальник обери апаратний: NVENC, QuickSync, AMD чи Apple. Якщо є лише x264, постав «veryfast». Керування бітрейтом CBR, інтервал ключових кадрів 2, для Cam4 за його довідкою 1.</p>
+<h3>Відео</h3>
+<p>Базова й вихідна роздільність однакові, 30 кадрів. Шістдесят потрібні іграм, а не розмові.</p>
+<h3>Аудіо</h3>
+<p>48 кГц, один мікрофон, решта вимкнена. На мікрофон додай фільтри: шумозаглушення, компресор, лімітер.</p>
+<h3>Трансляція</h3>
+<p>Служба «Власна», адреса сервера й ключ із сайту. Ключ дає змогу вести ефір замість тебе, тож не показуй це вікно нікому.</p>
+<h2>Камера: вимкни автоматику</h2>
+<p>Правою кнопкою по джерелу, «Властивості», далі налаштування самої камери. Вимкни автоекспозицію, автобаланс білого, автофокус. Вистав усе руками при ввімкнених лампах, сидячи на своєму місці. Після цього шкіра не мінятиме колір, коли ти рухаєшся.</p>
+<h2>Порядок запуску</h2>
+<ol start="1"><li>Відкрий OBS, глянь на картинку й рівень мікрофона.</li><li>Натисни «Почати трансляцію».</li><li>Зайди на сайт і дочекайся, доки він побачить сигнал.</li><li>Лише тоді виходь в ефір.</li><li>За п'ять хвилин відкрий «Вигляд», «Статистика». Нулі? Закрий і забудь.</li></ol>
+<div class="tw"><table><tr><th>Що росте</th><th>Чому</th><th>Що робити</th></tr><tr><td>Втрачені кадри (мережа)</td><td>Лінія не встигає</td><td>Кабель, мінус 500 кбіт/с</td></tr><tr><td>Пропущені (кодування)</td><td>Процесор перевантажений</td><td>Апаратний кодувальник, 720p</td></tr><tr><td>Пропущені (рендер)</td><td>Зайнята відеокарта</td><td>Закрити вкладки з відео</td></tr></table></div>
+<h2>Окремий профіль на випадок світла</h2>
+<p>Зроби другий профіль на 1200–1500 кбіт/с із роздільністю 960×540. Він стане в пригоді, коли доводиться переходити на мобільний інтернет. Як розрахувати живлення для роутера й ноутбука, розписано у статті про <a href="/uk/blog/vebkam-bez-svitla.html">ефір при відключеннях світла</a>.</p>
+<p>Картинкою OBS і обмежується. Хто зайшов, хто заплатив і кому треба відповісти, він не покаже. Для цього є <a href="/uk/studio-helper.html">Studio Helper</a>: одне вікно поверх ефіру для шести майданчиків, панель перекладена українською.</p>
+<h2>Питання та відповіді</h2>
+<details><summary>Чи варто переходити з браузера на OBS?</summary><p>Так, якщо тебе не влаштовує колір, звук або часті зависання. Якщо все добре, не поспішай.</p></details>
+<details><summary>Чи потягне OBS старий ноутбук?</summary><p>Запиши десять хвилин із робочими налаштуваннями та подивись статистику. Для 720p часто вистачає й не нового.</p></details>
+<details><summary>Чому глядачі бачать мене із затримкою?</summary><p>Будь-який прямий ефір іде з запізненням у кілька секунд. Не плануй ігор, де треба реагувати миттєво.</p></details>
+<details><summary>Чи можна з OBS вести два сайти?</summary><p>У базовій версії один вихід. Для другого потрібен плагін або сервіс рестриму, а віддача має витримати обидва.</p></details>
+<h2>Читай також</h2><div class="more"><a href="/uk/blog/tsina-pryvatu.html">Ціна привату</a><a href="/uk/blog/efir-na-kilkoh-saytah.html">Ефір на кількох сайтах</a><a href="/uk/blog/perekladach-dlya-vebkam-chatu.html">Перекладач для чату</a><a href="/uk/blog/yak-povernuty-hlyadachiv.html">Повернути глядачів</a><a href="/uk/studio-helper.html">Studio Helper</a></div>
+<div class="ctab glass"><h2>Хочеш спробувати Studio Helper?</h2><p>Напиши, на яких майданчиках працюєш і що не виходить. Відповімо протягом дня там, де тобі зручно. Форма англійською, писати можна українською.</p><a href="/en/consultation.html" class="btn btn-gold btn-lg">Отримати консультацію</a></div>
+</article></div></main>
+<footer><div class="container"><p class="footer-desc" style="max-width:none">Наше розширення для вебкам-моделей. Працюємо з 2022 року. 18+.</p><div class="footer-bottom">
+  <a href="/uk/" style="color:var(--muted);">Workadult.pro</a><a href="/uk/#ghiduri" style="color:var(--muted);">Гайди</a><a href="/en/consultation.html" style="color:var(--muted);">Консультація</a><a href="/en/privacy.html" style="color:var(--muted);">Політика конфіденційності (англійською)</a><span>18+</span>
+</div></div></footer>
+<script src="/bot.js" defer></script>
+</body>
+</html>
