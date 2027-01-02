@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Разместить студию — Workadult.pro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; background: #0a0a0f; color: #e6e6e6; margin: 0; padding: 0; }
+  header { background: #12121a; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e1e2e; }
+  header a { color: #e91e8c; font-weight: 700; font-size: 18px; text-decoration: none; }
+  header nav a { color: #9aa0aa; font-size: 13px; margin-left: 20px; text-decoration: none; }
+  header nav a:hover { color: #fff; }
+  .container { max-width: 640px; margin: 0 auto; padding: 24px; }
+  .hero { text-align: center; padding: 36px 0 12px; }
+  .hero h1 { font-size: 26px; margin: 0 0 8px; }
+  .hero p { color: #9aa0aa; font-size: 14px; line-height: 1.6; }
+  .box { background: #12121a; border: 1px solid #1e1e2e; border-radius: 14px; padding: 24px; }
+  .box h2 { font-size: 15px; margin: 0 0 16px; color: #fff; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12px; color: #9aa0aa; margin-bottom: 6px; }
+  .field label b { color: #e91e8c; }
+  .field input, .field textarea { width: 100%; padding: 11px 13px; border-radius: 8px; border: 1px solid #262a33; background: #0a0a0f; color: #fff; font-size: 14px; }
+  .field textarea { min-height: 80px; resize: vertical; }
+  .field .hint { font-size: 11px; color: #666; margin-top: 4px; }
+  .field .fmt-pick { display: flex; flex-wrap: wrap; gap: 8px; }
+  .field .fmt-pick label { display: flex; align-items: center; width: auto; background: rgba(255,255,255,.04); border: 1px solid #262a33; border-radius: 10px; padding: 8px 13px; font-size: 13px; color: #9aa0aa; cursor: pointer; user-select: none; margin: 0; }
+  .field .fmt-pick input { width: auto; margin-right: 6px; }
+  .field .fmt-pick input:checked + span { color: #fff; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .submit-btn { width: 100%; padding: 13px; border-radius: 8px; border: none; background: #e91e8c; color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 8px; }
+  .submit-btn:disabled { opacity: .5; cursor: default; }
+  #status { font-size: 13px; margin-top: 12px; text-align: center; }
+  #tgLoginBox { text-align: center; padding: 20px 0; }
+  #tgBadge { background: rgba(43,213,118,.13); color: #6fdc8c; border: 1px solid rgba(43,213,118,.3); border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 16px; display: none; }
+  #formBox { display: none; }
+
+  .tier-picker { display: flex; flex-direction: column; gap: 8px; }
+  .tier-picker .tier-opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; border-radius: 8px; border: 1px solid #262a33; cursor: pointer; transition: border-color .15s, background .15s; }
+  .tier-opt:hover { border-color: #3a3f4a; }
+  .tier-opt.active { border-color: #e91e8c; background: rgba(233,30,140,.06); }
+  .tier-opt input[type=radio] { margin: 0; width: auto; accent-color: #e91e8c; flex-shrink: 0; }
+  .tier-opt .t-body { flex: 1; min-width: 0; }
+  .tier-opt .t-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .tier-opt .t-name { font-weight: 700; font-size: 13px; }
+  .tier-opt .t-price { font-size: 12px; color: #9aa0aa; white-space: nowrap; }
+  .tier-opt .t-desc { font-size: 11.5px; color: #6b7280; margin-top: 2px; }
+  .tier-opt.full { opacity: .55; }
+  .tier-opt.full .t-name::after { content: ' — занято'; color: #dc6f6f; font-weight: 400; }
+  .waitlist-check { display: none; align-items: center; gap: 8px; font-size: 12px; color: #9aa0aa; margin-top: 10px; padding-left: 4px; }
+  .waitlist-check.show { display: flex; }
+  .waitlist-check input { accent-color: #e91e8c; }
+  .tier-base-note { display: flex; align-items: center; gap: 8px; padding: 11px 14px; border-radius: 8px; border: 1px solid rgba(43,213,118,.3); background: rgba(43,213,118,.08); font-size: 13px; color: #d7f5e2; }
+  .total-box { background: #12121a; border: 1px solid #e91e8c; border-radius: 10px; padding: 13px 16px; font-size: 15px; color: #fff; text-align: center; }
+  .total-box b { color: #ff6fae; }
+  /* чем дороже буст, тем заметнее карточка тарифа */
+  .tier-opt[data-tier="bronze"] { border-color: rgba(205,127,50,.35); }
+  .tier-opt[data-tier="bronze"].active { border-color: #cd7f32; background: linear-gradient(90deg,rgba(205,127,50,.16),rgba(205,127,50,.03)); }
+  .tier-opt[data-tier="silver"] { border-color: rgba(200,200,210,.35); }
+  .tier-opt[data-tier="silver"].active { border-color: #c9ccd6; background: linear-gradient(90deg,rgba(200,200,210,.2),rgba(200,200,210,.03)); }
+  .tier-opt[data-tier="gold"] { border-color: rgba(245,166,35,.4); }
+  .tier-opt[data-tier="gold"].active { border-color: #f5a623; background: linear-gradient(90deg,rgba(245,166,35,.22),rgba(245,166,35,.04)); box-shadow: 0 0 22px rgba(245,166,35,.18); }
+  .tier-opt[data-tier="home"] { border-color: rgba(168,85,247,.4); }
+  .tier-opt[data-tier="home"].active { border-color: #a855f7; background: linear-gradient(90deg,rgba(168,85,247,.22),rgba(168,85,247,.04)); box-shadow: 0 0 22px rgba(168,85,247,.18); }
+
+  .photo-pick-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .photo-btn { padding:9px 16px; border-radius:8px; border:1px solid #262a33; background:#1a1a24; color:#fff; font-size:13px; font-weight:600; cursor:pointer; }
+  .photo-btn:hover { border-color:#3a3f4a; }
+  .crop-box { margin-top:14px; }
+  .crop-viewport { width:100%; max-width:400px; aspect-ratio:8/5; overflow:hidden; position:relative; border-radius:10px; border:1px solid #262a33; background:#000; cursor:grab; touch-action:none; }
+  .crop-viewport.dragging { cursor:grabbing; }
+  .crop-viewport img { position:absolute; left:0; top:0; transform-origin:0 0; user-select:none; -webkit-user-drag:none; pointer-events:none; }
+  .crop-zoom { width:100%; max-width:400px; margin-top:10px; accent-color:#e91e8c; }
+  .crop-actions { display:flex; gap:10px; margin-top:10px; }
+  .crop-actions button { padding:8px 16px; border-radius:8px; border:none; font-size:13px; font-weight:700; cursor:pointer; }
+  .crop-apply { background:#e91e8c; color:#fff; }
+  .crop-cancel { background:#1a1a24; color:#9aa0aa; border:1px solid #262a33 !important; }
+  .logo-preview-wrap { margin-top:12px; }
+  .logo-preview-wrap img { width:100%; max-width:320px; border-radius:10px; display:block; border:1px solid #262a33; }
+  .logo-remove-btn { margin-top:8px; background:none; border:none; color:#9aa0aa; text-decoration:underline; cursor:pointer; font-size:12px; padding:0; }
+  .logo-url-details { margin-top:10px; }
+  .logo-url-details summary { cursor:pointer; color:#9aa0aa; font-size:12px; }
+  .logo-url-details input { margin-top:8px; }
+</style>
+</head>
+<body>
+<header>
+  <a href="https://workadult.pro">WORKADULT.PRO</a>
+</header>
+
+<div class="container">
+  <div class="hero">
+    <h1>Разместить студию</h1>
+    <p>Войдите через свой Telegram, чтобы продолжить.</p>
+  </div>
+
+  <div class="box">
+    <h2>Вход через Telegram — защита от спама и подтверждение, что заявка ваша</h2>
+    <div id="tgLoginBox">
+      <script async src="https://telegram.org/js/telegram-widget.js?22"
+        data-telegram-login="Workadult_feedback_bot"
+        data-size="large"
+        data-radius="8"
+        data-onauth="onTgAuth(user)"
+        data-request-access="write"></script>
+    </div>
+
+    <div id="tgBadge"></div>
+
+    <form id="formBox" onsubmit="return submitStudio(event)">
+      <div class="row2">
+        <div class="field">
+          <label><b>*</b> Название студии</label>
+          <input name="studio" maxlength="120" required>
+        </div>
+        <div class="field">
+          <label><b>*</b> Город</label>
+          <input name="city" id="cityInput" maxlength="80" required list="cityList" placeholder="Начните вводить...">
+          <datalist id="cityList"><option value="Москва"><option value="Санкт-Петербург"><option value="Новосибирск"><option value="Екатеринбург"><option value="Казань"><option value="Нижний Новгород"><option value="Челябинск"><option value="Красноярск"><option value="Самара"><option value="Уфа"><option value="Ростов-на-Дону"><option value="Краснодар"><option value="Омск"><option value="Воронеж"><option value="Пермь"><option value="Волгоград"><option value="Саратов"><option value="Тюмень"><option value="Барнаул"><option value="Ижевск"><option value="Калининград"><option value="Кемерово"><option value="Томск"><option value="Сочи"><option value="Иркутск"><option value="Анапа"><option value="Белгород"><option value="Бийск"><option value="Владивосток"><option value="Владимир"><option value="Вологда"><option value="Дзержинск"><option value="Евпатория"><option value="Иваново"><option value="Йошкар-Ола"><option value="Калуга"><option value="Киров"><option value="Курск"><option value="Липецк"><option value="Набережные Челны"><option value="Нальчик"><option value="Нижневартовск"><option value="Нижнекамск"><option value="Нижний Тагил"><option value="Новокузнецк"><option value="Новороссийск"><option value="Оренбург"><option value="Пенза"><option value="Псков"><option value="Севастополь"><option value="Симферополь"><option value="Ставрополь"><option value="Стерлитамак"><option value="Сургут"><option value="Таганрог"><option value="Тамбов"><option value="Тверь"><option value="Тольятти"><option value="Тула"><option value="Ульяновск"><option value="Чайковский"><option value="Чебоксары"><option value="Чита"><option value="Энгельс"><option value="Ярославль"><option value="Курган"><option value="Алматы"><option value="Тбилиси"><option value="Белград"><option value="Пхукет"><option value="Валенсия"><option value="Нячанг"><option value="Беларусь"><option value="Казахстан"><option value="Кыргызстан"><option value="Молдова"><option value="Украина"></datalist>
+          <div class="hint">Нет своего города в списке — впишите вручную, поле текстовое.</div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Выплата моделям</label>
+        <input name="percent" maxlength="60" placeholder="Например: 50-70%">
+      </div>
+      <div class="field">
+        <label>Фото / логотип студии</label>
+        <div class="photo-pick-row">
+          <input type="file" id="logoFileInput" accept="image/*" style="display:none">
+          <button type="button" class="photo-btn" id="logoPickBtn">📷 Загрузить фото</button>
+          <span id="logoFileName" style="color:#666;font-size:12px;"></span>
+        </div>
+        <div class="crop-box" id="cropBox" style="display:none">
+          <div class="crop-viewport" id="cropViewport"><img id="cropImgEl" alt=""></div>
+          <input type="range" class="crop-zoom" id="cropZoom" min="1" max="3" step="0.01" value="1">
+          <div class="crop-actions">
+            <button type="button" class="crop-apply" id="cropApplyBtn">✓ Готово</button>
+            <button type="button" class="crop-cancel" id="cropCancelBtn">Отмена</button>
+          </div>
+        </div>
+        <div class="logo-preview-wrap" id="logoPreviewWrap" style="display:none">
+          <img id="logoPreviewImg" alt="">
+          <button type="button" class="logo-remove-btn" id="logoRemoveBtn">Удалить, выбрать другое фото</button>
+        </div>
+        <details class="logo-url-details">
+          <summary>или вставить ссылку на изображение</summary>
+          <input name="logo_url" type="url" placeholder="https://...">
+        </details>
+        <input type="hidden" name="logo" id="logoDataInput">
+        <div class="hint">Перетащите фото в рамке и увеличьте ползунком — сохраним ровно 800×500, как показывается в карточке.</div>
+      </div>
+      <div class="field">
+        <label><b>*</b> Описание</label>
+        <textarea name="terms" maxlength="600" required placeholder="Условия, оборудование, поддержка, формат работы"></textarea>
+      </div>
+      <div class="field">
+        <label>Формат работы <span style="font-weight:400">(необязательно, можно выбрать несколько)</span></label>
+        <div class="fmt-pick">
+          <label><input type="checkbox" name="fmt" value="studio"><span>В студии</span></label>
+          <label><input type="checkbox" name="fmt" value="home"><span>Из дома</span></label>
+          <label><input type="checkbox" name="fmt" value="pair"><span>Парой</span></label>
+          <label><input type="checkbox" name="fmt" value="guys"><span>Принимаем парней</span></label>
+          <label><input type="checkbox" name="fmt" value="nonnude"><span>Non Nude</span></label>
+          <label><input type="checkbox" name="fmt" value="trans"><span>Принимаем транссексуалов</span></label>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label><b>*</b> Контакт (Telegram, e-mail)</label>
+          <input name="contact" maxlength="200" required placeholder="@studio">
+        </div>
+        <div class="field">
+          <label>Телефон</label>
+          <input name="phone" maxlength="40" placeholder="+7...">
+        </div>
+      </div>
+      <div class="field">
+        <label>Сайт студии</label>
+        <input name="url" type="url" placeholder="https://...">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Telegram (соцсеть)</label>
+          <input name="social_telegram" placeholder="https://t.me/...">
+        </div>
+        <div class="field">
+          <label>Instagram</label>
+          <input name="social_instagram" placeholder="https://instagram.com/...">
+        </div>
+      </div>
+      <div class="field">
+        <label>VK</label>
+        <input name="social_vk" placeholder="https://vk.com/...">
+      </div>
+      <div class="field">
+        <label>Размещение</label>
+        <div class="tier-base-note">✓ Обычное размещение — <b id="basePriceLabel">$15</b> (разово, платится всегда, объявление остаётся в каталоге навсегда)</div>
+      </div>
+      <div class="field">
+        <label>Доп. буст (по желанию, отдельно, помесячно) — поднимает место в списке и красит рамку карточки</label>
+        <div class="tier-picker" id="tierPicker"></div>
+        <div class="waitlist-check" id="waitlistCheck">
+          <input type="checkbox" id="waitlistInput">
+          <label for="waitlistInput" style="margin:0">Сообщить в Telegram, когда выбранный уровень освободится</label>
+        </div>
+        <div class="hint">Если платный уровень занят — заявка пойдёт по обычному тарифу, а место можно занять сразу как освободится.</div>
+      </div>
+      <div class="field" id="promoTypeField" style="display:none">
+        <label>Что рекламируем на главной?</label>
+        <div class="tier-picker">
+          <label class="tier-opt active" id="promoOptStudio">
+            <input type="radio" name="promoTypeRadio" value="studio" checked>
+            <span class="t-name">🏢 Студию — карточка в каталоге</span>
+          </label>
+          <label class="tier-opt" id="promoOptVacancy">
+            <input type="radio" name="promoTypeRadio" value="vacancy">
+            <span class="t-name">💼 Вакансию — объявление о работе</span>
+          </label>
+        </div>
+      </div>
+      <div class="field">
+        <div class="total-box">Итого к оплате сейчас: <b id="totalAmountLabel">$15</b></div>
+      </div>
+      <label style="display:flex;gap:10px;align-items:flex-start;margin:14px 0;font-size:13px;line-height:1.5;text-align:left;cursor:pointer;"><input type="checkbox" name="agree" required style="width:18px;height:18px;min-width:18px;margin:1px 0 0;flex:none;"><span>Согласен(на) на обработку моих персональных данных. <a href="/privacy.html" target="_blank" style="text-decoration:underline;">Политика конфиденциальности</a> *</span></label>
+      <button class="submit-btn" type="submit" id="submitBtn">Отправить</button>
+      <div id="status"></div>
+    </form>
+
+    <div id="paymentPanel" style="display:none">
+      <h2>Оплата</h2>
+      <div class="total-box" style="margin-bottom:8px;">К оплате: <b id="payAmount"></b> USDT <span style="font-weight:400;color:#9aa0aa;">+ комиссия сети (обычно ≈$1.5)</span></div>
+      <div class="hint" style="margin-bottom:16px;">Если комиссии не будет — спишется ровно <b id="payAmount2"></b>. Не переживайте — платёж дойдёт в любом случае, небольшая неточность не страшна.</div>
+      <img id="payQr" alt="QR для оплаты" style="width:180px;height:180px;display:block;margin:0 auto 16px;border-radius:10px;background:#fff;padding:8px;">
+      <div class="field">
+        <label>Адрес кошелька (TRC-20)</label>
+        <input type="text" id="payAddress" readonly onclick="this.select()">
+      </div>
+      <button class="submit-btn" type="button" id="confirmPayBtn">Подтвердить оплату</button>
+      <div id="payStatus"></div>
+      <div id="paymentHelp" class="field" style="display:none;margin-top:20px;">
+        <div class="hint" style="margin-bottom:8px;">Платёж не находится автоматически? Опишите, что произошло — мы проверим вручную.</div>
+        <textarea id="paymentIssueNote" rows="3" placeholder="Например: оплатил, но не подтверждается"></textarea>
+        <button type="button" class="submit-btn" id="reportIssueBtn" style="margin-top:8px;">Написать нам</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'https://workadult-server.onrender.com';
+let TG_AUTH = null;
+
+const TIER_META = [
+  {key: 'regular', label: 'Без буста',      desc: () => 'входит в размещение, без буста'},
+  {key: 'bronze',  label: '🥉 Бронза',       desc: cap => 'следующие ' + cap + ' мест в городе'},
+  {key: 'silver',  label: '🥈 Серебро',      desc: cap => 'следующие ' + cap + ' мест в городе'},
+  {key: 'gold',    label: '🥇 Золото',       desc: cap => 'топ ' + cap + ' мест в городе'},
+  {key: 'home',    label: '🏠 На главной',   desc: () => 'вне города, топ-показ по всему сайту'},
+];
+let selectedTier = 'regular';
+let selectedPromoType = 'studio';
+let tierAvail = null;
+
+function renderTierPicker() {
+  document.getElementById('basePriceLabel').textContent = '$' + (tierAvail ? tierAvail.submit_price : 15);
+  const box = document.getElementById('tierPicker');
+  box.innerHTML = '';
+  TIER_META.forEach(t => {
+    const info = tierAvail && tierAvail.tiers[t.key];
+    const price = t.key === 'regular' ? null : (info ? info.price : null);
+    const cap = info ? info.cap : 5;
+    const full = t.key !== 'regular' && info && !info.available;
+    const wrap = document.createElement('label');
+    wrap.className = 'tier-opt' + (full ? ' full' : '') + (selectedTier === t.key ? ' active' : '');
+    wrap.dataset.tier = t.key;
+    const priceText = t.key === 'regular' ? 'входит в размещение' : (price !== null ? ('+$' + price + '/мес') : '…');
+    wrap.innerHTML = '<input type="radio" name="tierRadio" value="' + t.key + '"' + (selectedTier === t.key ? ' checked' : '') + '>' +
+      '<div class="t-body">' +
+        '<div class="t-row"><span class="t-name">' + t.label + '</span><span class="t-price">' + priceText + '</span></div>' +
+        '<div class="t-desc">' + t.desc(cap) + '</div>' +
+      '</div>';
+    wrap.querySelector('input').addEventListener('change', () => {
+      selectedTier = t.key;
+      renderTierPicker();
+    });
+    box.appendChild(wrap);
+  });
+  const wl = document.getElementById('waitlistCheck');
+  const selInfo = tierAvail && tierAvail.tiers[selectedTier];
+  const selFull = selectedTier !== 'regular' && selInfo && !selInfo.available;
+  wl.classList.toggle('show', !!selFull);
+
+  document.getElementById('promoTypeField').style.display = 'none';
+
+  const submitPrice = tierAvail ? tierAvail.submit_price : 15;
+  const boostPrice = selectedTier === 'regular' ? 0 : (selInfo ? selInfo.price : 0);
+  document.getElementById('totalAmountLabel').textContent = '$' + (submitPrice + boostPrice) +
+    (boostPrice ? (' (' + submitPrice + ' + ' + boostPrice + '/мес)') : '');
+}
+
+document.querySelectorAll('input[name=promoTypeRadio]').forEach(function(r){
+  r.addEventListener('change', function(){
+    selectedPromoType = this.value;
+    document.getElementById('promoOptStudio').classList.toggle('active', selectedPromoType === 'studio');
+    document.getElementById('promoOptVacancy').classList.toggle('active', selectedPromoType === 'vacancy');
+    var nameLbl = document.querySelector('input[name=studio]').closest('.field').querySelector('label');
+    var nameInput = document.querySelector('input[name=studio]');
+    if (selectedPromoType === 'vacancy') {
+      nameLbl.innerHTML = '<b>*</b> Название вакансии';
+      nameInput.placeholder = 'Например: Ищем вебкам-модель';
+    } else {
+      nameLbl.innerHTML = '<b>*</b> Название студии';
+      nameInput.placeholder = '';
+    }
+  });
+});
+
+let tierFetchTimer = null;
+async function refreshTierAvailability() {
+  const city = document.getElementById('cityInput').value.trim();
+  try {
+    const r = await fetch(API + '/api/tier-availability?city=' + encodeURIComponent(city));
+    const d = await r.json();
+    if (d.ok) { tierAvail = d; renderTierPicker(); }
+  } catch (e) { /* тихо игнорируем — цены проставит сервер при подаче */ }
+}
+document.getElementById('cityInput').addEventListener('input', () => {
+  clearTimeout(tierFetchTimer);
+  tierFetchTimer = setTimeout(refreshTierAvailability, 500);
+});
+/* «Это моя студия» из каталога: подставляем название и город, помечаем заявку */
+var CLAIM_OF = '';
+(function(){
+  var q = new URLSearchParams(location.search);
+  CLAIM_OF = (q.get('claim') || '').slice(0, 80);
+  if (!CLAIM_OF) return;
+  var nm = document.querySelector('input[name=studio]'); if (nm && q.get('name')) nm.value = q.get('name');
+  var ct = document.getElementById('cityInput'); if (ct && q.get('city')) ct.value = q.get('city');
+  var box = document.getElementById('formBox');
+  if (box) {
+    var b = document.createElement('div');
+    b.style.cssText = 'background:rgba(168,85,247,.12);border:1px solid rgba(168,85,247,.45);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:14px;line-height:1.5;';
+    b.textContent = '🏷 Подтверждение карточки «' + (q.get('name') || '') + '» (' + (q.get('city') || '') + '). Исправьте всё, что нужно, добавьте фото и контакты, выберите цвет — после оплаты и проверки карточка станет вашей.';
+    box.insertBefore(b, box.firstChild);
+  }
+})();
+renderTierPicker();
+refreshTierAvailability();
+
+function onTgAuth(user) {
+  TG_AUTH = user;
+  document.getElementById('tgLoginBox').style.display = 'none';
+  const badge = document.getElementById('tgBadge');
+  const nm = (user.first_name || '') + (user.last_name ? ' ' + user.last_name : '');
+  badge.textContent = '✓ Вход выполнен: ' + nm + (user.username ? ' (@' + user.username + ')' : '');
+  badge.style.display = 'block';
+  document.getElementById('formBox').style.display = 'block';
+}
+
+// ---- Фото/лого: кроп загруженного файла под 800×500 ----
+const CROP_W = 800, CROP_H = 500;
+const cropViewport = document.getElementById('cropViewport');
+const cropImgEl = document.getElementById('cropImgEl');
+const cropZoom = document.getElementById('cropZoom');
+let cropNatW = 0, cropNatH = 0, cropBaseScale = 1, cropScale = 1, cropOffX = 0, cropOffY = 0;
+let cropViewW = 0, cropViewH = 0;
+
+function cropClamp() {
+  const dispW = cropNatW * cropScale, dispH = cropNatH * cropScale;
+  cropOffX = Math.min(0, Math.max(cropViewW - dispW, cropOffX));
+  cropOffY = Math.min(0, Math.max(cropViewH - dispH, cropOffY));
+}
+function cropApplyTransform() {
+  cropImgEl.style.width = (cropNatW * cropScale) + 'px';
+  cropImgEl.style.height = (cropNatH * cropScale) + 'px';
+  cropImgEl.style.transform = 'translate(' + cropOffX + 'px,' + cropOffY + 'px)';
+}
+function cropOpen(file) {
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = function() {
+    cropNatW = img.naturalWidth; cropNatH = img.naturalHeight;
+    document.getElementById('cropBox').style.display = 'block';
+    document.getElementById('logoPreviewWrap').style.display = 'none';
+    const rect = cropViewport.getBoundingClientRect();
+    cropViewW = rect.width; cropViewH = rect.height;
+    cropBaseScale = Math.max(cropViewW / cropNatW, cropViewH / cropNatH);
+    cropScale = cropBaseScale;
+    cropOffX = (cropViewW - cropNatW * cropScale) / 2;
+    cropOffY = (cropViewH - cropNatH * cropScale) / 2;
+    cropZoom.value = 1;
+    cropImgEl.src = url;
+    cropApplyTransform();
+  };
+  img.src = url;
+}
+document.getElementById('logoPickBtn').addEventListener('click', () => document.getElementById('logoFileInput').click());
+document.getElementById('logoFileInput').addEventListener('change', function(e) {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  document.getElementById('logoFileName').textContent = f.name;
+  cropOpen(f);
+});
+cropZoom.addEventListener('input', function() {
+  const cx = cropViewW / 2, cy = cropViewH / 2;
+  const imgCx = (cx - cropOffX) / cropScale, imgCy = (cy - cropOffY) / cropScale;
+  cropScale = cropBaseScale * parseFloat(cropZoom.value);
+  cropOffX = cx - imgCx * cropScale;
+  cropOffY = cy - imgCy * cropScale;
+  cropClamp();
+  cropApplyTransform();
+});
+let cropDragging = false, cropDragStartX = 0, cropDragStartY = 0, cropStartOffX = 0, cropStartOffY = 0;
+function cropDragStart(x, y) {
+  cropDragging = true; cropDragStartX = x; cropDragStartY = y;
+  cropStartOffX = cropOffX; cropStartOffY = cropOffY;
+  cropViewport.classList.add('dragging');
+}
+function cropDragMove(x, y) {
+  if (!cropDragging) return;
+  cropOffX = cropStartOffX + (x - cropDragStartX);
+  cropOffY = cropStartOffY + (y - cropDragStartY);
+  cropClamp();
+  cropApplyTransform();
+}
+function cropDragEnd() { cropDragging = false; cropViewport.classList.remove('dragging'); }
+cropViewport.addEventListener('mousedown', e => cropDragStart(e.clientX, e.clientY));
+window.addEventListener('mousemove', e => cropDragMove(e.clientX, e.clientY));
+window.addEventListener('mouseup', cropDragEnd);
+cropViewport.addEventListener('touchstart', e => { const t = e.touches[0]; cropDragStart(t.clientX, t.clientY); }, {passive: true});
+window.addEventListener('touchmove', e => { if (!cropDragging) return; const t = e.touches[0]; cropDragMove(t.clientX, t.clientY); }, {passive: true});
+window.addEventListener('touchend', cropDragEnd);
+
+document.getElementById('cropCancelBtn').addEventListener('click', function() {
+  document.getElementById('cropBox').style.display = 'none';
+  document.getElementById('logoFileInput').value = '';
+  document.getElementById('logoFileName').textContent = '';
+});
+document.getElementById('cropApplyBtn').addEventListener('click', function() {
+  const canvas = document.createElement('canvas');
+  canvas.width = CROP_W; canvas.height = CROP_H;
+  const ctx = canvas.getContext('2d');
+  const srcX = -cropOffX / cropScale, srcY = -cropOffY / cropScale;
+  const srcW = cropViewW / cropScale, srcH = cropViewH / cropScale;
+  ctx.drawImage(cropImgEl, srcX, srcY, srcW, srcH, 0, 0, CROP_W, CROP_H);
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
+  document.getElementById('logoDataInput').value = dataUrl;
+  document.getElementById('logoPreviewImg').src = dataUrl;
+  document.getElementById('logoPreviewWrap').style.display = 'block';
+  document.getElementById('cropBox').style.display = 'none';
+});
+document.getElementById('logoRemoveBtn').addEventListener('click', function() {
+  document.getElementById('logoDataInput').value = '';
+  document.getElementById('logoPreviewWrap').style.display = 'none';
+  document.getElementById('logoFileInput').value = '';
+  document.getElementById('logoFileName').textContent = '';
+});
+
+function submitStudio(e) {
+  e.preventDefault();
+  if (!TG_AUTH) { alert('Сначала войдите через Telegram.'); return false; }
+  const form = e.target;
+  const fd = new FormData(form);
+  const data = Object.fromEntries(fd.entries());
+  data.fmt = fd.getAll('fmt');
+  data.logo = data.logo || data.logo_url || '';
+  delete data.logo_url;
+  data.desired_tier = selectedTier;
+  data.notify_waitlist = document.getElementById('waitlistInput').checked;
+  data.promo_type = 'studio';
+  if (CLAIM_OF) data.claim_of = CLAIM_OF;
+  const btn = document.getElementById('submitBtn');
+  const status = document.getElementById('status');
+  btn.disabled = true; btn.textContent = 'Отправляю...';
+  status.textContent = '';
+
+  fetch(API + '/api/submit-studio', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({auth: TG_AUTH, form: data})
+  }).then(r => r.json()).then(d => {
+    btn.disabled = false; btn.textContent = 'Отправить';
+    if (d.ok) {
+      form.style.display = 'none';
+      showPaymentPanel(d);
+    } else {
+      status.style.color = '#ff6b6b';
+      status.textContent = 'Заполните все обязательные поля и попробуйте снова.';
+    }
+  }).catch(() => {
+    btn.disabled = false; btn.textContent = 'Отправить';
+    status.style.color = '#ff6b6b';
+    status.textContent = 'Сервис недоступен, попробуйте позже.';
+  });
+  return false;
+}
+
+function showPaymentPanel(d) {
+  document.getElementById('payAmount').textContent = d.amount;
+  document.getElementById('payAmount2').textContent = d.amount;
+  document.getElementById('payAddress').value = d.address;
+  document.getElementById('payQr').src = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(d.address);
+  document.getElementById('paymentPanel').style.display = 'block';
+  document.getElementById('paymentPanel').scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+
+const MAX_POLL_ATTEMPTS = 24;   // ~24 × 8с ≈ 3 минуты активного опроса
+const POLL_INTERVAL_MS = 8000;
+let pollAttempts = 0;
+
+document.getElementById('confirmPayBtn').addEventListener('click', function() {
+  this.disabled = true; this.textContent = 'Проверяем...';
+  document.getElementById('payStatus').style.color = '#9aa0aa';
+  document.getElementById('payStatus').textContent = 'Ищем ваш платёж в сети — обычно занимает 1-3 минуты, не закрывайте страницу.';
+  document.getElementById('paymentHelp').style.display = 'none';
+  pollAttempts = 0;
+  pollPayment();
+});
+
+function pollPayment() {
+  pollAttempts++;
+  fetch(API + '/api/confirm-payment', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({auth: TG_AUTH})
+  }).then(r => r.json()).then(d => {
+    const btn = document.getElementById('confirmPayBtn');
+    const status = document.getElementById('payStatus');
+    if (d.ok) {
+      status.style.color = '#6fdc8c';
+      status.textContent = '✓ Оплата подтверждена! Объявление уйдёт на финальную проверку и будет опубликовано в ближайшее время. Переходим в каталог...';
+      btn.style.display = 'none';
+      setTimeout(function(){ window.location.href = 'studii-katalog.html'; }, 4000);
+      return;
+    }
+    if (d.error === 'used' || d.error === 'no_pending') {
+      status.style.color = '#ff6b6b';
+      status.textContent = d.error === 'used' ? 'Этот платёж уже был засчитан ранее.' : 'Платёж уже подтверждён или не найден. Обновите страницу.';
+      btn.disabled = false; btn.textContent = 'Проверить ещё раз';
+      document.getElementById('paymentHelp').style.display = 'block';
+      return;
+    }
+    if (pollAttempts >= MAX_POLL_ATTEMPTS) {
+      status.style.color = '#f5a623';
+      status.textContent = 'Платёж пока не найден в сети. Если вы уже оплатили — подождите ещё немного и нажмите «Проверить ещё раз», либо напишите нам ниже.';
+      btn.disabled = false; btn.textContent = 'Проверить ещё раз';
+      document.getElementById('paymentHelp').style.display = 'block';
+      return;
+    }
+    status.textContent = 'Ищем платёж в сети... (попытка ' + pollAttempts + ')';
+    setTimeout(pollPayment, POLL_INTERVAL_MS);
+  }).catch(() => {
+    const btn = document.getElementById('confirmPayBtn');
+    btn.disabled = false; btn.textContent = 'Подтвердить оплату';
+    document.getElementById('payStatus').style.color = '#ff6b6b';
+    document.getElementById('payStatus').textContent = 'Сервис недоступен, попробуйте ещё раз.';
+    document.getElementById('paymentHelp').style.display = 'block';
+  });
+}
+
+document.getElementById('reportIssueBtn').addEventListener('click', function() {
+  const btn = this;
+  const note = document.getElementById('paymentIssueNote').value.trim();
+  btn.disabled = true; btn.textContent = 'Отправляем...';
+  fetch(API + '/api/report-payment-issue', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({auth: TG_AUTH, message: note})
+  }).then(r => r.json()).then(d => {
+    btn.disabled = false; btn.textContent = 'Написать нам';
+    if (d.ok) {
+      document.getElementById('paymentIssueNote').disabled = true;
+      btn.style.display = 'none';
+      document.getElementById('paymentHelp').insertAdjacentHTML('beforeend',
+        '<div style="color:#6fdc8c;margin-top:8px;">✓ Сообщение отправлено — мы проверим оплату вручную и ответим в Telegram.</div>');
+    } else {
+      alert('Ошибка отправки. Напишите напрямую: @Workadultotvet_bot');
+    }
+  }).catch(() => {
+    btn.disabled = false; btn.textContent = 'Написать нам';
+    alert('Ошибка сети. Напишите напрямую: @Workadultotvet_bot');
+  });
+});
+</script>
+</body>
+</html>

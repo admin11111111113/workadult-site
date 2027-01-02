@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Бывшая лента вакансий: Workadult не работодатель, здесь только услуги сайта -->
+<yml_catalog date="2026-12-24 21:00">
+  <shop>
+    <name>Workadult.pro</name>
+    <company>Workadult.pro</company>
+    <url>https://workadult.pro</url>
+    <currencies>
+      <currency id="USD" rate="1"/>
+    </currencies>
+    <categories>
+      <category id="1">Услуги для вебкам-моделей 18+</category>
+    </categories>
+    <offers>
+      <offer id="ext-150" available="true">
+        <name>Расширение WorkAdult для вебкам-моделей, 1 месяц</name>
+        <url>https://workadult.pro/konsultaciya.html?topic=t150</url>
+        <price>150</price>
+        <currencyId>USD</currencyId>
+        <categoryId>1</categoryId>
+        <description>Браузерное расширение для вебкам-моделей: видно, сколько тратит каждый мембер, и видно китов. Подключение после консультации.</description>
+      </offer>
+      <offer id="boost-sc" available="true">
+        <name>Поднятие анкеты на Stripchat на 1 час</name>
+        <url>https://workadult.pro/stripchat.html</url>
+        <price>16</price>
+        <currencyId>USD</currencyId>
+        <categoryId>1</categoryId>
+        <description>Разовое поднятие анкеты в списке Stripchat на 1 час.</description>
+      </offer>
+    </offers>
+  </shop>
+</yml_catalog>
